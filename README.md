@@ -62,3 +62,4 @@ Kolejne foldery (`server/`, `games/`, `lib/`) dojdą razem z bazą danych i modu
 
 - [Decyzje (ADR)](docs/adr/)
 - [Historia zmian](CHANGELOG.md)
+# TCG_LeagueApp
