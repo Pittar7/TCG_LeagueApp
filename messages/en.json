@@ -1,0 +1,35 @@
+{
+  "App": {
+    "name": "TCG League",
+    "description": "Collections, boosters and league results in one place."
+  },
+  "NoScript": {
+    "message": "This app needs JavaScript. Turn it on in your browser settings or lower your security level."
+  },
+  "ThemeSwitcher": {
+    "toDark": "Switch to dark theme",
+    "toLight": "Switch to light theme",
+    "contrast": "High contrast"
+  },
+  "Home": {
+    "title": "Your league, from starter to finals",
+    "lead": "Log the boosters you open, check your collection and follow the season standings. The app is under construction.",
+    "signIn": "Sign in",
+    "learnMore": "How the league works",
+    "comingSoon": "Coming soon",
+    "features": {
+      "collection": {
+        "title": "Collection",
+        "text": "Your starter and every confirmed booster of the season in one place."
+      },
+      "boosters": {
+        "title": "Boosters",
+        "text": "A photo, a card list and a witness confirmation instead of paper sheets."
+      },
+      "tournaments": {
+        "title": "Tournaments",
+        "text": "Tournament results and the season table, matching the official app."
+      }
+    }
+  }
+}

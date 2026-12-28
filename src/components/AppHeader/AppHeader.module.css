@@ -1,0 +1,38 @@
+.header {
+  background: var(--color-header-bg);
+  color: var(--color-header-text);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: min(100%, var(--content-max));
+  margin-inline: auto;
+  padding: var(--space-2) var(--space-4);
+}
+
+.brand {
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+@media (min-width: 64rem) {
+  .inner {
+    padding-inline: var(--space-6);
+  }
+}
+
+/* Niski ekran (telefon poziomo): cieńszy pasek */
+@media (max-height: 30rem) {
+  .inner {
+    padding-block: 0;
+  }
+
+  .brand {
+    font-size: var(--text-md);
+  }
+}

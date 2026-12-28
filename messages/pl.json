@@ -1,0 +1,35 @@
+{
+  "App": {
+    "name": "Liga TCG",
+    "description": "Kolekcje, boostery i wyniki ligi karcianej w jednym miejscu."
+  },
+  "NoScript": {
+    "message": "Do działania aplikacji potrzebny jest JavaScript. Włącz go w ustawieniach przeglądarki albo obniż poziom zabezpieczeń."
+  },
+  "ThemeSwitcher": {
+    "toDark": "Włącz ciemny motyw",
+    "toLight": "Włącz jasny motyw",
+    "contrast": "Wysoki kontrast"
+  },
+  "Home": {
+    "title": "Twoja liga, od startera do finału",
+    "lead": "Zapisuj otwierane boostery, sprawdzaj swoją kolekcję i śledź wyniki sezonu. Aplikacja jest w budowie.",
+    "signIn": "Zaloguj się",
+    "learnMore": "Jak działa liga",
+    "comingSoon": "Wkrótce",
+    "features": {
+      "collection": {
+        "title": "Kolekcja",
+        "text": "Starter i wszystkie potwierdzone boostery z sezonu w jednym miejscu."
+      },
+      "boosters": {
+        "title": "Boostery",
+        "text": "Zdjęcie, lista kart i potwierdzenie świadka zamiast papierowych arkuszy."
+      },
+      "tournaments": {
+        "title": "Turnieje",
+        "text": "Wyniki turniejów i tabela sezonu, zgodne z oficjalną aplikacją."
+      }
+    }
+  }
+}

@@ -1,0 +1,4 @@
+# Jednakowe końce linii na Windowsie i Linuksie
+* text=auto eol=lf
+*.woff2 binary
+*.ico binary

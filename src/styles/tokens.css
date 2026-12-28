@@ -1,0 +1,128 @@
+/*
+ * Tokeny projektu: jedyne miejsce z kolorami, czcionkami, odstępami i zaokrągleniami.
+ * Komponenty używają wyłącznie tych zmiennych, np. color: var(--color-text).
+ *
+ * Motywy:
+ * - jasny i ciemny: każdy kolor ma dwie wartości w light-dark(jasny, ciemny).
+ *   Bez wybranego motywu przeglądarka bierze ustawienie systemu.
+ * - wysoki kontrast: osobny zestaw kolorów niżej, włączany atrybutem data-contrast="more".
+ *
+ * Progi szerokości (w @media wpisujemy te same wartości, bo zmienne CSS tam nie działają):
+ *   40rem: duży telefon i mały tablet
+ *   64rem: komputer
+ *   max-height 30rem: niski ekran, np. telefon trzymany poziomo
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Kolory podstawowe */
+  --color-bg: light-dark(#e4e9f0, #0f1626);
+  --color-surface: light-dark(#fafbfd, #18223a);
+  --color-surface-raised: light-dark(#ffffff, #202c47);
+  --color-border: light-dark(#c9d2de, #2f3d5c);
+  --color-text: light-dark(#17233a, #e6ebf4);
+  --color-text-muted: light-dark(#52607a, #a3afc6);
+
+  /* Pasek górny */
+  --color-header-bg: light-dark(#1c2a4a, #0a101d);
+  --color-header-text: #ffffff;
+  --color-header-text-muted: light-dark(#c3cbe0, #a3afc6);
+
+  /* Akcje */
+  --color-primary: light-dark(#4146cc, #8b8ff5);
+  --color-primary-hover: light-dark(#3135a6, #a9acf8);
+  --color-on-primary: light-dark(#ffffff, #0f1626);
+  --color-focus: light-dark(#4146cc, #a9acf8);
+
+  /* Stany */
+  --color-success: light-dark(#1b7a54, #4cc492);
+  --color-warning: light-dark(#9a5b00, #e5a54a);
+  --color-danger: light-dark(#b93426, #f07a6c);
+  --color-on-danger: light-dark(#ffffff, #0f1626);
+
+  /* Frakcje Echoes of Astra (później trafią do modułu gry) */
+  --color-lux: #d9a520;
+  --color-nox: #7a4fb5;
+  --color-solara: #d4502c;
+  --color-caelum: #2f86bf;
+  --color-terra: #46914a;
+  --color-neutral: #7f8a9b;
+
+  /* Czcionki (wartości ustawia next/font w layout.tsx) */
+  --font-body: var(--font-hanken), system-ui, sans-serif;
+  --font-heading: var(--font-chakra), var(--font-hanken), system-ui, sans-serif;
+
+  /* Skala tekstu */
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
+
+  /* Odstępy */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  /* Zaokrąglenia */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+
+  /* Szerokości */
+  --content-max: 75rem;
+  --text-max: 70ch;
+
+  /* Dotyk: minimalna wysokość przycisków i pól */
+  --tap-min: 2.75rem;
+
+  /* Grubość obramowań i obrysu fokusu */
+  --border-width: 1px;
+  --focus-width: 3px;
+}
+
+/* Motyw wybrany ręcznie */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* Wysoki kontrast: czysty tekst, wyraźne ramki, bez ozdobników */
+:root[data-contrast="more"] {
+  --color-bg: light-dark(#ffffff, #000000);
+  --color-surface: light-dark(#ffffff, #000000);
+  --color-surface-raised: light-dark(#ffffff, #000000);
+  --color-border: light-dark(#000000, #ffffff);
+  --color-text: light-dark(#000000, #ffffff);
+  --color-text-muted: light-dark(#000000, #ffffff);
+  --color-header-bg: light-dark(#000000, #000000);
+  --color-header-text: #ffffff;
+  --color-header-text-muted: #ffffff;
+  --color-primary: light-dark(#1a1aa8, #ffd400);
+  --color-primary-hover: light-dark(#000066, #ffe866);
+  --color-on-primary: light-dark(#ffffff, #000000);
+  --color-focus: light-dark(#000000, #ffd400);
+  --color-success: light-dark(#005c2e, #7dffb5);
+  --color-warning: light-dark(#6b3d00, #ffd27a);
+  --color-danger: light-dark(#8f0000, #ff9e94);
+  --color-on-danger: light-dark(#ffffff, #000000);
+  --border-width: 2px;
+  --focus-width: 4px;
+}
+
+/* Rozmiar tekstu: cała aplikacja skaluje się, bo rozmiary są w rem */
+:root[data-text-size="125"] {
+  font-size: 125%;
+}
+
+:root[data-text-size="150"] {
+  font-size: 150%;
+}

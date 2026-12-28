@@ -1,0 +1,19 @@
+# Historia zmian
+
+Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje według [Semantic Versioning](https://semver.org/lang/pl/).
+
+## [Niewydane]
+
+## [0.1.0] - 2026-12-28
+
+### Dodane
+
+- Szkielet aplikacji: Next.js 16, TypeScript, ESLint, Prettier.
+- Tokeny stylów z motywem jasnym, ciemnym i wysokim kontrastem oraz obsługą większego tekstu.
+- Przełącznik motywu i wysokiego kontrastu w nagłówku. Wybór jest zapamiętywany w przeglądarce.
+- Komponent `Button` z wariantami `primary`, `secondary`, `danger` i `ghost`.
+- Strona startowa z układem na telefon, tablet i komputer.
+- Teksty po polsku i angielsku w `messages/`.
+- Pasek z informacją przy wyłączonym JavaScripcie.
+- Czcionki Hanken Grotesk i Chakra Petch trzymane w repozytorium.
+- README, zapis decyzji (ADR) i szablon pull requesta.

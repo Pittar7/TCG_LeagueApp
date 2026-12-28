@@ -1,0 +1,67 @@
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
+import { AppHeader } from "@/components/AppHeader/AppHeader";
+import { NoScriptNotice } from "@/components/NoScriptNotice/NoScriptNotice";
+import "@/styles/tokens.css";
+import "@/styles/base.css";
+
+// Czcionki leżą w src/fonts i są serwowane z naszej aplikacji, bez łączenia z Google.
+const hanken = localFont({
+  src: "../fonts/hanken-grotesk-variable.woff2",
+  weight: "100 900",
+  variable: "--font-hanken",
+});
+
+const chakra = localFont({
+  src: [
+    { path: "../fonts/chakra-petch-500.woff2", weight: "500" },
+    { path: "../fonts/chakra-petch-600.woff2", weight: "600" },
+    { path: "../fonts/chakra-petch-700.woff2", weight: "700" },
+  ],
+  variable: "--font-chakra",
+});
+
+/*
+ * Ustawienia wyglądu zapisane w przeglądarce stosujemy przed pierwszym wyświetleniem,
+ * żeby strona nie mignęła w złym motywie. Bez zapisanego wyboru działa ustawienie systemu.
+ */
+const applyAppearance = `(function(){try{var d=document.documentElement,s=localStorage;var t=s.getItem("theme");if(t==="light"||t==="dark")d.dataset.theme=t;var c=s.getItem("contrast");if(c==="more"||(c!=="normal"&&matchMedia("(prefers-contrast: more)").matches))d.dataset.contrast="more";var z=s.getItem("textSize");if(z==="125"||z==="150")d.dataset.textSize=z;}catch(e){}})()`;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("App");
+  return { title: t("name"), description: t("description") };
+}
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#1c2a4a" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a101d" },
+  ],
+};
+
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const locale = await getLocale();
+
+  return (
+    <html
+      lang={locale}
+      className={`${hanken.variable} ${chakra.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: applyAppearance }} />
+      </head>
+      <body>
+        <NextIntlClientProvider>
+          <NoScriptNotice />
+          <AppHeader />
+          {children}
+        </NextIntlClientProvider>
+      </body>
+    </html>
+  );
+}

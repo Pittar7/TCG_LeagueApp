@@ -1,0 +1,9 @@
+.notice {
+  max-width: none;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-warning);
+  color: var(--color-on-primary);
+  font-weight: 600;
+  text-align: center;
+}
