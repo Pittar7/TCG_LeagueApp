@@ -44,13 +44,16 @@ This app replaces that with one place where:
 - Starter decks: official starters shared by all stores and unofficial ready decks of a store.
   Paste a list from a deck builder or load a file: the app recognises the cards, suggests names
   for typos and checks the card count.
+- Seasons: dates, status, allowed sets, allowed starter decks and season rules (Markdown). Rules can be
+  changed during a season, with a reason in the change log. Each league has a public page with its
+  current season, starter decks to choose from and rules.
 - Echoes of Astra rules built into the app: card colors and types, special stat values,
   ability text symbols, and deck checks for Constructed and Sealed.
 - Database structure for games, stores, leagues, player profiles, roles, cards and a change log.
 
 ## Planned
 
-In order of work: seasons and collections,
+In order of work: season entries and collections,
 boosters with photos and witnesses, player accounts, the online version installable on a phone,
 then tournaments, standings and the season table. Trading cards between players,
 announcements and a deck builder come later.
@@ -122,13 +125,16 @@ Aplikacja zastępuje to jednym miejscem, w którym:
 - Talie startowe: oficjalne startery wspólne dla wszystkich sklepów i nieoficjalne gotowe talie sklepu.
   Wklejasz listę z deckbuildera albo wczytujesz plik: aplikacja rozpoznaje karty, podpowiada nazwy
   przy literówkach i sprawdza liczbę kart.
+- Sezony: daty, status, dozwolone dodatki, dozwolone talie startowe i zasady sezonu (Markdown). Zasady
+  można zmieniać w trakcie sezonu, z powodem w logu zmian. Każda liga ma stronę z bieżącym sezonem,
+  taliami startowymi do wyboru i zasadami.
 - Zasady Echoes of Astra wbudowane w aplikację: kolory i typy kart, specjalne wartości statystyk,
   symbole w tekstach zdolności oraz sprawdzanie talii w formatach Constructed i Sealed.
 - Struktura bazy danych dla gier, sklepów, lig, profili graczy, ról, kart i logu zmian.
 
 ## Plany
 
-W kolejności prac: sezony i kolekcje,
+W kolejności prac: zgłoszenia do sezonu i kolekcje,
 boostery ze zdjęciami i świadkami, konta graczy, wersja w internecie do zainstalowania na telefonie,
 a potem turnieje, standingi i tabela sezonu. Wymiany kart między graczami,
 ogłoszenia i kreator talii przyjdą później.

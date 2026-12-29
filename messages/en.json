@@ -90,7 +90,9 @@
         "cardRules": "Card corrections",
         "cardRulesText": "Corrected fields, hidden cards and skipped sets. Clearing the card database.",
         "starters": "Starter decks",
-        "startersText": "Official starters and your store's ready decks."
+        "startersText": "Official starters and your store's ready decks.",
+        "seasons": "Seasons",
+        "seasonsText": "Dates, status, sets, starter decks and season rules."
       },
       "noTools": "There are no tools for your role yet. They will come with seasons and boosters."
     },
@@ -519,5 +521,104 @@
       "access-denied": "You don't have permission for this deck.",
       "unexpected": "Something went wrong. Details are in the terminal."
     }
+  },
+  "Seasons": {
+    "title": "Seasons",
+    "lead": "Seasons of your store's leagues: dates, status, sets, starter decks and rules. Rules can be changed during a season too.",
+    "loading": "Loading…",
+    "add": "New season",
+    "noSeasons": "This league has no season yet.",
+    "noLeagues": "No leagues in your stores.",
+    "noDates": "no dates",
+    "dates": "{from} – {to}",
+    "newTitle": "New season",
+    "editTitle": "Season",
+    "formLead": "Rule changes apply to new entries. Approved players keep their cards.",
+    "league": "League: {name}",
+    "basics": "Basics",
+    "name": "Name",
+    "namePlaceholder": "e.g. Season 1",
+    "status": "Status",
+    "statusHint": "Players can't see drafts. Only one season per league can be in registration or active at a time.",
+    "statuses": {
+      "draft": "Draft",
+      "registration": "Registration",
+      "active": "Active",
+      "finished": "Finished"
+    },
+    "startsOn": "Start",
+    "endsOn": "End",
+    "format": "Format",
+    "formats": {
+      "collection": "Collection league",
+      "sealed": "Sealed",
+      "draft": "Draft"
+    },
+    "formatTexts": {
+      "collection": "Starter deck, boosters with photos and decks from your own card pool.",
+      "sealed": "",
+      "draft": ""
+    },
+    "comingSoon": "Coming soon",
+    "sets": "Allowed sets",
+    "setsHint": "Cards from these sets count towards the pool and collection. Imperion 1st Ed (IMP) and Imperion (IMPU) are mostly the same cards, usually you select both.",
+    "noSets": "No set selected.",
+    "starters": "Starter decks",
+    "policyHint": "Which starter decks are allowed in this league. You can untick single decks below.",
+    "policies": {
+      "official": "Official starters only",
+      "custom": "Store ready decks only",
+      "all": "Official starters and ready decks"
+    },
+    "kinds": {
+      "official": "official starter",
+      "custom": "ready deck"
+    },
+    "archivedStarter": "archived",
+    "excludedByPolicy": "excluded by the rule",
+    "availableCount": "{count, plural, =0 {Players will have nothing to choose from.} one {Players will choose from # deck.} other {Players will choose from # decks.}}",
+    "noStartersDefined": "There are no starter decks yet. Add one in Admin → Starter decks.",
+    "deckRules": "Deck rules",
+    "requireOfficial": "Require official deck rules",
+    "requireOfficialHint": "Besides the card pool, the app will also check the official limits (deck size, copies, colours).",
+    "rules": "Season rules",
+    "edit": "Edit",
+    "preview": "Preview",
+    "rulesPlaceholder": "## Scoring\n\n- win: 3 points\n- draw: 1 point",
+    "rulesEmpty": "No content.",
+    "markdownHint": "Markdown: **bold**, *italic*, lists with “-”, headings with “##”, links [text](address).",
+    "reason": "Reason for the change",
+    "reasonPlaceholder": "e.g. players asked to allow ready decks",
+    "save": "Save season",
+    "saving": "Saving…",
+    "saved": "Saved.",
+    "errors": {
+      "not-found": "No such season or league.",
+      "name-required": "Enter a name (2–80 characters).",
+      "name-taken": "A season with this name already exists in this league.",
+      "invalid-dates": "Check the dates: the end can't be before the start.",
+      "format-unsupported": "This format will be available later.",
+      "open-season-exists": "This league already has a season in registration or active. Finish it or set it back to draft first.",
+      "reason-required": "Give a reason for the change (at least 3 characters).",
+      "invalid-sets": "A set outside this league's game was selected.",
+      "invalid-starters": "A deck this league can't use was selected.",
+      "access-denied": "You don't have permission for this league's seasons.",
+      "unexpected": "Something went wrong. Details are in the terminal."
+    }
+  },
+  "Leagues": {
+    "loading": "Loading…",
+    "none": "There are no leagues yet.",
+    "noSeason": "No season",
+    "noSeasonLong": "The season hasn't started yet. Check back when registration opens.",
+    "when": "When",
+    "allSets": "none selected",
+    "deckRules": "Deck rules",
+    "officialRulesOn": "card pool and official deck rules",
+    "officialRulesOff": "card pool only (official limits not required)",
+    "starters": "Starter decks to choose from",
+    "noStarters": "No decks to choose from yet.",
+    "noRules": "The organiser hasn't added rules yet.",
+    "cardsTotal": "{count, plural, one {# card} other {# cards}}"
   }
 }

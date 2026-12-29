@@ -90,7 +90,9 @@
         "cardRules": "Poprawki kart",
         "cardRulesText": "Poprawione pola, ukryte karty i pomijane dodatki. Czyszczenie bazy kart.",
         "starters": "Talie startowe",
-        "startersText": "Oficjalne startery i gotowe talie sklepu."
+        "startersText": "Oficjalne startery i gotowe talie sklepu.",
+        "seasons": "Sezony",
+        "seasonsText": "Daty, status, dodatki, talie startowe i zasady sezonu."
       },
       "noTools": "Na razie nie ma tu narzędzi dla Twojej roli. Dojdą razem z sezonami i boosterami."
     },
@@ -519,5 +521,104 @@
       "access-denied": "Nie masz uprawnień do tej talii.",
       "unexpected": "Coś poszło nie tak. Szczegóły są w terminalu."
     }
+  },
+  "Seasons": {
+    "title": "Sezony",
+    "lead": "Sezony lig Twojego sklepu: daty, status, dodatki, talie startowe i zasady. Zasady można zmieniać także w trakcie sezonu.",
+    "loading": "Wczytuję…",
+    "add": "Nowy sezon",
+    "noSeasons": "Ta liga nie ma jeszcze sezonu.",
+    "noLeagues": "Brak lig w Twoich sklepach.",
+    "noDates": "bez dat",
+    "dates": "{from} – {to}",
+    "newTitle": "Nowy sezon",
+    "editTitle": "Sezon",
+    "formLead": "Zmiany zasad działają na nowe zgłoszenia. Zatwierdzeni gracze zostają przy swoich kartach.",
+    "league": "Liga: {name}",
+    "basics": "Podstawowe",
+    "name": "Nazwa",
+    "namePlaceholder": "np. Sezon 1",
+    "status": "Status",
+    "statusHint": "Szkicu gracze nie widzą. W zapisach i w trakcie może być naraz tylko jeden sezon ligi.",
+    "statuses": {
+      "draft": "Szkic",
+      "registration": "Zapisy",
+      "active": "Trwa",
+      "finished": "Zakończony"
+    },
+    "startsOn": "Początek",
+    "endsOn": "Koniec",
+    "format": "Format",
+    "formats": {
+      "collection": "Liga kolekcjonerska",
+      "sealed": "Sealed",
+      "draft": "Draft"
+    },
+    "formatTexts": {
+      "collection": "Talia startowa, boostery ze zdjęciem i talie z własnej puli kart.",
+      "sealed": "",
+      "draft": ""
+    },
+    "comingSoon": "Wkrótce",
+    "sets": "Dozwolone dodatki",
+    "setsHint": "Karty z tych dodatków liczą się do puli i kolekcji. Imperion 1st Ed (IMP) i Imperion (IMPU) to w większości te same karty, zwykle zaznacza się oba.",
+    "noSets": "Nie zaznaczono żadnego dodatku.",
+    "starters": "Talie startowe",
+    "policyHint": "Jakie talie startowe są dozwolone w tej lidze. Poniżej możesz odznaczyć pojedyncze talie.",
+    "policies": {
+      "official": "Tylko oficjalne startery",
+      "custom": "Tylko gotowe talie sklepu",
+      "all": "Oficjalne startery i gotowe talie"
+    },
+    "kinds": {
+      "official": "oficjalny starter",
+      "custom": "gotowa talia"
+    },
+    "archivedStarter": "zarchiwizowana",
+    "excludedByPolicy": "wykluczona przez zasadę",
+    "availableCount": "{count, plural, =0 {Gracze nie będą mieli z czego wybrać.} one {Gracze wybiorą z # talii.} other {Gracze wybiorą z # talii.}}",
+    "noStartersDefined": "Nie ma jeszcze żadnej talii startowej. Dodaj ją w Panelu → Talie startowe.",
+    "deckRules": "Zasady talii",
+    "requireOfficial": "Wymagaj oficjalnych zasad talii",
+    "requireOfficialHint": "Poza pulą kart aplikacja sprawdzi też limity z oficjalnych zasad (rozmiar talii, kopie, kolory).",
+    "rules": "Zasady sezonu",
+    "edit": "Edycja",
+    "preview": "Podgląd",
+    "rulesPlaceholder": "## Jak liczymy punkty\n\n- wygrana: 3 punkty\n- remis: 1 punkt",
+    "rulesEmpty": "Brak treści.",
+    "markdownHint": "Markdown: **pogrubienie**, *kursywa*, listy z „-”, nagłówki z „##”, linki [tekst](adres).",
+    "reason": "Powód zmiany",
+    "reasonPlaceholder": "np. gracze prosili o dopuszczenie gotowych talii",
+    "save": "Zapisz sezon",
+    "saving": "Zapisuję…",
+    "saved": "Zapisano.",
+    "errors": {
+      "not-found": "Nie ma takiego sezonu albo ligi.",
+      "name-required": "Podaj nazwę (2–80 znaków).",
+      "name-taken": "Sezon o tej nazwie już jest w tej lidze.",
+      "invalid-dates": "Sprawdź daty: koniec nie może być przed początkiem.",
+      "format-unsupported": "Ten format będzie dostępny później.",
+      "open-season-exists": "W tej lidze jest już sezon w zapisach albo w trakcie. Najpierw go zakończ albo zmień na szkic.",
+      "reason-required": "Podaj powód zmiany (co najmniej 3 znaki).",
+      "invalid-sets": "Wybrano dodatek spoza gry tej ligi.",
+      "invalid-starters": "Wybrano talię, której ta liga nie może użyć.",
+      "access-denied": "Nie masz uprawnień do sezonów tej ligi.",
+      "unexpected": "Coś poszło nie tak. Szczegóły są w terminalu."
+    }
+  },
+  "Leagues": {
+    "loading": "Wczytuję…",
+    "none": "Nie ma jeszcze żadnej ligi.",
+    "noSeason": "Brak sezonu",
+    "noSeasonLong": "Sezon jeszcze się nie zaczął. Zajrzyj tu, gdy ruszą zapisy.",
+    "when": "Kiedy",
+    "allSets": "nie wybrano",
+    "deckRules": "Zasady talii",
+    "officialRulesOn": "pula kart i oficjalne zasady talii",
+    "officialRulesOff": "tylko pula kart (oficjalne limity nie są wymagane)",
+    "starters": "Talie startowe do wyboru",
+    "noStarters": "Na razie brak talii do wyboru.",
+    "noRules": "Organizator nie dodał jeszcze zasad.",
+    "cardsTotal": "{count, plural, one {# karta} few {# karty} many {# kart} other {# karty}}"
   }
 }
