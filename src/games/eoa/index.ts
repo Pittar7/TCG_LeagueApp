@@ -18,5 +18,9 @@ export const eoa = {
   starterSize: 50,
   formats: FORMATS,
   validateDeck,
+  cardSubtypes: (attributes) =>
+    Array.isArray(attributes.subtypes)
+      ? attributes.subtypes.filter((s) => typeof s === "string")
+      : [],
   fetchCatalog: fetchEoaCatalog,
 } as const satisfies GameModule;

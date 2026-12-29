@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/PageHeader/PageHeader";
-import { CardsSubNav } from "@/components/SubNav/SubNav";
+import { CardsSubNav, CardsSubNavLinks } from "@/components/SubNav/SubNav";
+import { Suspense } from "react";
 
 /** Wspólny nagłówek sekcji Karty z podzakładkami. */
 export default async function CardsLayout({ children }: LayoutProps<"/cards">) {
@@ -9,7 +10,9 @@ export default async function CardsLayout({ children }: LayoutProps<"/cards">) {
   return (
     <>
       <PageHeader title={t("title")}>
-        <CardsSubNav />
+        <Suspense fallback={<CardsSubNavLinks pathname={null} />}>
+          <CardsSubNav />
+        </Suspense>
       </PageHeader>
       {children}
     </>

@@ -9,7 +9,9 @@ import { ImportStart } from "@/components/CardImport/ImportStart";
 import { PageHeader } from "@/components/PageHeader/PageHeader";
 import { getDb } from "@/db";
 import { adminToolsAllowed } from "@/server/admin-access";
-import { getImport, listImports } from "@/server/card-import/service";
+import { getImport, listImports, type ImportRecord } from "@/server/card-import/service";
+import { defaultImagesByName } from "@/server/cards/queries";
+import { defaultPrinting } from "@/server/cards/printings";
 import styles from "./page.module.css";
 
 const GAME_SLUG = "eoa";
@@ -25,7 +27,9 @@ export default async function CardImportPage({ searchParams }: PageProps<"/admin
 
   return (
     <>
-      <BackLink href="/admin">{nav("admin")}</BackLink>
+      <BackLink href="/admin" overHeader>
+        {nav("admin")}
+      </BackLink>
       <PageHeader title={t("title")} lead={t("lead")} />
       <Suspense fallback={<p className={styles.loading}>{t("loading")}</p>}>
         <ImportScreen searchParams={searchParams} />
@@ -55,9 +59,33 @@ async function ImportScreen({
   return (
     <div className={styles.screen}>
       {id && !record && <p className={styles.notice}>{t("notFound")}</p>}
-      {record ? <ImportPreview record={record} /> : <ImportStart />}
+      {record ? (
+        <ImportPreview record={record} gameSlug={GAME_SLUG} images={await previewImages(record)} />
+      ) : (
+        <ImportStart />
+      )}
       {record && record.status !== "preview" && <ImportStart />}
       <ImportHistory items={history} currentId={record?.id} />
     </div>
   );
+}
+
+/**
+ * Grafiki do okna podglądu karty: dla nowych kart z wydań w imporcie,
+ * dla pozostałych z bazy.
+ */
+async function previewImages(record: ImportRecord): Promise<Record<string, string>> {
+  const images: Record<string, string> = {};
+  const newPrintings = Map.groupBy(
+    record.changes.printings.added.map((p) => ({ ...p, status: "active", setReleaseDate: null })),
+    (p) => p.cardName,
+  );
+  for (const [name, list] of newPrintings) {
+    const image = defaultPrinting(list)?.imageUrl;
+    if (image) images[name] = image;
+  }
+  const others = record.changes.cards.changed.map((c) => c.key).filter((name) => !images[name]);
+  for (const [name, image] of await defaultImagesByName(getDb(), GAME_SLUG, others))
+    images[name] = image;
+  return images;
 }

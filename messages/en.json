@@ -137,6 +137,12 @@
       "abilityTokens": {
         "exhaust": "Exhaust",
         "cost": "Cost {amount}"
+      },
+      "stats": {
+        "cost": "Cost",
+        "attack": "Attack",
+        "health": "Health",
+        "influence": "Influence"
       }
     },
     "deckIssues": {
@@ -234,6 +240,60 @@
     },
     "historyTitle": "Recent imports",
     "historyEmpty": "There have been no imports yet.",
-    "historyCounts": "cards: new {added}, changed {changed}, missing {missing}"
+    "historyCounts": "cards: new {added}, changed {changed}, missing {missing}",
+    "previewCard": "Card preview: {name}",
+    "closePreview": "Close preview"
+  },
+  "CardDatabase": {
+    "loading": "Loading cards…",
+    "noCardsInDatabase": "There are no cards in the database yet. An admin can import them in the Admin panel (Card import).",
+    "noResults": "No card matches the filters. Change or clear the filters.",
+    "found": "{count, plural, one {# card found} other {# cards found}}",
+    "viewLabel": "List view",
+    "viewGrid": "Grid",
+    "viewTable": "Table",
+    "sort": {
+      "name": "Sort: name",
+      "cost": "Sort: cost",
+      "rarity": "Sort: rarity",
+      "color": "Sort: faction",
+      "number": "Sort: number"
+    },
+    "filters": {
+      "search": "Search cards",
+      "searchPlaceholder": "Search by name or card text",
+      "sort": "Sorting",
+      "toggle": "Filters",
+      "toggleCount": "Filters ({count})",
+      "color": "Faction",
+      "type": "Type",
+      "rarity": "Rarity",
+      "cost": "Cost",
+      "set": "Set",
+      "subtype": "Subtype",
+      "subtypePlaceholder": "e.g. Vampire",
+      "any": "Any",
+      "apply": "Filter",
+      "reset": "Clear filters"
+    },
+    "columns": {
+      "name": "Name",
+      "type": "Type",
+      "color": "Faction",
+      "rarity": "Rarity",
+      "cost": "Cost",
+      "printNumber": "Number"
+    },
+    "card": {
+      "printings": "{count, plural, one {# printing} other {# printings}}",
+      "missing": "not in source",
+      "missingCard": "Not in source: the publisher's API no longer lists this card",
+      "color": "Faction",
+      "rarity": "Rarity",
+      "renowned": "Renowned",
+      "yes": "yes",
+      "ability": "Ability",
+      "artist": "{count, plural, one {Illustration} other {Illustrations}}"
+    }
   }
 }

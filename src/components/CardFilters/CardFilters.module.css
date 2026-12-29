@@ -1,0 +1,201 @@
+.form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.form[aria-busy="true"] {
+  cursor: progress;
+}
+
+/* Telefon: szukanie na całą szerokość, pod spodem sortowanie i przycisk filtrów */
+.searchRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2);
+}
+
+.searchLabel {
+  grid-column: 1 / -1;
+}
+
+.sort {
+  min-width: 0;
+}
+
+@media (min-width: 40rem) {
+  .searchRow {
+    grid-template-columns: minmax(0, 1fr) 13rem auto;
+  }
+
+  .searchLabel {
+    grid-column: auto;
+  }
+}
+
+@media (min-width: 64rem) {
+  .searchRow {
+    grid-template-columns: minmax(0, 32rem) 13rem;
+  }
+}
+
+.input {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.input:focus-visible {
+  border-color: var(--color-focus);
+}
+
+.toggle {
+  min-height: var(--tap-min);
+  padding-inline: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.toggle[aria-expanded="true"] {
+  border-color: var(--color-primary);
+}
+
+.panel {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+/* Bez JavaScriptu nie ma zwijania: przycisk znika, panel jest zawsze widoczny */
+:global(html:not([data-js])) .toggle {
+  display: none;
+}
+
+/* Zwinięty panel tylko na wąskim ekranie i tylko z JavaScriptem */
+@media (max-width: 63.99rem) {
+  :global(html[data-js]) .panel[data-collapsed="true"] {
+    display: none;
+  }
+}
+
+.group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.group legend {
+  margin-bottom: var(--space-2);
+  font-weight: 700;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Pole wyboru jako „żeton”: zaznaczenie widać po ramce, tle i znaczku, nie tylko po kolorze */
+.chip {
+  position: relative;
+  display: inline-flex;
+}
+
+.chip input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.chip span {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  padding-inline: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-bg);
+}
+
+.chip input:checked + span {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: 600;
+}
+
+.chip input:checked + span::before {
+  content: "✓";
+  margin-inline-end: 0.35em;
+}
+
+.chip input:focus-visible + span {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.selects {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+  font-weight: 700;
+}
+
+.field .input {
+  font-weight: 400;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Z JavaScriptem wynik odświeża się sam, więc przycisk „Filtruj” jest zbędny */
+:global(html[data-js]) .applyButton {
+  display: none;
+}
+
+@media (min-width: 40rem) {
+  .selects {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Komputer: panel zawsze widoczny, przycisk zwijania zbędny */
+@media (min-width: 64rem) {
+  .toggle {
+    display: none;
+  }
+
+  .panel {
+    grid-template-columns: repeat(3, auto) 1fr;
+    align-items: start;
+    gap: var(--space-4) var(--space-6);
+  }
+
+  .selects,
+  .actions {
+    grid-column: 1 / -1;
+  }
+
+  .selects {
+    grid-template-columns: repeat(3, minmax(0, 16rem));
+  }
+}

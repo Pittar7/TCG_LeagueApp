@@ -21,9 +21,13 @@ type Props = {
  * blokuje resztę strony dla klawiatury i czytników ekranu oraz zamyka się klawiszem Escape.
  * Dokładamy: zamykanie stuknięciem obok, przesunięciem palcem w lewo i po wybraniu zakładki.
  */
-export function MobileMenu({ unreadCount = 0 }: Props) {
+export function MobileMenu(props: Props) {
+  return <MobileMenuView {...props} pathname={usePathname()} />;
+}
+
+/** Wersja bez hooka: do Suspense, zanim adres strony jest znany (bez zaznaczonej zakładki). */
+export function MobileMenuView({ unreadCount = 0, pathname }: Props & { pathname: string | null }) {
   const t = useTranslations("Nav");
-  const pathname = usePathname();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const swipeStartX = useRef<number | null>(null);
 
@@ -116,7 +120,7 @@ export function MobileMenu({ unreadCount = 0 }: Props) {
             </ul>
             <ul className={styles.list}>
               {NAV_ITEMS.map((item) => {
-                const active = isActivePath(pathname, item.href);
+                const active = pathname !== null && isActivePath(pathname, item.href);
                 return (
                   <li key={item.key}>
                     <Link

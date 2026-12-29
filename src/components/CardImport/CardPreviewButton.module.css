@@ -1,0 +1,81 @@
+/* Wygląda jak link w tekście, ale jest przyciskiem (otwiera okno) */
+.trigger {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+
+.dialog {
+  width: min(92vw, 44rem);
+  max-height: 90dvh;
+  padding: 0;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.55);
+}
+
+/* Telefon: grafika nad danymi. Od 40rem obok siebie. */
+.content {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+
+.image {
+  width: min(100%, 16rem);
+  margin-inline: auto;
+}
+
+.info {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+}
+
+.name {
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  font-weight: 700;
+}
+
+.meta {
+  color: var(--color-text-muted);
+}
+
+.colors {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.close {
+  justify-self: stretch;
+  min-height: var(--tap-min);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (min-width: 40rem) {
+  .content {
+    grid-template-columns: 16rem minmax(0, 1fr);
+    padding: var(--space-5);
+  }
+
+  .close {
+    grid-column: 1 / -1;
+    justify-self: end;
+    padding-inline: var(--space-5);
+  }
+}

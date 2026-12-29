@@ -1,0 +1,118 @@
+/* Telefon: każdy wiersz to karteczka, komórki z etykietą z atrybutu data-label */
+.table {
+  display: block;
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table thead {
+  display: none;
+}
+
+.table tbody {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.table tr {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.table td {
+  display: grid;
+  gap: 0;
+}
+
+.table td::before {
+  content: attr(data-label);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.nameCell {
+  grid-column: 1 / -1;
+  font-weight: 700;
+  text-align: start;
+}
+
+.nameCell a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+}
+
+.number {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Od 40rem zwykła tabela */
+@media (min-width: 40rem) {
+  .table {
+    display: table;
+    border: var(--border-width) solid var(--color-border);
+    background: var(--color-surface);
+  }
+
+  .table thead {
+    display: table-header-group;
+  }
+
+  .table tbody {
+    display: table-row-group;
+  }
+
+  .table tr {
+    display: table-row;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .table tbody tr:nth-child(even) {
+    background: var(--color-bg);
+  }
+
+  .table th,
+  .table td {
+    display: table-cell;
+    padding: var(--space-2) var(--space-3);
+    border-bottom: var(--border-width) solid var(--color-border);
+    text-align: start;
+    vertical-align: middle;
+  }
+
+  .table td::before {
+    content: none;
+  }
+
+  /* Nagłówek zostaje widoczny przy przewijaniu, pod przyklejonym paskiem aplikacji */
+  .table thead th {
+    position: sticky;
+    top: var(--header-height, 3.5rem);
+    z-index: 1;
+    background: var(--color-surface-raised);
+    font-size: var(--text-sm);
+    white-space: nowrap;
+  }
+
+  .nameCell a {
+    min-height: auto;
+  }
+
+  .table .number {
+    text-align: end;
+  }
+}
+
+/* Na niskim ekranie pasek aplikacji się chowa, więc nagłówek tabeli przykleja się do samej góry */
+@media (max-height: 30rem) {
+  .table thead th {
+    top: 0;
+  }
+}

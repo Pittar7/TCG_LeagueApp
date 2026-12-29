@@ -27,6 +27,10 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 - Ekran importu kart w Panelu (`/admin/cards/import`): podgląd zmian z liczbami i rozwijanymi listami „było → będzie”, zapis, anulowanie i historia importów. Na razie działa tylko w trybie deweloperskim.
 - Panel z kafelkami narzędzi admina. Wspólny komponent `LinkTiles` (kafelki na stronie startowej i w Panelu) i `BackLink`.
 - Opcjonalna zmienna `CARD_IMPORT_FROM_DIR`: import w Panelu z plików zapisanych przez `eoa:check`.
+- Baza kart (`/cards/database`): siatka grafik albo tabela (na telefonie karteczki), wyszukiwanie po nazwie i tekście, filtry frakcji, typu, rzadkości, kosztu, dodatku i podtypu, sortowanie (rzadkość według ważności). Filtry, sortowanie i widok są w adresie strony.
+- Strona karty (`/cards/database/<nazwa>`): duża grafika z miniaturami wszystkich wydań, statystyki, tekst zdolności z symbolami `{1}` i `{Exhaust}`, tekst fabularny, ilustratorzy, oznaczenie karty, której źródło już nie podaje.
+- Podgląd karty z grafiką w ekranie importu: kliknięcie nazwy nowej albo zmienionej karty.
+- Kolumna `cards.slug` liczona przez bazę z nazwy (migracja `0002_card-slug`).
 - Polecenie `cards:import` (podgląd, `--apply` zapis, `--from` dane z plików).
 - `db:check` sprawdza RLS na wszystkich tabelach i wykrywa niepodmienione hasło w adresie.
 
@@ -34,6 +38,8 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 
 - Połączenie z bazą tworzone przy pierwszym użyciu (`getDb()`), więc build działa bez `.env.local`.
 - Daty w interfejsie zawsze w strefie Europe/Warsaw.
+- `npm run typecheck` najpierw generuje typy stron (`next typegen`).
+- Nawigacja zależna od adresu (zakładki, menu, podzakładki) jest w `Suspense`, więc strony z parametrem w adresie mogą być prerenderowane.
 - README opisuje aplikację dla czytelników z zewnątrz: po angielsku, z pełnym tłumaczeniem na polski poniżej.
 - Wymagany Node.js co najmniej 22.12.
 - `@types/node` w wersji 24, zgodnej z używanym Node.js (wymagane przez Vitest).

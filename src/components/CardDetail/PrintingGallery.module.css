@@ -1,0 +1,78 @@
+.gallery {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+}
+
+.main {
+  display: grid;
+  gap: var(--space-2);
+  width: min(100%, 22rem);
+  margin-inline: auto;
+}
+
+.caption {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.title {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-md);
+}
+
+/* Miniatury: telefon 3 w rzędzie, szerzej więcej */
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.thumb {
+  display: grid;
+  gap: var(--space-1);
+  width: 100%;
+  padding: var(--space-1);
+  border: var(--focus-width) solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  text-align: center;
+  cursor: pointer;
+}
+
+.thumb:hover {
+  border-color: var(--color-border);
+}
+
+/* Wybrane wydanie: ramka i pogrubiony podpis */
+.thumb[aria-pressed="true"] {
+  border-color: var(--color-primary);
+}
+
+.thumb[aria-pressed="true"] .thumbLabel {
+  font-weight: 700;
+}
+
+.thumbLabel {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 40rem) {
+  .main {
+    width: min(100%, 24rem);
+  }
+}
+
+@media (min-width: 64rem) {
+  .main {
+    width: 100%;
+    margin-inline: 0;
+  }
+}

@@ -1,0 +1,37 @@
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  white-space: nowrap;
+}
+
+.dot {
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px var(--color-border);
+}
+
+.lux {
+  background: var(--color-lux);
+}
+
+.nox {
+  background: var(--color-nox);
+}
+
+.solara {
+  background: var(--color-solara);
+}
+
+.caelum {
+  background: var(--color-caelum);
+}
+
+.terra {
+  background: var(--color-terra);
+}
+
+.neutral {
+  background: var(--color-neutral);
+}

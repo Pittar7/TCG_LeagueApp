@@ -4,7 +4,6 @@
   gap: var(--space-1);
   justify-self: start;
   min-height: var(--tap-min);
-  margin-bottom: calc(var(--space-6) * -1 + var(--space-2));
   color: var(--color-text-muted);
   font-weight: 600;
 }
@@ -13,8 +12,13 @@
   color: var(--color-text);
 }
 
+/* Nad nagłówkiem strony: znosi odstęp między sekcjami strony */
+.overHeader {
+  margin-bottom: calc(var(--space-6) * -1 + var(--space-2));
+}
+
 @media (min-width: 64rem) {
-  .link {
+  .overHeader {
     margin-bottom: calc(var(--space-7) * -1 + var(--space-2));
   }
 }

@@ -32,13 +32,16 @@ This app replaces that with one place where:
 - Card import for admins, in the admin panel and from the terminal: the app gets cards from the
   official Echoes of Astra API and shows new, changed and missing cards before anything is saved. Cards are never deleted, so player collections stay intact.
   An automatic check warns when the data format changes.
+- Card database for everyone: a grid of card images or a table, search by name and card text,
+  filters (faction, type, rarity, cost, set, subtype) and sorting kept in the page address, and a
+  page for each card with all printings, stats and ability text with game symbols.
 - Echoes of Astra rules built into the app: card colors and types, special stat values,
   ability text symbols, and deck checks for Constructed and Sealed.
 - Database structure for games, stores, leagues, player profiles, roles, cards and a change log.
 
 ## Planned
 
-In order of work: the card database, seasons and collections,
+In order of work: card corrections by admins, seasons and collections,
 boosters with photos and witnesses, player accounts, the online version installable on a phone,
 then tournaments, standings and the season table. Trading cards between players,
 announcements and a deck builder come later.
@@ -99,13 +102,16 @@ Aplikacja zastępuje to jednym miejscem, w którym:
 - Import kart dla adminów, w panelu i z terminala: aplikacja pobiera karty z oficjalnego API
   Echoes of Astra i pokazuje nowe, zmienione i brakujące karty, zanim cokolwiek zostanie zapisane. Karty nigdy nie są usuwane, więc kolekcje graczy pozostają
   nienaruszone. Automatyczne sprawdzanie ostrzega o zmianie formatu danych.
+- Baza kart dla wszystkich: siatka grafik albo tabela, wyszukiwanie po nazwie i tekście karty,
+  filtry (frakcja, typ, rzadkość, koszt, dodatek, podtyp) i sortowanie zapisane w adresie strony
+  oraz strona każdej karty ze wszystkimi wydaniami, statystykami i tekstem zdolności z symbolami gry.
 - Zasady Echoes of Astra wbudowane w aplikację: kolory i typy kart, specjalne wartości statystyk,
   symbole w tekstach zdolności oraz sprawdzanie talii w formatach Constructed i Sealed.
 - Struktura bazy danych dla gier, sklepów, lig, profili graczy, ról, kart i logu zmian.
 
 ## Plany
 
-W kolejności prac: baza kart, sezony i kolekcje,
+W kolejności prac: poprawki kart przez adminów, sezony i kolekcje,
 boostery ze zdjęciami i świadkami, konta graczy, wersja w internecie do zainstalowania na telefonie,
 a potem turnieje, standingi i tabela sezonu. Wymiany kart między graczami,
 ogłoszenia i kreator talii przyjdą później.

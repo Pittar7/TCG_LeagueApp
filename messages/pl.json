@@ -137,6 +137,12 @@
       "abilityTokens": {
         "exhaust": "Exhaust",
         "cost": "Koszt {amount}"
+      },
+      "stats": {
+        "cost": "Koszt",
+        "attack": "Atak",
+        "health": "Zdrowie",
+        "influence": "Wpływ"
       }
     },
     "deckIssues": {
@@ -234,6 +240,60 @@
     },
     "historyTitle": "Ostatnie importy",
     "historyEmpty": "Jeszcze nie było żadnego importu.",
-    "historyCounts": "karty: nowe {added}, zmienione {changed}, brakujące {missing}"
+    "historyCounts": "karty: nowe {added}, zmienione {changed}, brakujące {missing}",
+    "previewCard": "Podgląd karty: {name}",
+    "closePreview": "Zamknij podgląd"
+  },
+  "CardDatabase": {
+    "loading": "Wczytuję karty…",
+    "noCardsInDatabase": "W bazie nie ma jeszcze kart. Admin może je zaimportować w Panelu (Import kart).",
+    "noResults": "Żadna karta nie pasuje do filtrów. Zmień albo wyczyść filtry.",
+    "found": "{count, plural, one {Znaleziono # kartę} few {Znaleziono # karty} many {Znaleziono # kart} other {Znaleziono # karty}}",
+    "viewLabel": "Widok listy",
+    "viewGrid": "Siatka",
+    "viewTable": "Tabela",
+    "sort": {
+      "name": "Sortuj: nazwa",
+      "cost": "Sortuj: koszt",
+      "rarity": "Sortuj: rzadkość",
+      "color": "Sortuj: frakcja",
+      "number": "Sortuj: numer"
+    },
+    "filters": {
+      "search": "Szukaj karty",
+      "searchPlaceholder": "Szukaj po nazwie albo tekście karty",
+      "sort": "Sortowanie",
+      "toggle": "Filtry",
+      "toggleCount": "Filtry ({count})",
+      "color": "Frakcja",
+      "type": "Typ",
+      "rarity": "Rzadkość",
+      "cost": "Koszt",
+      "set": "Dodatek",
+      "subtype": "Podtyp",
+      "subtypePlaceholder": "np. Vampire",
+      "any": "Dowolny",
+      "apply": "Filtruj",
+      "reset": "Wyczyść filtry"
+    },
+    "columns": {
+      "name": "Nazwa",
+      "type": "Typ",
+      "color": "Frakcja",
+      "rarity": "Rzadkość",
+      "cost": "Koszt",
+      "printNumber": "Numer"
+    },
+    "card": {
+      "printings": "{count, plural, one {# wydanie} few {# wydania} many {# wydań} other {# wydania}}",
+      "missing": "brak w źródle",
+      "missingCard": "Brak w źródle: API wydawcy już nie podaje tej karty",
+      "color": "Frakcja",
+      "rarity": "Rzadkość",
+      "renowned": "Renowned",
+      "yes": "tak",
+      "ability": "Zdolność",
+      "artist": "{count, plural, one {Ilustracja} other {Ilustracje}}"
+    }
   }
 }

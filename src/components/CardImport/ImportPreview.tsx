@@ -1,7 +1,9 @@
+import type { ReactNode } from "react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import type { CatalogCard, CatalogPrinting, CatalogSet } from "@/games/types";
 import type { EntityChange, EntityDiff, ImportSummary } from "@/server/card-import/diff";
 import type { ImportRecord } from "@/server/card-import/service";
+import { CardPreviewButton } from "./CardPreviewButton";
 import { formatValue, type ValueLabels } from "./formatValue";
 import { ImportDecision } from "./ImportDecision";
 import { StatusBadge } from "./StatusBadge";
@@ -11,7 +13,14 @@ type Kind = keyof ImportSummary;
 const KINDS: readonly Kind[] = ["cards", "printings", "sets"];
 
 /** Podgląd albo wynik importu: liczby, ostrzeżenia, decyzja i rozwijane listy zmian. */
-export async function ImportPreview({ record }: { record: ImportRecord }) {
+type Props = {
+  record: ImportRecord;
+  gameSlug: string;
+  /** Domyślna grafika po nazwie karty, do okna podglądu. */
+  images: Record<string, string>;
+};
+
+export async function ImportPreview({ record, gameSlug, images }: Props) {
   const t = await getTranslations("CardImport");
   const format = await getFormatter();
   const labels: ValueLabels = { yes: t("yes"), no: t("no"), empty: t("empty") };
@@ -71,6 +80,11 @@ export async function ImportPreview({ record }: { record: ImportRecord }) {
         describe={(c: CatalogCard) =>
           `${c.name} · ${c.cardType} · ${c.colors.join("/")} · ${c.rarity}`
         }
+        renderItem={(c: CatalogCard, text: string) => (
+          <CardPreviewButton card={c} imageUrl={images[c.name] ?? null} gameSlug={gameSlug}>
+            {text}
+          </CardPreviewButton>
+        )}
         t={t}
         labels={labels}
         fieldLabel={fieldLabel}
@@ -101,6 +115,7 @@ function DiffSections<T>({
   title,
   diff,
   describe,
+  renderItem,
   t,
   labels,
   fieldLabel,
@@ -108,6 +123,8 @@ function DiffSections<T>({
   title: string;
   diff: EntityDiff<T>;
   describe: (item: T) => string;
+  /** Zamiast samego tekstu, np. przycisk podglądu karty. */
+  renderItem?: (item: T, text: string) => ReactNode;
   t: Translate;
   labels: ValueLabels;
   fieldLabel: (field: string) => string;
@@ -121,7 +138,10 @@ function DiffSections<T>({
       <h3>{title}</h3>
       <List
         title={t("lists.added", { count: diff.added.length })}
-        items={diff.added.map(describe)}
+        items={diff.added.map((item) => {
+          const text = describe(item);
+          return { key: text, node: renderItem ? renderItem(item, text) : text };
+        })}
       />
       {changed.length > 0 && (
         <details className={styles.details}>
@@ -129,7 +149,9 @@ function DiffSections<T>({
           <ul className={styles.list}>
             {changed.map((change: EntityChange<T>) => (
               <li key={change.key}>
-                <span className={styles.itemName}>{change.key}</span>
+                <span className={styles.itemName}>
+                  {renderItem ? renderItem(change.after, change.key) : change.key}
+                </span>
                 <ul className={styles.fields}>
                   {change.changes.map((f) => (
                     <li key={f.field}>
@@ -148,21 +170,27 @@ function DiffSections<T>({
       )}
       <List
         title={t("lists.restored", { count: restored.length })}
-        items={restored.map((c) => c.key)}
+        items={restored.map((c) => ({
+          key: c.key,
+          node: renderItem ? renderItem(c.after, c.key) : c.key,
+        }))}
       />
-      <List title={t("lists.missing", { count: diff.missing.length })} items={diff.missing} />
+      <List
+        title={t("lists.missing", { count: diff.missing.length })}
+        items={diff.missing.map((key) => ({ key, node: key }))}
+      />
     </div>
   );
 }
 
-function List({ title, items }: { title: string; items: string[] }) {
+function List({ title, items }: { title: string; items: { key: string; node: ReactNode }[] }) {
   if (items.length === 0) return null;
   return (
     <details className={styles.details}>
       <summary>{title}</summary>
       <ul className={styles.list}>
         {items.map((item) => (
-          <li key={item}>{item}</li>
+          <li key={item.key}>{item.node}</li>
         ))}
       </ul>
     </details>
