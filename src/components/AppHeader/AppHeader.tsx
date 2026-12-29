@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { AutoHideHeader } from "@/components/AutoHideHeader/AutoHideHeader";
-import { MainNav } from "@/components/MainNav/MainNav";
-import { MobileMenu } from "@/components/MobileMenu/MobileMenu";
+import { MainNav, MainNavLinks } from "@/components/MainNav/MainNav";
+import { MobileMenu, MobileMenuView } from "@/components/MobileMenu/MobileMenu";
+import { Suspense } from "react";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher/ThemeSwitcher";
 import styles from "./AppHeader.module.css";
 
@@ -19,12 +20,17 @@ export async function AppHeader() {
   return (
     <AutoHideHeader>
       <div className={styles.inner}>
-        <MobileMenu />
+        {/* Adres strony jest znany dopiero przy wyświetleniu: do tego czasu menu bez zaznaczenia */}
+        <Suspense fallback={<MobileMenuView pathname={null} />}>
+          <MobileMenu />
+        </Suspense>
         {/* Opis zaczyna się od widocznej nazwy, żeby sterowanie głosem działało po nazwie */}
         <Link href="/" className={styles.brand} aria-label={nav("brandLabel", { name: t("name") })}>
           {t("name")}
         </Link>
-        <MainNav />
+        <Suspense fallback={<MainNavLinks pathname={null} />}>
+          <MainNav />
+        </Suspense>
         <div className={styles.end}>
           <ThemeSwitcher />
         </div>

@@ -1,0 +1,2 @@
+ALTER TABLE "cards" ADD COLUMN "slug" text GENERATED ALWAYS AS (trim(both '-' from regexp_replace(lower(name), '[^a-z0-9]+', '-', 'g'))) STORED NOT NULL;--> statement-breakpoint
+CREATE UNIQUE INDEX "cards_game_slug_key" ON "cards" USING btree ("game_id","slug");

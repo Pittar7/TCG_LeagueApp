@@ -4,6 +4,7 @@
 // Nic nie jest usuwane: karta, której źródło już nie podaje, dostaje status "missing",
 // bo może być w czyjejś kolekcji.
 
+import { sql } from "drizzle-orm";
 import {
   boolean,
   date,
@@ -52,6 +53,13 @@ export const cards = pgTable(
       .notNull()
       .references(() => games.id, { onDelete: "restrict" }),
     name: text("name").notNull(),
+    // Nazwa w adresie strony karty, liczona przez bazę z nazwy, np. "abandon-the-lab".
+    // Litery spoza a–z są pomijane, co wystarcza dla nazw kart EoA.
+    slug: text("slug")
+      .notNull()
+      .generatedAlwaysAs(
+        sql`trim(both '-' from regexp_replace(lower(name), '[^a-z0-9]+', '-', 'g'))`,
+      ),
     // Pola wspólne dla gier, używane w filtrach Bazy kart.
     cardType: text("card_type").notNull(),
     colors: text("colors").array().notNull(),
@@ -70,6 +78,7 @@ export const cards = pgTable(
   },
   (t) => [
     uniqueIndex("cards_game_name_key").on(t.gameId, t.name),
+    uniqueIndex("cards_game_slug_key").on(t.gameId, t.slug),
     index("cards_game_type_idx").on(t.gameId, t.cardType),
     index("cards_game_rarity_idx").on(t.gameId, t.rarity),
   ],

@@ -1,0 +1,32 @@
+.text {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* Koszt: kółko z cyfrą, w linii tekstu */
+.cost {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5em;
+  height: 1.5em;
+  margin-inline: 0.1em;
+  border-radius: 999px;
+  background: var(--color-text);
+  color: var(--color-bg);
+  font-size: 0.85em;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: 0.1em;
+}
+
+/* Exhaust: ramka z napisem, wyróżnienie bez samego koloru */
+.exhaust {
+  display: inline-block;
+  padding-inline: 0.35em;
+  border: var(--border-width) solid currentColor;
+  border-radius: var(--radius-sm);
+  font-size: 0.85em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}

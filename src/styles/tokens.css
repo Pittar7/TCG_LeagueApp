@@ -78,6 +78,8 @@
   /* Szerokości */
   --content-max: 75rem;
   --text-max: 70ch;
+  /* Wysokość przyklejonego paska aplikacji, np. dla przyklejonych nagłówków tabel */
+  --header-height: 3.75rem;
 
   /* Dotyk: minimalna wysokość przycisków i pól */
   --tap-min: 2.75rem;

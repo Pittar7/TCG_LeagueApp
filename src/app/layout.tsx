@@ -30,7 +30,10 @@ const chakra = localFont({
  * Ustawienia wyglądu zapisane w przeglądarce stosujemy przed pierwszym wyświetleniem,
  * żeby strona nie mignęła w złym motywie. Bez zapisanego wyboru działa ustawienie systemu.
  */
-const applyAppearance = `(function(){try{var d=document.documentElement,s=localStorage;var t=s.getItem("theme");if(t==="light"||t==="dark")d.dataset.theme=t;var c=s.getItem("contrast");if(c==="more"||(c!=="normal"&&matchMedia("(prefers-contrast: more)").matches))d.dataset.contrast="more";var z=s.getItem("textSize");if(z==="125"||z==="150")d.dataset.textSize=z;}catch(e){}})()`;
+// Skrypt przed pierwszym wyświetleniem: oznacza, że działa JavaScript (data-js),
+// i stosuje zapisany wygląd. Elementy, które bez JavaScriptu nie działają (np. zwijanie filtrów),
+// są ukrywane dopiero przy data-js.
+const applyAppearance = `(function(){var d=document.documentElement;d.dataset.js="on";try{var s=localStorage;var t=s.getItem("theme");if(t==="light"||t==="dark")d.dataset.theme=t;var c=s.getItem("contrast");if(c==="more"||(c!=="normal"&&matchMedia("(prefers-contrast: more)").matches))d.dataset.contrast="more";var z=s.getItem("textSize");if(z==="125"||z==="150")d.dataset.textSize=z;}catch(e){}})()`;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("App");

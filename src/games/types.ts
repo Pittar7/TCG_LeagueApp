@@ -118,6 +118,8 @@ export type GameModule = {
     formatId: string,
     colorOf: (name: string) => string | undefined,
   ): DeckIssue[];
+  /** Podtypy karty (np. Vampire, Beast) z jej cech zależnych od gry. Do filtra w Bazie kart. */
+  cardSubtypes(attributes: Record<string, unknown>): string[];
   /** Pobiera aktualny katalog kart ze źródła gry (np. API wydawcy). */
   fetchCatalog(): Promise<CatalogResult>;
 };
