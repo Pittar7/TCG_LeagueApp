@@ -9,7 +9,7 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 - Skrypt `npm run eoa:check`: sprawdza oficjalne API Echoes of Astra, zapisuje surowe dane do `tmp/eoa-api/` i wypisuje raport. Kod wyjścia 1 oznacza zmianę formatu API.
 - Połączenie z bazą Supabase przez Drizzle ORM, tylko po stronie serwera.
 - Polecenia `db:check`, `db:generate`, `db:migrate` i `db:studio`.
-- Wzór zmiennych środowiskowych `.env.example` i instrukcja w README.
+- Wzór zmiennych środowiskowych `.env.example` z opisem, skąd wziąć wartości.
 - ADR 0008: dane wyłącznie przez serwer.
 - Pierwsza migracja bazy: gry, sklepy, ligi, profile, role i log zmian. RLS włączony na każdej tabeli.
 - Polecenie `db:seed` z danymi testowymi.
@@ -26,9 +26,13 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 
 ### Zmienione
 
-- README opisuje aplikację dla czytelników z zewnątrz (po angielsku, z krótkim opisem po polsku). Instrukcje dla osób rozwijających aplikację przeniesione do `docs/development.md`.
+- README opisuje aplikację dla czytelników z zewnątrz: po angielsku, z pełnym tłumaczeniem na polski poniżej.
 - Wymagany Node.js co najmniej 22.12.
 - `@types/node` w wersji 24, zgodnej z używanym Node.js (wymagane przez Vitest).
+
+### Usunięte
+
+- `docs/development.md` z repozytorium. Instrukcja pracy nad aplikacją jest prowadzona poza repo.
 
 ## [0.1.0] - 2026-12-28
 

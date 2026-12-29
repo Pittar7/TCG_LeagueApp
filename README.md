@@ -47,10 +47,9 @@ announcements and a deck builder come later.
 Next.js, React and TypeScript, CSS Modules, next-intl, PostgreSQL on Supabase with Drizzle ORM,
 and Vitest. Important technical decisions are recorded in [docs/adr](docs/adr/).
 
-## For developers
+## Changes
 
-Setup, database, commands, project structure and working rules are described in
-[docs/development.md](docs/development.md) (in Polish). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+The history of changes is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Disclaimer
 
@@ -65,10 +64,66 @@ No license has been chosen yet. Until then, all rights are reserved by the autho
 
 ---
 
-## Po polsku
+# TCG League App (po polsku)
 
-Aplikacja do prowadzenia lig gier karcianych w sklepach: kolekcja z sezonu, boostery
-potwierdzane przez świadka, talie na turnieje, wyniki i tabela sezonu, a dla organizatora panel
-do zatwierdzeń i ogłoszeń. Pierwsza obsługiwana gra to Echoes of Astra. Aplikacja jest
-we wczesnej fazie budowy i nie jest jeszcze dostępna dla graczy. Instrukcja dla osób rozwijających
-aplikację: [docs/development.md](docs/development.md).
+Aplikacja internetowa do prowadzenia lig gier karcianych w sklepach z grami.
+Gracze prowadzą swoją kolekcję z sezonu, zapisują otwarte boostery przy świadku,
+budują talie na turnieje i śledzą wyniki, a organizatorzy mają wszystko w jednym miejscu
+zamiast w arkuszach i wątkach na czacie.
+
+Pierwsza obsługiwana gra to **Echoes of Astra**. Aplikacja jest zbudowana tak,
+żeby później można było dodać inne gry i kolejne sklepy.
+
+> **Stan: wczesna faza budowy.** Aplikacja nie jest jeszcze dostępna dla graczy.
+> „TCG League App” to nazwa robocza.
+
+## Do czego służy aplikacja
+
+Liga w sklepie zwykle działa na papierowych listach, zdjęciach na czacie grupy i wspólnym arkuszu.
+Aplikacja zastępuje to jednym miejscem, w którym:
+
+- każdy gracz ma **kolekcję z sezonu**: starter i wszystkie otwarte przez siebie boostery,
+- każdy **booster jest potwierdzany** przez innego gracza (świadka) albo admina, ze zdjęciami,
+- gracze budują **talie** z własnej kolekcji i zgłaszają je na turnieje,
+- organizatorzy publikują **turnieje, wyniki i tabelę sezonu**,
+- organizatorzy i admini mają **panel** do zatwierdzeń, poprawek i ogłoszeń,
+- cała aplikacja działa na **telefonie**, łącznie z panelem admina.
+
+## Co już działa
+
+- Układ aplikacji z sekcjami: ligi, karty, ogłoszenia, konto i panel,
+  dopasowany do telefonu, tabletu i komputera, z menu wysuwanym na mniejszych ekranach.
+- Motyw jasny i ciemny, tryb wysokiego kontrastu i większy tekst.
+- Teksty interfejsu po polsku i angielsku.
+- Dane kart z oficjalnego API Echoes of Astra, z automatycznym sprawdzaniem,
+  które ostrzega o zmianie formatu danych.
+- Zasady Echoes of Astra wbudowane w aplikację: kolory i typy kart, specjalne wartości statystyk,
+  symbole w tekstach zdolności oraz sprawdzanie talii w formatach Constructed i Sealed.
+- Struktura bazy danych dla gier, sklepów, lig, profili graczy, ról i logu zmian.
+
+## Plany
+
+W kolejności prac: baza kart i import kart dla adminów, sezony i kolekcje,
+boostery ze zdjęciami i świadkami, konta graczy, wersja w internecie do zainstalowania na telefonie,
+a potem turnieje, standingi i tabela sezonu. Wymiany kart między graczami,
+ogłoszenia i kreator talii przyjdą później.
+
+## Technologia
+
+Next.js, React i TypeScript, CSS Modules, next-intl, PostgreSQL w Supabase z Drizzle ORM
+oraz Vitest. Ważne decyzje techniczne są zapisane w [docs/adr](docs/adr/).
+
+## Zmiany
+
+Historia zmian jest w [CHANGELOG.md](CHANGELOG.md).
+
+## Zastrzeżenie
+
+To niezależny projekt fanowski. Nie jest powiązany z Parhelion Studio, wydawcą Echoes of Astra,
+ani przez nie wspierany czy sponsorowany. Nazwy, teksty i grafiki kart należą do ich właścicieli.
+Dane kart są odczytywane z publicznego API wydawcy, a grafiki kart są wyświetlane
+z serwerów wydawcy.
+
+## Licencja
+
+Licencja nie została jeszcze wybrana. Do tego czasu wszelkie prawa zastrzeżone przez autora.
