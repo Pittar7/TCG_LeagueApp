@@ -38,6 +38,42 @@ const TEST_ACCOUNTS = [
   { nickname: "Test Gracz B", role: null },
 ];
 
+// Przykładowy oficjalny starter (lista z astraset.pro). Wpisywany tylko wtedy,
+// gdy wszystkie karty są już w bazie (po imporcie kart) i startera jeszcze nie ma.
+const UNITY_STARTER = {
+  name: "Unity Starter Deck",
+  description: "Lux i Terra",
+  cards: [
+    [2, "Banner Squire"],
+    [1, "Sylvan Trainee"],
+    [2, "Concord Strategist"],
+    [2, "Kitsune Blademaiden"],
+    [2, "Sentinel Trooper"],
+    [2, "Bladewolf Templar"],
+    [1, "Brynn, the Destroyer"],
+    [2, "Farsight Operative"],
+    [2, "Frontline Officer"],
+    [2, "Grove Shaman"],
+    [2, "Nekora Medic"],
+    [2, "Aegis Guardian"],
+    [1, "Selena, Voice of Unity"],
+    [1, "Vanguard Mech"],
+    [1, "Celeste, Concord Paladin"],
+    [2, "Elorhain Elite Guard"],
+    [2, "Armored Carrier"],
+    [2, "Smokescreen"],
+    [2, "Last Stand"],
+    [3, "Swift Acrobatics"],
+    [2, "Artillery Barrage"],
+    [2, "Community Effort"],
+    [2, "Suppression"],
+    [2, "Entangling Wilds"],
+    [2, "Hallowed Sanctum"],
+    [2, "Moonwhisper Heirloom"],
+    [2, "Vanguard Power Suit"],
+  ],
+};
+
 const sql = postgres(url, { prepare: false, max: 1, connect_timeout: 10 });
 
 try {
@@ -83,6 +119,33 @@ try {
       }
     }
   });
+
+  const starterMessage = await sql.begin(async (tx) => {
+    const [game] = await tx`select id from games where slug = ${GAME.slug}`;
+    const [existing] = await tx`
+      select id from starters
+      where game_id = ${game.id} and shop_id is null and lower(name) = lower(${UNITY_STARTER.name})
+    `;
+    if (existing) return `${UNITY_STARTER.name}: już jest.`;
+    const names = UNITY_STARTER.cards.map(([, name]) => name);
+    const found =
+      await tx`select id, name from cards where game_id = ${game.id} and name in ${tx(names)}`;
+    const ids = new Map(found.map((c) => [c.name, c.id]));
+    const missing = names.filter((name) => !ids.has(name));
+    if (missing.length > 0) {
+      return `${UNITY_STARTER.name}: pominięty, brak kart w bazie (${missing.length}). Najpierw zaimportuj karty.`;
+    }
+    const [starter] = await tx`
+      insert into starters (game_id, kind, name, description)
+      values (${game.id}, 'official', ${UNITY_STARTER.name}, ${UNITY_STARTER.description})
+      returning id
+    `;
+    for (const [count, name] of UNITY_STARTER.cards) {
+      await tx`insert into starter_cards (starter_id, card_id, count) values (${starter.id}, ${ids.get(name)}, ${count})`;
+    }
+    return `${UNITY_STARTER.name}: dodany.`;
+  });
+  console.log(starterMessage);
 
   const [counts] = await sql`
     select

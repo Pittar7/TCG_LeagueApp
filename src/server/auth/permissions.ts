@@ -24,9 +24,12 @@ export type CurrentUser = {
  * Akcje sprawdzane na serwerze. Kolejne dochodzą razem z funkcjami (sezony, boostery…).
  * - admin.panel: wejście do Panelu (dowolna aktywna rola admina),
  * - cards.manage: import kart, poprawki, ukrywanie, pomijane dodatki (Baza kart jest wspólna, więc tylko admin główny),
- * - cards.delete: usunięcie karty i wyczyszczenie bazy kart (tylko admin główny).
+ * - cards.delete: usunięcie karty i wyczyszczenie bazy kart (tylko admin główny),
+ * - starters.official: oficjalne startery, wspólne dla gry (tylko admin główny),
+ * - starters.custom: gotowe talie sklepu (admin główny, organizator i admin pomocniczy tego sklepu).
  */
-export type Action = "admin.panel" | "cards.manage" | "cards.delete";
+export type Action =
+  "admin.panel" | "cards.manage" | "cards.delete" | "starters.official" | "starters.custom";
 
 /** Dzisiejsza data w strefie Europe/Warsaw, w formacie RRRR-MM-DD. */
 export function warsawToday(now: Date = new Date()): string {
@@ -66,6 +69,8 @@ const ROLES_FOR: Record<Action, readonly Role[]> = {
   "admin.panel": ["main_admin", "organizer", "helper"],
   "cards.manage": ["main_admin"],
   "cards.delete": ["main_admin"],
+  "starters.official": ["main_admin"],
+  "starters.custom": ["main_admin", "organizer", "helper"],
 };
 
 /** Czy użytkownik może wykonać akcję. Gość (null) nie może nic z listy. */
@@ -78,4 +83,18 @@ export function can(
   return activeGrants(user, today).some(
     (grant) => ROLES_FOR[action].includes(grant.role) && grantCovers(grant, scope),
   );
+}
+
+/**
+ * Sklepy, w których użytkownik może wykonać akcję: "all" dla admina głównego,
+ * w przeciwnym razie lista sklepów z jego aktywnych ról (może być pusta).
+ */
+export function shopsFor(
+  user: CurrentUser | null,
+  action: Action,
+  today: string,
+): "all" | string[] {
+  const grants = activeGrants(user, today).filter((g) => ROLES_FOR[action].includes(g.role));
+  if (grants.some((g) => g.role === "main_admin")) return "all";
+  return [...new Set(grants.map((g) => g.shopId).filter((id): id is string => id !== null))];
 }

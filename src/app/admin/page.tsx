@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { LinkTiles } from "@/components/LinkTiles/LinkTiles";
 import { NoAccess } from "@/components/NoAccess/NoAccess";
 import { PageHeader } from "@/components/PageHeader/PageHeader";
-import { isAllowed } from "@/server/admin-access";
+import { allowedShops, isAllowed } from "@/server/admin-access";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Pages.admin");
@@ -42,6 +42,14 @@ async function AdminTools() {
       },
       { href: "/admin/cards/rules", title: t("tools.cardRules"), text: t("tools.cardRulesText") },
     );
+  }
+  const starterShops = await allowedShops("starters.custom");
+  if ((await isAllowed("starters.official")) || starterShops === "all" || starterShops.length > 0) {
+    items.push({
+      href: "/admin/starters",
+      title: t("tools.starters"),
+      text: t("tools.startersText"),
+    });
   }
   if (items.length === 0) return <p>{t("noTools")}</p>;
   return <LinkTiles items={items} />;

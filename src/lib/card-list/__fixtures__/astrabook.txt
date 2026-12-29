@@ -1,0 +1,24 @@
+MainDeck:
+3 Guinea Pig
+3 Noxhaven Researcher
+3 Valrathian Zealot
+3 Cadaver Supplier
+3 Frontline Officer
+3 Nocturne Agent
+3 Calico, the Blood Witch
+3 Selena, Voice of Unity
+3 Lucille, Blood Baroness
+2 Vero, Captain of the Guard
+2 Nerezza, Umbrasco Scion
+3 Muster for Battle
+3 Quash Insurrection
+3 Unethical Research
+3 Artillery Barrage
+3 Community Effort
+2 Eye for an Eye
+2 Killing Blow
+
+Sideboard:
+1 Vero, Captain of the Guard
+1 Killing Blow
+1 Eye for an Eye

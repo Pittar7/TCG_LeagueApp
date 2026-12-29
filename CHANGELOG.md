@@ -46,6 +46,10 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 - W Koncie: kim jesteś i jakie masz role.
 - Polecenie `admin:grant`: nadaje rolę admina głównego profilowi o podanym nicku, z wpisem w logu zmian.
 - Komunikat „Nie masz dostępu” na stronach Panelu dla osób bez uprawnień.
+- Talie startowe (migracja `0004_starters`): oficjalne startery wspólne dla gry (admin główny) i gotowe talie sklepu (organizator i admini sklepu). Panel → Talie startowe: lista, edytor, archiwizacja, wpisy w logu zmian.
+- Edytor talii startowej: wklejenie listy lub pliku, karty startowe z bazy, wyszukiwarka z − / +, skład z sumą i ostrzeżeniem przy innej liczbie niż 50.
+- Rozpoznawanie list kart (`src/lib/card-list/`): formaty astraset.pro (także z numerami wydań), astrabook.net (z sideboardem), JSON z oficjalnego deckbuildera i zwykłe listy. Podpowiedzi przy nierozpoznanych nazwach. Testy na prawdziwych eksportach.
+- `db:seed` dodaje przykładowy Unity Starter Deck, gdy karty są już w bazie.
 
 ### Zmienione
 

@@ -4,7 +4,14 @@
 import "server-only";
 
 import { getCurrentUser } from "./auth/current-user";
-import { can, warsawToday, type Action, type CurrentUser, type Scope } from "./auth/permissions";
+import {
+  can,
+  shopsFor,
+  warsawToday,
+  type Action,
+  type CurrentUser,
+  type Scope,
+} from "./auth/permissions";
 
 export class AdminAccessError extends Error {
   constructor() {
@@ -27,4 +34,10 @@ export async function requirePermission(action: Action, scope?: Scope): Promise<
   const user = await getCurrentUser();
   if (!user || !can(user, action, warsawToday(), scope)) throw new AdminAccessError();
   return user;
+}
+
+/** Sklepy, w których aktualny użytkownik może wykonać akcję ("all" dla admina głównego). */
+export async function allowedShops(action: Action): Promise<"all" | string[]> {
+  const user = await getCurrentUser();
+  return user ? shopsFor(user, action, warsawToday()) : [];
 }

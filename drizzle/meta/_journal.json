@@ -29,6 +29,13 @@
       "when": 1798553633029,
       "tag": "0003_card-rules",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798580289185,
+      "tag": "0004_starters",
+      "breakpoints": true
     }
   ]
 }
