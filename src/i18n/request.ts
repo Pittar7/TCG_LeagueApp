@@ -14,6 +14,8 @@ export default getRequestConfig(async () => {
 
   return {
     locale,
+    // Daty i godziny zawsze w czasie polskim, tak samo na serwerze i w przeglądarce.
+    timeZone: "Europe/Warsaw",
     messages: (await import(`../../messages/${locale}.json`)).default,
   };
 });

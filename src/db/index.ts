@@ -24,13 +24,19 @@ function createClient() {
   });
 }
 
-// W trybie deweloperskim Next przeładowuje moduły przy każdej zmianie.
-// Trzymamy klienta w zmiennej globalnej, żeby nie otwierać nowych połączeń za każdym razem.
-const globalForDb = globalThis as unknown as { dbClient?: ReturnType<typeof createClient> };
+// Połączenie powstaje przy pierwszym użyciu, a nie przy wczytaniu pliku.
+// Dzięki temu build działa bez .env.local, a brak zmiennej zgłasza dopiero pierwsze zapytanie.
+// W trybie deweloperskim Next przeładowuje moduły przy każdej zmianie, więc trzymamy
+// połączenie w zmiennej globalnej, żeby nie otwierać nowych za każdym razem.
+const globalForDb = globalThis as unknown as {
+  dbInstance?: ReturnType<typeof drizzle<typeof schema>>;
+};
 
-const client = globalForDb.dbClient ?? createClient();
-if (process.env.NODE_ENV !== "production") {
-  globalForDb.dbClient = client;
+export type Database = NonNullable<typeof globalForDb.dbInstance>;
+
+export function getDb(): Database {
+  if (!globalForDb.dbInstance) {
+    globalForDb.dbInstance = drizzle({ client: createClient(), schema });
+  }
+  return globalForDb.dbInstance;
 }
-
-export const db = drizzle({ client, schema });
