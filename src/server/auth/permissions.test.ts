@@ -123,3 +123,21 @@ describe("talie startowe", () => {
     expect(shopsFor(null, "starters.custom", TODAY)).toEqual([]);
   });
 });
+
+describe("sezony", () => {
+  it("admin główny i organizator swojego sklepu, pomocniczy nie", () => {
+    expect(
+      can(user([grant({ role: "organizer", shopId: "a" })]), "seasons.manage", TODAY, {
+        shopId: "a",
+      }),
+    ).toBe(true);
+    expect(
+      can(user([grant({ role: "organizer", shopId: "a" })]), "seasons.manage", TODAY, {
+        shopId: "b",
+      }),
+    ).toBe(false);
+    expect(
+      can(user([grant({ role: "helper", shopId: "a" })]), "seasons.manage", TODAY, { shopId: "a" }),
+    ).toBe(false);
+  });
+});

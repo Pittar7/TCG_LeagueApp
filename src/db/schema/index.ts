@@ -6,3 +6,4 @@ export * from "./people";
 export * from "./audit";
 export * from "./cards";
 export * from "./starters";
+export * from "./seasons";

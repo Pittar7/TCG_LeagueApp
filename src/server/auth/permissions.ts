@@ -26,10 +26,16 @@ export type CurrentUser = {
  * - cards.manage: import kart, poprawki, ukrywanie, pomijane dodatki (Baza kart jest wspólna, więc tylko admin główny),
  * - cards.delete: usunięcie karty i wyczyszczenie bazy kart (tylko admin główny),
  * - starters.official: oficjalne startery, wspólne dla gry (tylko admin główny),
- * - starters.custom: gotowe talie sklepu (admin główny, organizator i admin pomocniczy tego sklepu).
+ * - starters.custom: gotowe talie sklepu (admin główny, organizator i admin pomocniczy tego sklepu),
+ * - seasons.manage: sezony i zasady lig sklepu (admin główny i organizator tego sklepu).
  */
 export type Action =
-  "admin.panel" | "cards.manage" | "cards.delete" | "starters.official" | "starters.custom";
+  | "admin.panel"
+  | "cards.manage"
+  | "cards.delete"
+  | "starters.official"
+  | "starters.custom"
+  | "seasons.manage";
 
 /** Dzisiejsza data w strefie Europe/Warsaw, w formacie RRRR-MM-DD. */
 export function warsawToday(now: Date = new Date()): string {
@@ -71,6 +77,7 @@ const ROLES_FOR: Record<Action, readonly Role[]> = {
   "cards.delete": ["main_admin"],
   "starters.official": ["main_admin"],
   "starters.custom": ["main_admin", "organizer", "helper"],
+  "seasons.manage": ["main_admin", "organizer"],
 };
 
 /** Czy użytkownik może wykonać akcję. Gość (null) nie może nic z listy. */

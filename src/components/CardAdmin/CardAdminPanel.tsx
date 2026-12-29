@@ -10,6 +10,7 @@ import {
 } from "@/app/cards/database/actions";
 import { Button } from "@/components/Button/Button";
 import type { EditableFieldKind } from "@/games/types";
+import { keepFormValues } from "@/lib/keep-form-values";
 import styles from "./CardAdminPanel.module.css";
 
 export type AdminField = {
@@ -109,7 +110,7 @@ export function CardAdminPanel({ cardName, hidden, fields }: Props) {
       )}
 
       {open === "hide" && (
-        <form action={hide} className={styles.form}>
+        <form onSubmit={keepFormValues(hide)} className={styles.form}>
           <input type="hidden" name="cardName" value={cardName} />
           <input type="hidden" name="hidden" value={hidden ? "false" : "true"} />
           <p>{hidden ? t("unhideText") : t("hideText")}</p>
@@ -123,7 +124,7 @@ export function CardAdminPanel({ cardName, hidden, fields }: Props) {
       )}
 
       {open === "delete" && (
-        <form action={remove} className={`${styles.form} ${styles.danger}`}>
+        <form onSubmit={keepFormValues(remove)} className={`${styles.form} ${styles.danger}`}>
           <input type="hidden" name="cardName" value={cardName} />
           <p className={styles.strong}>{t("deleteTitle", { name: cardName })}</p>
           <p>{t("deleteText")}</p>
@@ -209,10 +210,11 @@ function CorrectionForm({
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     if (changedCount === 0) event.preventDefault();
+    else keepFormValues(action)(event);
   }
 
   return (
-    <form action={action} onSubmit={onSubmit} className={styles.form}>
+    <form onSubmit={onSubmit} className={styles.form}>
       <input type="hidden" name="cardName" value={cardName} />
       <p>{t("editText")}</p>
       <div className={styles.fields}>

@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 import { saveSkippedSetsAction, type SkipSetsState } from "@/app/admin/cards/import/actions";
 import { Button } from "@/components/Button/Button";
+import { keepFormValues } from "@/lib/keep-form-values";
 import styles from "./SkipSetsForm.module.css";
 
 type SetOption = { code: string; name: string; skipped: boolean };
@@ -32,7 +33,7 @@ export function SkipSetsForm({ sets }: { sets: SetOption[] }) {
         {sets.some((s) => s.skipped) &&
           ` · ${t("skippedCount", { count: sets.filter((s) => s.skipped).length })}`}
       </summary>
-      <form action={action} className={styles.form}>
+      <form onSubmit={keepFormValues(action)} className={styles.form}>
         <p className={styles.text}>{t("text")}</p>
         <div className={styles.sets}>
           {sets.map((s) => (

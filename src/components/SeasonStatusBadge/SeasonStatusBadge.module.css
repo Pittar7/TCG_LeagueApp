@@ -1,0 +1,24 @@
+.badge {
+  display: inline-block;
+  padding: 0.1em var(--space-2);
+  border: var(--border-width) solid currentcolor;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.draft {
+  color: var(--color-text-muted);
+}
+
+.registration {
+  color: var(--color-warning);
+}
+
+.active {
+  color: var(--color-success);
+}
+
+.finished {
+  color: var(--color-text-muted);
+}

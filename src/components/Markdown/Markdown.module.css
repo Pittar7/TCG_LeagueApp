@@ -1,0 +1,45 @@
+.markdown {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 70ch;
+  overflow-wrap: anywhere;
+}
+
+.markdown :where(h3, h4) {
+  margin-block-start: var(--space-2);
+}
+
+.markdown :where(h3) {
+  font-size: var(--text-lg);
+}
+
+.markdown :where(h4) {
+  font-size: var(--text-md);
+}
+
+.markdown :where(ul, ol) {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}
+
+.markdown :where(blockquote) {
+  margin: 0;
+  padding-inline-start: var(--space-3);
+  border-inline-start: var(--focus-width) solid var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.markdown :where(code) {
+  padding-inline: var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font-size: 0.9em;
+}
+
+.markdown :where(hr) {
+  width: 100%;
+  border: 0;
+  border-block-start: var(--border-width) solid var(--color-border);
+}

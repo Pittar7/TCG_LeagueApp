@@ -51,6 +51,14 @@ async function AdminTools() {
       text: t("tools.startersText"),
     });
   }
+  const seasonShops = await allowedShops("seasons.manage");
+  if (seasonShops === "all" || seasonShops.length > 0) {
+    items.unshift({
+      href: "/admin/seasons",
+      title: t("tools.seasons"),
+      text: t("tools.seasonsText"),
+    });
+  }
   if (items.length === 0) return <p>{t("noTools")}</p>;
   return <LinkTiles items={items} />;
 }

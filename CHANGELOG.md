@@ -50,6 +50,11 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 - Edytor talii startowej: wklejenie listy lub pliku, karty startowe z bazy, wyszukiwarka z − / +, skład z sumą i ostrzeżeniem przy innej liczbie niż 50.
 - Rozpoznawanie list kart (`src/lib/card-list/`): formaty astraset.pro (także z numerami wydań), astrabook.net (z sideboardem), JSON z oficjalnego deckbuildera i zwykłe listy. Podpowiedzi przy nierozpoznanych nazwach. Testy na prawdziwych eksportach.
 - `db:seed` dodaje przykładowy Unity Starter Deck, gdy karty są już w bazie.
+- Sezony (migracja `0005_seasons`): status, daty, format, dozwolone dodatki, zasada dozwolonych talii startowych z wyborem pojedynczych talii, oficjalne zasady talii, zasady w Markdownie. W lidze naraz jeden sezon w zapisach albo w trakcie.
+- Panel → Sezony (admin główny i organizator sklepu): lista i formularz z podglądem zasad. Zmiany poza szkicem wymagają powodu i trafiają do logu.
+- Zakładka Ligi: lista lig i strona ligi z bieżącym sezonem, taliami startowymi do wyboru (ze składem) i zasadami.
+- Paczka `react-markdown` do wyświetlania zasad (bez HTML i obrazków).
+- `db:seed` dodaje „Sezon testowy” w zapisach.
 
 ### Zmienione
 
@@ -72,6 +77,8 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 ### Naprawione
 
 - Kafelek „Poprawki kart” w Panelu (strona istniała, ale nie prowadził do niej żaden link).
+- Formularze admina nie czyszczą wpisanych danych, gdy zapis się nie uda (np. zajęta nazwa).
+- Pasek „Zapisz” w edytorze talii startowej przyklejony do dołu ekranu.
 
 ## [0.1.0] - 2026-12-28
 

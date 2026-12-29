@@ -16,6 +16,7 @@ import {
   totalCount,
   type UnknownLine,
 } from "@/lib/card-list/resolve";
+import { keepFormValues } from "@/lib/keep-form-values";
 import styles from "./StarterEditor.module.css";
 
 export type EditorCard = { id: string; name: string; image: string | null };
@@ -232,7 +233,7 @@ export function StarterEditor(props: Props) {
       )}
       {initial.archived && <p className={styles.notice}>{t("archivedNotice")}</p>}
 
-      <form action={save} className={styles.form} id={`${ids}-form`}>
+      <form onSubmit={keepFormValues(save)} className={styles.form} id={`${ids}-form`}>
         <input type="hidden" name="id" value={initial.id ?? ""} />
         <input type="hidden" name="kind" value={initial.kind} />
         <input type="hidden" name="cards" value={JSON.stringify(entries)} />

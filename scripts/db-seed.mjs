@@ -147,6 +147,33 @@ try {
   });
   console.log(starterMessage);
 
+  // Sezon testowy w zapisach: wszystkie dodatki i oficjalne startery. Tylko gdy liga nie ma sezonu.
+  const seasonMessage = await sql.begin(async (tx) => {
+    const [league] = await tx`
+      select l.id, l.game_id from leagues l join shops s on s.id = l.shop_id
+      where s.slug = ${SHOP.slug} and l.slug = ${LEAGUE.slug}
+    `;
+    const [existing] = await tx`select id from seasons where league_id = ${league.id} limit 1`;
+    if (existing) return "Sezon testowy: liga ma już sezon.";
+    const [season] = await tx`
+      insert into seasons (league_id, name, status, rules_md)
+      values (${league.id}, 'Sezon testowy', 'registration',
+        ${"## Zasady testowe\n\n- wygrana: 3 punkty\n- remis: 1 punkt\n- przegrana: 0 punktów"})
+      returning id
+    `;
+    await tx`
+      insert into season_sets (season_id, set_id)
+      select ${season.id}, id from card_sets where game_id = ${league.game_id}
+    `;
+    await tx`
+      insert into season_starters (season_id, starter_id)
+      select ${season.id}, id from starters
+      where game_id = ${league.game_id} and kind = 'official' and archived_at is null
+    `;
+    return "Sezon testowy: dodany (zapisy).";
+  });
+  console.log(seasonMessage);
+
   const [counts] = await sql`
     select
       (select count(*) from games)::int as games,
