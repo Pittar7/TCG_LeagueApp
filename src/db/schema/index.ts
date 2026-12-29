@@ -1,4 +1,6 @@
-// Schemat bazy danych. Każda grupa tabel będzie w osobnym pliku w tym folderze
-// i zostanie stąd wyeksportowana. Pierwsze tabele dochodzą w zadaniu #4.
+// Schemat bazy danych. Każda grupa tabel jest w osobnym pliku.
+// Nową tabelę dodajesz w odpowiednim pliku, a potem: npm run db:generate, npm run db:migrate.
 
-export {};
+export * from "./structure";
+export * from "./people";
+export * from "./audit";

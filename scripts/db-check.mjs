@@ -38,8 +38,9 @@ async function check({ name, expectedPort, label }) {
     console.log("  x brak wartości w .env.local");
     return false;
   }
-  if (url.includes("[YOUR-PASSWORD]")) {
-    console.log("  x w adresie zostało [YOUR-PASSWORD], wpisz hasło do bazy");
+  const placeholder = url.match(/\[YOUR-[^\]]*\]/);
+  if (placeholder) {
+    console.log(`  x w adresie zostało ${placeholder[0]}, wpisz w to miejsce hasło do bazy`);
     return false;
   }
   const info = describe(url);
@@ -80,7 +81,28 @@ for (const target of TARGETS) {
   allOk = (await check(target)) && allOk;
 }
 
-console.log(
-  allOk ? "\nPołączenie z bazą działa." : "\nSą problemy z połączeniem, szczegóły wyżej.",
-);
+// Każda tabela musi mieć włączony RLS (ADR 0008). Sprawdzamy przez DIRECT_URL.
+if (allOk) {
+  const sql = postgres(process.env.DIRECT_URL, { prepare: false, max: 1, connect_timeout: 10 });
+  try {
+    const tables = await sql`
+      select c.relname as name, c.relrowsecurity as rls
+      from pg_class c
+      where c.relnamespace = 'public'::regnamespace and c.relkind = 'r'
+      order by c.relname
+    `;
+    const withoutRls = tables.filter((t) => !t.rls).map((t) => t.name);
+    console.log(`\nTabele w schemacie public: ${tables.length}`);
+    if (withoutRls.length > 0) {
+      console.log(`  x bez RLS: ${withoutRls.join(", ")}`);
+      allOk = false;
+    } else if (tables.length > 0) {
+      console.log("  ok  wszystkie mają włączony RLS");
+    }
+  } finally {
+    await sql.end({ timeout: 5 });
+  }
+}
+
+console.log(allOk ? "\nPołączenie z bazą działa." : "\nSą problemy, szczegóły wyżej.");
 process.exitCode = allOk ? 0 : 1;
