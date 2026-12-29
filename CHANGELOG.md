@@ -55,6 +55,12 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 - Zakładka Ligi: lista lig i strona ligi z bieżącym sezonem, taliami startowymi do wyboru (ze składem) i zasadami.
 - Paczka `react-markdown` do wyświetlania zasad (bez HTML i obrazków).
 - `db:seed` dodaje „Sezon testowy” w zapisach.
+- Zgłoszenia do sezonu (migracja `0006_entries`): gracz albo widz, ID i nick z oficjalnej aplikacji (ID unikalne w grze), wybór talii startowej od razu albo po zatwierdzeniu, akceptacja regulaminu sklepu, wycofanie zgłoszenia. Status zgłoszenia na stronie ligi.
+- Panel → Zgłoszenia: zatwierdzanie gracza i talii razem albo osobno, odsyłanie wyboru talii i odrzucanie z komentarzem, nowi widzowie z „Widziane”. Gracza zatwierdza admin główny albo organizator, talię także admin pomocniczy. Nikt nie zatwierdza własnego zgłoszenia.
+- Kolekcja jako historia wpisów (`collection_grants`): po zatwierdzeniu talii trafia do niej kopia składu.
+- Licznik spraw do załatwienia przy zakładce Panel.
+- Panel → Sklep: regulamin sklepu w Markdownie, z wersjami i zapisem akceptacji graczy.
+- `db:seed` dodaje regulamin testowy sklepu.
 
 ### Zmienione
 

@@ -174,6 +174,16 @@ try {
   });
   console.log(seasonMessage);
 
+  // Regulamin testowy sklepu, gdy sklep nie ma żadnego.
+  const [termsSet] = await sql`
+    update shops set terms_md = ${"## Regulamin testowy\n\n- Gramy fair play.\n- Boostery otwieramy przy świadku."}, terms_updated_at = now()
+    where slug = ${SHOP.slug} and terms_md = ''
+    returning id
+  `;
+  console.log(
+    termsSet ? "Regulamin testowy: dodany." : "Regulamin testowy: sklep ma już regulamin.",
+  );
+
   const [counts] = await sql`
     select
       (select count(*) from games)::int as games,

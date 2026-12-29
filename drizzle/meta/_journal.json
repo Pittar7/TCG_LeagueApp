@@ -43,6 +43,13 @@
       "when": 1798582756427,
       "tag": "0005_seasons",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798585515424,
+      "tag": "0006_entries",
+      "breakpoints": true
     }
   ]
 }
