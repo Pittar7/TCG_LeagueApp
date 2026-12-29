@@ -93,5 +93,56 @@
       "lead": "What data we collect, why and how long we keep it.",
       "pending": "This document is being prepared."
     }
+  },
+  "Games": {
+    "eoa": {
+      "colors": {
+        "Lux": "Lux",
+        "Nox": "Nox",
+        "Solara": "Solara",
+        "Caelum": "Caelum",
+        "Terra": "Terra",
+        "Neutral": "Neutral"
+      },
+      "cardTypes": {
+        "Unit": "Unit",
+        "Tactic": "Tactic",
+        "Territory": "Territory",
+        "Item": "Item"
+      },
+      "rarities": {
+        "Common": "Common",
+        "Uncommon": "Uncommon",
+        "Rare": "Rare",
+        "Legendary": "Legendary"
+      },
+      "finishes": {
+        "standard": "Standard",
+        "foil": "Foil"
+      },
+      "variants": {
+        "normal": "Normal",
+        "serialized": "Serialized",
+        "framebreak": "Framebreak",
+        "signature": "Signature"
+      },
+      "formats": {
+        "constructed": "Constructed",
+        "sealed": "Sealed"
+      },
+      "abilityTokens": {
+        "exhaust": "Exhaust",
+        "cost": "Cost {amount}"
+      }
+    },
+    "deckIssues": {
+      "main-too-small": "The deck has {actual} cards, the minimum is {min}.",
+      "main-too-large": "The deck has {actual} cards, the maximum is {max}.",
+      "sideboard-too-large": "The sideboard has {actual} cards, the maximum is {max}.",
+      "too-many-copies": "{name}: {actual} copies, the maximum is {max}.",
+      "too-many-colors": "Too many colors: {colors}. The maximum is {max}, Neutral does not count.",
+      "unknown-card": "No such card in the database: {name}.",
+      "invalid-count": "{name}: the number of copies must be greater than zero."
+    }
   }
 }

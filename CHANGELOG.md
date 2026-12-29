@@ -19,7 +19,16 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 - Stopka z linkami do regulaminu, polityki prywatności i wszystkich sekcji (działa bez JavaScriptu).
 - Link „Przejdź do treści” dla obsługi klawiaturą.
 - Na niskim ekranie (telefon poziomo) nagłówek chowa się przy przewijaniu w dół.
+- Moduł gry Echoes of Astra (`src/games/eoa/`): frakcje, typy, rzadkości, statystyki z kodami specjalnymi, tekst zdolności ze znacznikami, sprawdzanie i zamiana danych z API, zasady talii Constructed i Sealed.
+- Wspólny interfejs gier i rejestr gier (`src/games/`).
+- Testy automatyczne Vitest (`npm test`), uruchamiane także w `npm run check`.
 - `db:check` sprawdza RLS na wszystkich tabelach i wykrywa niepodmienione hasło w adresie.
+
+### Zmienione
+
+- README opisuje aplikację dla czytelników z zewnątrz (po angielsku, z krótkim opisem po polsku). Instrukcje dla osób rozwijających aplikację przeniesione do `docs/development.md`.
+- Wymagany Node.js co najmniej 22.12.
+- `@types/node` w wersji 24, zgodnej z używanym Node.js (wymagane przez Vitest).
 
 ## [0.1.0] - 2026-12-28
 

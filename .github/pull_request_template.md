@@ -19,5 +19,5 @@
 - [ ] CSS dla telefonu powstał razem z komputerowym
 - [ ] Teksty w `messages/pl.json` i `messages/en.json`, style w plikach `.module.css`
 - [ ] `npm run check` przechodzi bez błędów
-- [ ] README, ADR (jeśli była decyzja) i CHANGELOG zaktualizowane
+- [ ] Dokumentacja zaktualizowana: CHANGELOG, `docs/development.md` (polecenia, zasady), ADR (jeśli była decyzja), README (jeśli zmienia się to, co działa)
 - [ ] Zadanie w GitHub Projects ma właściwy status
