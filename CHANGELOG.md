@@ -11,6 +11,9 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 - Polecenia `db:check`, `db:generate`, `db:migrate` i `db:studio`.
 - Wzór zmiennych środowiskowych `.env.example` i instrukcja w README.
 - ADR 0008: dane wyłącznie przez serwer.
+- Pierwsza migracja bazy: gry, sklepy, ligi, profile, role i log zmian. RLS włączony na każdej tabeli.
+- Polecenie `db:seed` z danymi testowymi.
+- `db:check` sprawdza RLS na wszystkich tabelach i wykrywa niepodmienione hasło w adresie.
 
 ## [0.1.0] - 2026-12-28
 

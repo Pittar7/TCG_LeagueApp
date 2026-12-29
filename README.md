@@ -24,8 +24,19 @@ Baza to testowy projekt w Supabase. Klucze i hasła trzymamy wyłącznie w `.env
 3. Skopiuj adres **Transaction pooler** (port 6543) do `DATABASE_URL`, a adres **Session pooler** (port 5432) do `DIRECT_URL`.
 4. W obu adresach podmień `[YOUR-PASSWORD]` na hasło do bazy.
 5. Sprawdź połączenie: `npm run db:check`.
+6. Załóż tabele: `npm run db:migrate`.
+7. Wpisz dane testowe (gra, sklep testowy, liga): `npm run db:seed`.
 
 Na drugim komputerze powtarzasz te kroki. Plik `.env.local` przenosisz ręcznie albo wypełniasz od nowa, nigdy przez repozytorium.
+
+### Zmiana w bazie
+
+1. Zmień lub dodaj tabelę w `src/db/schema/`.
+2. `npm run db:generate -- --name krotki-opis` tworzy plik migracji w `drizzle/`. Przejrzyj wygenerowany SQL.
+3. `npm run db:migrate` wprowadza zmianę do bazy.
+4. Plik migracji commitujesz razem ze zmianą schematu. Migracji, które są już w `main`, nie edytujemy.
+
+Każda tabela ma `.enableRLS()`. `npm run db:check` ostrzega, gdy jakaś tabela nie ma RLS.
 
 Darmowy projekt Supabase usypia po tygodniu bez ruchu. Budzi się go w panelu przyciskiem **Restore**.
 
@@ -42,6 +53,7 @@ Darmowy projekt Supabase usypia po tygodniu bez ruchu. Budzi się go w panelu pr
 | `npm run db:check`    | sprawdza połączenie z bazą z `.env.local`                      |
 | `npm run db:generate` | tworzy migrację SQL ze zmian w `src/db/schema/`                |
 | `npm run db:migrate`  | wprowadza migracje do bazy                                     |
+| `npm run db:seed`     | wpisuje dane testowe: gra EoA, sklep testowy, liga             |
 | `npm run db:studio`   | przeglądarka tabel w bazie                                     |
 
 ## Struktura
