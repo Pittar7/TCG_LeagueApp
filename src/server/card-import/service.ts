@@ -1,0 +1,178 @@
+// Import kart w dwóch krokach: podgląd (nic nie zmienia w kartach) i zapis.
+//
+// Podgląd porównuje bazę z katalogiem ze źródła i zapisuje listę zmian w card_imports.
+// Zapis wprowadza dokładnie te zmiany, w jednej transakcji, pod warunkiem że baza
+// nie zmieniła się od podglądu. Każdy zapis i anulowanie trafiają do audit_log.
+
+import { and, desc, eq } from "drizzle-orm";
+
+import { auditLog, cardImports, games } from "@/db/schema";
+import type { CatalogResult } from "@/games/types";
+
+import {
+  computeChanges,
+  fingerprint,
+  hasChanges,
+  summarize,
+  type ImportChanges,
+  type ImportSummary,
+} from "./diff";
+import { applyCatalogChanges, loadCatalogState, type Db } from "./repository";
+
+export type ImportPreview = {
+  /** Brak id: podgląd nie został zapisany, bo źródło zwróciło błędy albo nie ma zmian. */
+  importId: string | null;
+  source: string;
+  errors: string[];
+  warnings: string[];
+  summary: ImportSummary | null;
+  changes: ImportChanges | null;
+};
+
+export class CardImportError extends Error {
+  constructor(
+    message: string,
+    readonly code: "not-found" | "not-preview" | "stale" | "unknown-game",
+  ) {
+    super(message);
+  }
+}
+
+async function gameIdFor(db: Db, gameSlug: string): Promise<string> {
+  const [game] = await db.select({ id: games.id }).from(games).where(eq(games.slug, gameSlug));
+  if (!game)
+    throw new CardImportError(
+      `Brak gry ${gameSlug} w bazie. Uruchom npm run db:seed.`,
+      "unknown-game",
+    );
+  return game.id;
+}
+
+/**
+ * Tworzy podgląd importu z gotowego katalogu (pobranego z API albo z plików).
+ * Gdy źródło ma błędy albo nie ma żadnych zmian, nic nie zapisuje.
+ */
+export async function createImportPreview(
+  db: Db,
+  params: { gameSlug: string; result: CatalogResult; actorId?: string | null },
+): Promise<ImportPreview> {
+  const { gameSlug, result, actorId = null } = params;
+  const empty = { source: result.source, errors: result.errors, warnings: result.warnings };
+
+  if (result.errors.length > 0 || !result.catalog) {
+    return { ...empty, importId: null, summary: null, changes: null };
+  }
+
+  const gameId = await gameIdFor(db, gameSlug);
+  const state = await loadCatalogState(db, gameId);
+  const changes = computeChanges(state, result.catalog);
+  const summary = summarize(changes);
+
+  if (!hasChanges(summary)) return { ...empty, importId: null, summary, changes };
+
+  const [row] = await db
+    .insert(cardImports)
+    .values({
+      gameId,
+      source: result.source,
+      baseFingerprint: fingerprint(state),
+      summary,
+      changes,
+      warnings: result.warnings,
+      createdBy: actorId,
+    })
+    .returning({ id: cardImports.id });
+
+  return { ...empty, importId: row.id, summary, changes };
+}
+
+/** Zapisuje zmiany z podglądu. Odrzuca podgląd zapisany lub anulowany wcześniej i podgląd nieaktualny. */
+export async function applyImport(
+  db: Db,
+  params: { importId: string; actorId?: string | null },
+): Promise<ImportSummary> {
+  const { importId, actorId = null } = params;
+
+  return db.transaction(async (tx) => {
+    // Blokada wiersza: dwa równoczesne zapisy tego samego podglądu nie przejdą.
+    const [preview] = await tx
+      .select()
+      .from(cardImports)
+      .where(eq(cardImports.id, importId))
+      .for("update");
+
+    if (!preview) throw new CardImportError("Nie ma takiego importu.", "not-found");
+    if (preview.status !== "preview") {
+      throw new CardImportError("Ten import został już zapisany albo anulowany.", "not-preview");
+    }
+
+    const state = await loadCatalogState(tx, preview.gameId);
+    if (fingerprint(state) !== preview.baseFingerprint) {
+      throw new CardImportError(
+        "Karty w bazie zmieniły się od utworzenia podglądu. Zrób nowy podgląd.",
+        "stale",
+      );
+    }
+
+    await applyCatalogChanges(tx, preview.gameId, preview.changes as ImportChanges);
+
+    await tx
+      .update(cardImports)
+      .set({ status: "applied", finishedBy: actorId, finishedAt: new Date() })
+      .where(eq(cardImports.id, importId));
+
+    await tx.insert(auditLog).values({
+      actorId,
+      action: "cards.import.apply",
+      targetType: "card_import",
+      targetId: importId,
+      after: { source: preview.source, summary: preview.summary },
+    });
+
+    return preview.summary as ImportSummary;
+  });
+}
+
+/** Anuluje podgląd. Karty się nie zmieniają. */
+export async function cancelImport(
+  db: Db,
+  params: { importId: string; actorId?: string | null },
+): Promise<void> {
+  const { importId, actorId = null } = params;
+
+  await db.transaction(async (tx) => {
+    const [updated] = await tx
+      .update(cardImports)
+      .set({ status: "cancelled", finishedBy: actorId, finishedAt: new Date() })
+      .where(and(eq(cardImports.id, importId), eq(cardImports.status, "preview")))
+      .returning({ id: cardImports.id });
+
+    if (!updated)
+      throw new CardImportError("Nie ma takiego podglądu do anulowania.", "not-preview");
+
+    await tx.insert(auditLog).values({
+      actorId,
+      action: "cards.import.cancel",
+      targetType: "card_import",
+      targetId: importId,
+    });
+  });
+}
+
+/** Ostatnie importy gry, najnowsze pierwsze. */
+export async function listImports(db: Db, gameSlug: string, limit = 20) {
+  const gameId = await gameIdFor(db, gameSlug);
+  return db
+    .select({
+      id: cardImports.id,
+      status: cardImports.status,
+      source: cardImports.source,
+      summary: cardImports.summary,
+      createdAt: cardImports.createdAt,
+      finishedAt: cardImports.finishedAt,
+    })
+    .from(cardImports)
+    .where(eq(cardImports.gameId, gameId))
+    .orderBy(desc(cardImports.createdAt))
+    .limit(limit);
+}

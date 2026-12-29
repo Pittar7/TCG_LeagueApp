@@ -22,6 +22,9 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 - Moduł gry Echoes of Astra (`src/games/eoa/`): frakcje, typy, rzadkości, statystyki z kodami specjalnymi, tekst zdolności ze znacznikami, sprawdzanie i zamiana danych z API, zasady talii Constructed i Sealed.
 - Wspólny interfejs gier i rejestr gier (`src/games/`).
 - Testy automatyczne Vitest (`npm test`), uruchamiane także w `npm run check`.
+- Tabele kart: dodatki, karty, wydania i historia importów (migracja `0001_cards`).
+- Import kart z podglądem zmian (nowe, zmienione, wracające, brakujące) i zapisem w jednej transakcji z wpisem w logu zmian. Nic nie jest usuwane (ADR 0009).
+- Polecenie `cards:import` (podgląd, `--apply` zapis, `--from` dane z plików).
 - `db:check` sprawdza RLS na wszystkich tabelach i wykrywa niepodmienione hasło w adresie.
 
 ### Zmienione

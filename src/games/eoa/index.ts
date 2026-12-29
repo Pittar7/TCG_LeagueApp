@@ -3,6 +3,7 @@
 import type { GameModule } from "../types";
 import { CARD_TYPES, COLORS, FINISHES, RARITIES, VARIANTS } from "./catalog";
 import { FORMATS, validateDeck } from "./deck-rules";
+import { fetchEoaCatalog } from "./source";
 
 export const eoa = {
   slug: "eoa",
@@ -17,4 +18,5 @@ export const eoa = {
   starterSize: 50,
   formats: FORMATS,
   validateDeck,
+  fetchCatalog: fetchEoaCatalog,
 } as const satisfies GameModule;

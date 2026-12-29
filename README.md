@@ -29,15 +29,16 @@ This app replaces that with one place where:
   adapted to phones, tablets and computers, with a slide-out menu on smaller screens.
 - Light and dark theme, a high-contrast mode and larger text options.
 - Polish and English interface texts.
-- Card data from the official Echoes of Astra API, with an automatic check that warns
-  when the data format changes.
+- Card import from the official Echoes of Astra API with a preview of new, changed and missing
+  cards before anything is saved. Cards are never deleted, so player collections stay intact.
+  An automatic check warns when the data format changes.
 - Echoes of Astra rules built into the app: card colors and types, special stat values,
   ability text symbols, and deck checks for Constructed and Sealed.
-- Database structure for games, stores, leagues, player profiles, roles and a change log.
+- Database structure for games, stores, leagues, player profiles, roles, cards and a change log.
 
 ## Planned
 
-In order of work: card database and card import for admins, seasons and collections,
+In order of work: the card database and a card import screen for admins, seasons and collections,
 boosters with photos and witnesses, player accounts, the online version installable on a phone,
 then tournaments, standings and the season table. Trading cards between players,
 announcements and a deck builder come later.
@@ -95,15 +96,16 @@ Aplikacja zastępuje to jednym miejscem, w którym:
   dopasowany do telefonu, tabletu i komputera, z menu wysuwanym na mniejszych ekranach.
 - Motyw jasny i ciemny, tryb wysokiego kontrastu i większy tekst.
 - Teksty interfejsu po polsku i angielsku.
-- Dane kart z oficjalnego API Echoes of Astra, z automatycznym sprawdzaniem,
-  które ostrzega o zmianie formatu danych.
+- Import kart z oficjalnego API Echoes of Astra z podglądem nowych, zmienionych i brakujących kart,
+  zanim cokolwiek zostanie zapisane. Karty nigdy nie są usuwane, więc kolekcje graczy pozostają
+  nienaruszone. Automatyczne sprawdzanie ostrzega o zmianie formatu danych.
 - Zasady Echoes of Astra wbudowane w aplikację: kolory i typy kart, specjalne wartości statystyk,
   symbole w tekstach zdolności oraz sprawdzanie talii w formatach Constructed i Sealed.
-- Struktura bazy danych dla gier, sklepów, lig, profili graczy, ról i logu zmian.
+- Struktura bazy danych dla gier, sklepów, lig, profili graczy, ról, kart i logu zmian.
 
 ## Plany
 
-W kolejności prac: baza kart i import kart dla adminów, sezony i kolekcje,
+W kolejności prac: baza kart i ekran importu kart dla adminów, sezony i kolekcje,
 boostery ze zdjęciami i świadkami, konta graczy, wersja w internecie do zainstalowania na telefonie,
 a potem turnieje, standingi i tabela sezonu. Wymiany kart między graczami,
 ogłoszenia i kreator talii przyjdą później.
