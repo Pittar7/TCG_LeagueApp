@@ -1,0 +1,43 @@
+/* Telefon i tablet: ukryte, nawigację daje MobileMenu */
+.nav {
+  display: none;
+}
+
+.list {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  padding-inline: var(--space-3);
+  border-bottom: var(--focus-width) solid transparent;
+  color: var(--color-header-text-muted);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.link:hover {
+  color: var(--color-header-text);
+}
+
+/* Aktywna zakładka: kolor i podkreślenie, nie sam kolor */
+.link[aria-current="page"] {
+  border-bottom-color: var(--color-header-accent);
+  color: var(--color-header-text);
+}
+
+.link:focus-visible {
+  outline-color: var(--color-header-text);
+}
+
+@media (min-width: 64rem) {
+  .nav {
+    display: block;
+  }
+}

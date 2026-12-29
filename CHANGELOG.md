@@ -13,6 +13,12 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 - ADR 0008: dane wyłącznie przez serwer.
 - Pierwsza migracja bazy: gry, sklepy, ligi, profile, role i log zmian. RLS włączony na każdej tabeli.
 - Polecenie `db:seed` z danymi testowymi.
+- Układ aplikacji: zakładki Ligi, Karty, Ogłoszenia, Konto i Panel. Na komputerze w górnym pasku, poniżej 64rem w menu wysuwanym z lewej.
+- Podzakładki Kart: Kolekcja, Talie, Boostery, Baza kart.
+- Strona startowa z powitaniem, miejscem na ogłoszenia i kafelkami szybkiego przejścia.
+- Stopka z linkami do regulaminu, polityki prywatności i wszystkich sekcji (działa bez JavaScriptu).
+- Link „Przejdź do treści” dla obsługi klawiaturą.
+- Na niskim ekranie (telefon poziomo) nagłówek chowa się przy przewijaniu w dół.
 - `db:check` sprawdza RLS na wszystkich tabelach i wykrywa niepodmienione hasło w adresie.
 
 ## [0.1.0] - 2026-12-28

@@ -1,15 +1,6 @@
-/* Telefon: wszystko w jednej kolumnie. Szerszy ekran rozszerza układ niżej. */
-.main {
+.welcome {
   display: grid;
-  gap: var(--space-6);
-  width: min(100%, var(--content-max));
-  margin-inline: auto;
-  padding: var(--space-5) var(--space-4) var(--space-7);
-}
-
-.hero {
-  display: grid;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
 .lead {
@@ -17,59 +8,29 @@
   font-size: var(--text-lg);
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
+.news {
+  display: grid;
   gap: var(--space-3);
-}
-
-.features {
-  display: grid;
-  gap: var(--space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.feature {
-  display: grid;
-  align-content: start;
-  gap: var(--space-2);
   padding: var(--space-5);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
 }
 
-.badge {
-  justify-self: start;
-  margin-top: var(--space-2);
-  padding: var(--space-1) var(--space-2);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-sm);
+/* Tytuł sekcji i link „Wszystkie” w jednym wierszu, zawijają się na wąskim ekranie */
+.sectionTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.empty {
   color: var(--color-text-muted);
-  font-size: var(--text-sm);
 }
 
-/* Tablet i większe: dwie kolumny kart */
-@media (min-width: 40rem) {
-  .main {
-    padding-top: var(--space-6);
-  }
-
-  .features {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* Komputer: więcej powietrza, trzy kolumny */
-@media (min-width: 64rem) {
-  .main {
-    gap: var(--space-7);
-    padding: var(--space-7) var(--space-6);
-  }
-
-  .features {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+.shortcuts {
+  display: grid;
+  gap: var(--space-4);
 }

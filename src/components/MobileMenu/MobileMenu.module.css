@@ -1,0 +1,168 @@
+/* Przycisk menu w nagłówku. Od 64rem znika, bo zakładki są w pasku. */
+.menuButton {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  padding: 0;
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-header-text);
+  cursor: pointer;
+}
+
+.menuButton:hover {
+  border-color: var(--color-header-text-muted);
+}
+
+.menuButton:focus-visible {
+  outline-color: var(--color-header-text);
+}
+
+/* Znaczek nieprzeczytanych: liczba, a nie sam kolor */
+.badge {
+  position: absolute;
+  top: 0.125rem;
+  right: 0.125rem;
+  min-width: 1.25rem;
+  padding-inline: 0.25rem;
+  border-radius: 999px;
+  background: var(--color-danger);
+  color: var(--color-on-danger);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+.icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* Panel wysuwany z lewej, na całą wysokość ekranu */
+.drawer {
+  width: min(85vw, 20rem);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-inline-end: var(--border-width) solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  transition:
+    translate 0.2s ease-out,
+    display 0.2s allow-discrete,
+    overlay 0.2s allow-discrete;
+  translate: -100% 0;
+}
+
+.drawer[open] {
+  translate: 0 0;
+}
+
+/* Stan początkowy animacji przy otwarciu */
+@starting-style {
+  .drawer[open] {
+    translate: -100% 0;
+  }
+}
+
+.drawer::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
+/* Gdy menu jest otwarte, strona pod spodem się nie przewija */
+:global(html):has(.drawer[open]) {
+  overflow: hidden;
+}
+
+.panel {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  height: 100%;
+  padding: var(--space-3) var(--space-3) var(--space-5);
+  overflow-y: auto;
+  /* Przewijanie w pionie działa, a ruch w poziomie odczytujemy jako gest zamknięcia */
+  touch-action: pan-y;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline-start: var(--space-2);
+}
+
+.title {
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.closeButton {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  padding: 0;
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  cursor: pointer;
+}
+
+.closeButton:hover {
+  border-color: var(--color-border);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Strona główna oddzielona kreską od sekcji */
+.homeList {
+  margin-bottom: var(--space-2);
+  padding-bottom: var(--space-2);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  padding-inline: var(--space-3);
+  border-inline-start: var(--focus-width) solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.link:hover {
+  background: var(--color-bg);
+}
+
+.link[aria-current="page"] {
+  border-inline-start-color: var(--color-primary);
+  background: var(--color-bg);
+  color: var(--color-primary);
+}
+
+@media (min-width: 64rem) {
+  .menuButton {
+    display: none;
+  }
+}

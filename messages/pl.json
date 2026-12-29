@@ -12,24 +12,86 @@
     "contrast": "Wysoki kontrast"
   },
   "Home": {
-    "title": "Twoja liga, od startera do finału",
-    "lead": "Zapisuj otwierane boostery, sprawdzaj swoją kolekcję i śledź wyniki sezonu. Aplikacja jest w budowie.",
-    "signIn": "Zaloguj się",
-    "learnMore": "Jak działa liga",
-    "comingSoon": "Wkrótce",
-    "features": {
-      "collection": {
-        "title": "Kolekcja",
-        "text": "Starter i wszystkie potwierdzone boostery z sezonu w jednym miejscu."
-      },
-      "boosters": {
-        "title": "Boostery",
-        "text": "Zdjęcie, lista kart i potwierdzenie świadka zamiast papierowych arkuszy."
-      },
-      "tournaments": {
-        "title": "Turnieje",
-        "text": "Wyniki turniejów i tabela sezonu, zgodne z oficjalną aplikacją."
-      }
+    "title": "Witaj w lidze",
+    "lead": "Tu prowadzisz swój udział w lidze: starter i kolekcję z sezonu, boostery potwierdzane przez świadka, talie na turnieje oraz wyniki i tabelę sezonu. Aplikacja jest w budowie, kolejne części będą się pojawiać stopniowo.",
+    "newsTitle": "Ogłoszenia",
+    "newsAll": "Wszystkie ogłoszenia",
+    "newsEmpty": "Na razie nie ma żadnych ogłoszeń.",
+    "shortcutsTitle": "Na skróty"
+  },
+  "Nav": {
+    "mainNav": "Główne sekcje",
+    "menu": "Menu",
+    "openMenu": "Otwórz menu",
+    "openMenuUnread": "Otwórz menu, nieprzeczytane: {count}",
+    "closeMenu": "Zamknij menu",
+    "home": "Strona główna",
+    "brandLabel": "{name}, strona główna",
+    "leagues": "Ligi",
+    "cards": "Karty",
+    "announcements": "Ogłoszenia",
+    "account": "Konto",
+    "admin": "Panel"
+  },
+  "CardsNav": {
+    "label": "Podzakładki kart",
+    "collection": "Kolekcja",
+    "decks": "Talie",
+    "boosters": "Boostery",
+    "database": "Baza kart"
+  },
+  "QuickLinks": {
+    "leagues": "Turnieje, tabela sezonu, zasady i zapisy do ligi.",
+    "cards": "Twoja kolekcja, talie, boostery i baza wszystkich kart.",
+    "announcements": "Wiadomości od aplikacji i od organizatora ligi.",
+    "account": "Profil, wygląd aplikacji i prywatność.",
+    "admin": "Narzędzia organizatora i adminów ligi."
+  },
+  "Footer": {
+    "sections": "Sekcje aplikacji",
+    "terms": "Regulamin",
+    "privacy": "Polityka prywatności"
+  },
+  "SkipLink": {
+    "label": "Przejdź do treści"
+  },
+  "ComingSoon": {
+    "title": "Wkrótce",
+    "text": "Ta część aplikacji jest w budowie."
+  },
+  "Pages": {
+    "leagues": {
+      "title": "Ligi",
+      "lead": "Turnieje, tabela sezonu, zasady i zapisy."
+    },
+    "cards": {
+      "title": "Karty",
+      "collectionLead": "Tu zobaczysz swoją kolekcję z sezonu i postęp zbierania.",
+      "decksLead": "Tu zbudujesz i zapiszesz talie.",
+      "boostersLead": "Tu dodasz otwarty booster i potwierdzisz booster innego gracza.",
+      "databaseLead": "Tu przejrzysz wszystkie karty gry."
+    },
+    "announcements": {
+      "title": "Ogłoszenia",
+      "lead": "Wiadomości od aplikacji i od organizatora ligi."
+    },
+    "account": {
+      "title": "Konto",
+      "lead": "Profil, wygląd aplikacji i prywatność."
+    },
+    "admin": {
+      "title": "Panel",
+      "lead": "Narzędzia organizatora i adminów ligi."
+    },
+    "terms": {
+      "title": "Regulamin",
+      "lead": "Zasady korzystania z aplikacji.",
+      "pending": "Dokument jest w przygotowaniu."
+    },
+    "privacy": {
+      "title": "Polityka prywatności",
+      "lead": "Jakie dane zbieramy, po co i jak długo je przechowujemy.",
+      "pending": "Dokument jest w przygotowaniu."
     }
   }
 }

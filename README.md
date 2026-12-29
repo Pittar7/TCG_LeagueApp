@@ -63,6 +63,7 @@ messages/            teksty interfejsu: pl.json, en.json
 src/
   app/               strony i układ (Next.js App Router)
   components/        komponenty, każdy w folderze z własnym .module.css
+  config/            stałe ustawienia, np. lista sekcji w nawigacji
   db/                połączenie z bazą i schemat tabel (tylko serwer)
   fonts/             pliki czcionek z licencjami
   i18n/              konfiguracja języków (next-intl)
