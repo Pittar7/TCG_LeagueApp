@@ -81,7 +81,11 @@
     },
     "admin": {
       "title": "Panel",
-      "lead": "Narzędzia organizatora i adminów ligi."
+      "lead": "Narzędzia organizatora i adminów ligi.",
+      "tools": {
+        "cardImport": "Import kart",
+        "cardImportText": "Pobierz karty z oficjalnego API i zobacz zmiany przed zapisem."
+      }
     },
     "terms": {
       "title": "Regulamin",
@@ -144,5 +148,92 @@
       "unknown-card": "Nie ma takiej karty w bazie: {name}.",
       "invalid-count": "{name}: liczba kopii musi być większa od zera."
     }
+  },
+  "CardImport": {
+    "title": "Import kart",
+    "lead": "Karty Echoes of Astra z oficjalnego API. Najpierw podgląd zmian, potem zapis. Karty nigdy nie są usuwane.",
+    "loading": "Wczytuję…",
+    "devOnly": "Import kart działa na razie tylko w trybie deweloperskim (npm run dev). W wersji produkcyjnej włączy go rola admina.",
+    "notFound": "Nie ma takiego importu.",
+    "startTitle": "Nowy import",
+    "startText": "Aplikacja pobierze karty z API, porówna je z bazą i pokaże, co się zmieni. Nic nie zostanie zapisane bez Twojej decyzji.",
+    "fetch": "Pobierz dane z API",
+    "fetching": "Pobieram i porównuję…",
+    "upToDate": "Baza jest aktualna. API nie podaje żadnych zmian.",
+    "sourceErrors": "Dane z API mają błędy, import wstrzymany:",
+    "warnings": "Ostrzeżenia (do uzupełnienia w module gry):",
+    "andMore": "… i {count} więcej",
+    "failed": {
+      "stale": "Karty w bazie zmieniły się od utworzenia podglądu. Pobierz dane jeszcze raz.",
+      "not-preview": "Ten import został już zapisany albo anulowany.",
+      "not-found": "Nie ma takiego importu.",
+      "unknown-game": "W bazie nie ma gry EoA. Uruchom npm run db:seed.",
+      "access-denied": "Import kart działa na razie tylko w trybie deweloperskim.",
+      "unexpected": "Coś poszło nie tak. Szczegóły są w terminalu, w którym działa npm run dev."
+    },
+    "previewTitle": {
+      "preview": "Podgląd zmian",
+      "applied": "Zapisany import",
+      "cancelled": "Anulowany import"
+    },
+    "status": {
+      "preview": "podgląd",
+      "applied": "zapisany",
+      "cancelled": "anulowany"
+    },
+    "meta": "Utworzony {date} · źródło: {source}",
+    "kinds": {
+      "cards": "Karty",
+      "printings": "Wydania",
+      "sets": "Dodatki"
+    },
+    "counts": {
+      "added": "Nowe",
+      "changed": "Zmienione",
+      "restored": "Wracają",
+      "missing": "Brakujące"
+    },
+    "lists": {
+      "added": "Nowe ({count})",
+      "changed": "Zmienione ({count})",
+      "restored": "Wracają ({count})",
+      "missing": "Brakujące: źródło już ich nie podaje ({count})"
+    },
+    "decisionText": "Zapisać te zmiany w bazie?",
+    "apply": "Zapisz zmiany",
+    "applying": "Zapisuję…",
+    "cancel": "Anuluj",
+    "cancelling": "Anuluję…",
+    "becomes": "zmienia się na",
+    "yes": "tak",
+    "no": "nie",
+    "empty": "(puste)",
+    "fields": {
+      "name": "nazwa",
+      "cardType": "typ",
+      "colors": "kolory",
+      "rarity": "rzadkość",
+      "cost": "koszt",
+      "rulesText": "tekst zdolności",
+      "rulesPlain": "tekst do wyszukiwania",
+      "flavorText": "tekst fabularny",
+      "attributes": "cechy",
+      "code": "kod",
+      "releaseDate": "premiera",
+      "isPublic": "publiczny",
+      "cardName": "karta",
+      "setCode": "dodatek",
+      "externalId": "ID w źródle",
+      "printNumber": "numer",
+      "finish": "wykończenie",
+      "variant": "wariant",
+      "artist": "artysta",
+      "imageUrl": "grafika",
+      "imageLargeUrl": "duża grafika",
+      "isStarterCard": "karta startowa"
+    },
+    "historyTitle": "Ostatnie importy",
+    "historyEmpty": "Jeszcze nie było żadnego importu.",
+    "historyCounts": "karty: nowe {added}, zmienione {changed}, brakujące {missing}"
   }
 }

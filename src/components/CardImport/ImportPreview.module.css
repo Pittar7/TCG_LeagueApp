@@ -1,0 +1,144 @@
+.preview {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.meta {
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+/* Liczby: telefon jedna kolumna, od 40rem trzy */
+.summary {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.summaryBox {
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.summaryTitle {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-md);
+}
+
+.counts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+}
+
+.count,
+.countActive {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.count {
+  color: var(--color-text-muted);
+}
+
+.countActive {
+  font-weight: 700;
+}
+
+.counts dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.warnings {
+  padding: var(--space-3) var(--space-4);
+  border-inline-start: var(--focus-width) solid var(--color-warning);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  overflow-wrap: anywhere;
+}
+
+.warningsTitle {
+  font-weight: 700;
+}
+
+.group {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.details {
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.details > summary {
+  min-height: var(--tap-min);
+  padding: var(--space-2) var(--space-3);
+  font-weight: 600;
+  line-height: 1.75;
+  cursor: pointer;
+}
+
+.list {
+  display: grid;
+  gap: var(--space-2);
+  max-height: 32rem;
+  margin: 0;
+  padding: var(--space-2) var(--space-3) var(--space-3) var(--space-6);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+.itemName {
+  font-weight: 600;
+}
+
+.fields {
+  margin: var(--space-1) 0 0;
+  padding-inline-start: var(--space-4);
+  color: var(--color-text-muted);
+}
+
+.field {
+  color: var(--color-text);
+}
+
+/* Stara wartość przekreślona, nowa podkreślona: różnica widoczna bez kolorów */
+.before {
+  color: var(--color-danger);
+}
+
+.after {
+  color: var(--color-success);
+}
+
+@media (min-width: 40rem) {
+  .summary {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .counts {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 64rem) {
+  .counts {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

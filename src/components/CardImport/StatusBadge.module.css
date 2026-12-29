@@ -1,0 +1,24 @@
+.badge {
+  display: inline-block;
+  padding: 0.125rem var(--space-2);
+  border: var(--border-width) solid;
+  border-radius: 999px;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.preview {
+  border-color: var(--color-warning);
+  color: var(--color-warning);
+}
+
+.applied {
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+
+.cancelled {
+  border-color: var(--color-text-muted);
+  color: var(--color-text-muted);
+}

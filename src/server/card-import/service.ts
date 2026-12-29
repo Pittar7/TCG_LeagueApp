@@ -19,6 +19,8 @@ import {
 } from "./diff";
 import { applyCatalogChanges, loadCatalogState, type Db } from "./repository";
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export type ImportPreview = {
   /** Brak id: podgląd nie został zapisany, bo źródło zwróciło błędy albo nie ma zmian. */
   importId: string | null;
@@ -92,6 +94,7 @@ export async function applyImport(
   params: { importId: string; actorId?: string | null },
 ): Promise<ImportSummary> {
   const { importId, actorId = null } = params;
+  if (!UUID.test(importId)) throw new CardImportError("Nie ma takiego importu.", "not-found");
 
   return db.transaction(async (tx) => {
     // Blokada wiersza: dwa równoczesne zapisy tego samego podglądu nie przejdą.
@@ -139,6 +142,8 @@ export async function cancelImport(
   params: { importId: string; actorId?: string | null },
 ): Promise<void> {
   const { importId, actorId = null } = params;
+  if (!UUID.test(importId))
+    throw new CardImportError("Nie ma takiego podglądu do anulowania.", "not-preview");
 
   await db.transaction(async (tx) => {
     const [updated] = await tx
@@ -176,3 +181,18 @@ export async function listImports(db: Db, gameSlug: string, limit = 20) {
     .orderBy(desc(cardImports.createdAt))
     .limit(limit);
 }
+
+/** Jeden import z pełną listą zmian albo null, gdy nie istnieje (także przy błędnym id). */
+export async function getImport(db: Db, importId: string) {
+  if (!UUID.test(importId)) return null;
+  const [row] = await db.select().from(cardImports).where(eq(cardImports.id, importId));
+  if (!row) return null;
+  return {
+    ...row,
+    summary: row.summary as ImportSummary,
+    changes: row.changes as ImportChanges,
+    warnings: row.warnings as string[],
+  };
+}
+
+export type ImportRecord = NonNullable<Awaited<ReturnType<typeof getImport>>>;

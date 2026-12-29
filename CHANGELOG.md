@@ -24,11 +24,16 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 - Testy automatyczne Vitest (`npm test`), uruchamiane także w `npm run check`.
 - Tabele kart: dodatki, karty, wydania i historia importów (migracja `0001_cards`).
 - Import kart z podglądem zmian (nowe, zmienione, wracające, brakujące) i zapisem w jednej transakcji z wpisem w logu zmian. Nic nie jest usuwane (ADR 0009).
+- Ekran importu kart w Panelu (`/admin/cards/import`): podgląd zmian z liczbami i rozwijanymi listami „było → będzie”, zapis, anulowanie i historia importów. Na razie działa tylko w trybie deweloperskim.
+- Panel z kafelkami narzędzi admina. Wspólny komponent `LinkTiles` (kafelki na stronie startowej i w Panelu) i `BackLink`.
+- Opcjonalna zmienna `CARD_IMPORT_FROM_DIR`: import w Panelu z plików zapisanych przez `eoa:check`.
 - Polecenie `cards:import` (podgląd, `--apply` zapis, `--from` dane z plików).
 - `db:check` sprawdza RLS na wszystkich tabelach i wykrywa niepodmienione hasło w adresie.
 
 ### Zmienione
 
+- Połączenie z bazą tworzone przy pierwszym użyciu (`getDb()`), więc build działa bez `.env.local`.
+- Daty w interfejsie zawsze w strefie Europe/Warsaw.
 - README opisuje aplikację dla czytelników z zewnątrz: po angielsku, z pełnym tłumaczeniem na polski poniżej.
 - Wymagany Node.js co najmniej 22.12.
 - `@types/node` w wersji 24, zgodnej z używanym Node.js (wymagane przez Vitest).

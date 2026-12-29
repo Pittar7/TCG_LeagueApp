@@ -7,8 +7,6 @@
 //
 // Na razie tylko Echoes of Astra. W aplikacji ten sam import jest w Panelu (Import kart).
 
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { parseArgs } from "node:util";
 
 import { eq } from "drizzle-orm";
@@ -17,7 +15,8 @@ import postgres from "postgres";
 
 import * as schema from "@/db/schema";
 import { games } from "@/db/schema";
-import { catalogFromResponses, fetchEoaCatalog } from "@/games/eoa/source";
+import { fetchEoaCatalog } from "@/games/eoa/source";
+import { eoaCatalogFromFiles } from "@/games/eoa/source-files";
 import type { CatalogResult } from "@/games/types";
 import {
   computeChanges,
@@ -50,14 +49,7 @@ if (!DIRECT_URL) {
 }
 
 async function loadCatalog(): Promise<CatalogResult> {
-  if (!args.from) return fetchEoaCatalog();
-  const folder = path.resolve(args.from);
-  const read = async (name: string) => JSON.parse(await readFile(path.join(folder, name), "utf8"));
-  return catalogFromResponses(
-    await read("sets.json"),
-    await read("cards.json"),
-    `eoa-api (pliki z ${path.relative(process.cwd(), folder)})`,
-  );
+  return args.from ? eoaCatalogFromFiles(args.from) : fetchEoaCatalog();
 }
 
 function printChanges(changes: ImportChanges) {
