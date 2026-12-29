@@ -33,8 +33,8 @@ This app replaces that with one place where:
   official Echoes of Astra API and shows new, changed and missing cards before anything is saved. Cards are never deleted, so player collections stay intact.
   An automatic check warns when the data format changes.
 - Card database for everyone: a grid of card images or a table, search by name and card text,
-  filters (faction, type, rarity, cost, set, subtype) and sorting kept in the page address, and a
-  page for each card with all printings, stats and ability text with game symbols.
+  filters (faction, type, rarity, cost, set, subtype) and sorting kept in the page address. A card
+  opens in a window over the list, with all printings, stats and ability text with game symbols.
 - Echoes of Astra rules built into the app: card colors and types, special stat values,
   ability text symbols, and deck checks for Constructed and Sealed.
 - Database structure for games, stores, leagues, player profiles, roles, cards and a change log.
@@ -103,8 +103,8 @@ Aplikacja zastępuje to jednym miejscem, w którym:
   Echoes of Astra i pokazuje nowe, zmienione i brakujące karty, zanim cokolwiek zostanie zapisane. Karty nigdy nie są usuwane, więc kolekcje graczy pozostają
   nienaruszone. Automatyczne sprawdzanie ostrzega o zmianie formatu danych.
 - Baza kart dla wszystkich: siatka grafik albo tabela, wyszukiwanie po nazwie i tekście karty,
-  filtry (frakcja, typ, rzadkość, koszt, dodatek, podtyp) i sortowanie zapisane w adresie strony
-  oraz strona każdej karty ze wszystkimi wydaniami, statystykami i tekstem zdolności z symbolami gry.
+  filtry (frakcja, typ, rzadkość, koszt, dodatek, podtyp) i sortowanie zapisane w adresie strony.
+  Karta otwiera się w okienku nad listą, ze wszystkimi wydaniami, statystykami i tekstem zdolności z symbolami gry.
 - Zasady Echoes of Astra wbudowane w aplikację: kolory i typy kart, specjalne wartości statystyk,
   symbole w tekstach zdolności oraz sprawdzanie talii w formatach Constructed i Sealed.
 - Struktura bazy danych dla gier, sklepów, lig, profili graczy, ról, kart i logu zmian.

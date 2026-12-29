@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
-import type { ImportSummary } from "@/server/card-import/diff";
+import { readOverview } from "@/server/card-import/diff";
 import { StatusBadge, type ImportStatus } from "./StatusBadge";
 import styles from "./ImportHistory.module.css";
 
@@ -31,7 +31,7 @@ export async function ImportHistory({
       ) : (
         <ul className={styles.list}>
           {items.map((item) => {
-            const cards = (item.summary as ImportSummary).cards;
+            const cards = readOverview(item.summary).counts.cards;
             return (
               <li key={item.id}>
                 <Link

@@ -3,6 +3,20 @@
   gap: var(--space-6);
 }
 
+/* Kafelek „Nowy import”: przycisk, a po pobraniu podsumowanie i decyzja */
+.tile {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.text {
+  color: var(--color-text-muted);
+}
+
 .loading {
   color: var(--color-text-muted);
 }

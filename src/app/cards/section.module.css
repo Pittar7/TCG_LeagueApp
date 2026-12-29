@@ -1,0 +1,5 @@
+/* Wspólny układ podzakładek Kart: opis, a pod nim treść */
+.section {
+  display: grid;
+  gap: var(--space-4);
+}

@@ -1,0 +1,81 @@
+/* Telefon: unikalne karty i wersje jedno pod drugim. Od 64rem obok siebie. */
+.columns {
+  display: grid;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.column {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.columnTitle {
+  font-size: var(--text-lg);
+}
+
+.codes {
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.details {
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.details > summary {
+  min-height: var(--tap-min);
+  padding: var(--space-2) var(--space-3);
+  font-weight: 600;
+  line-height: 1.75;
+  cursor: pointer;
+}
+
+.list {
+  display: grid;
+  gap: var(--space-2);
+  max-height: 32rem;
+  margin: 0;
+  padding: var(--space-2) var(--space-3) var(--space-3) var(--space-6);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+.itemName {
+  font-weight: 600;
+}
+
+.count {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.versions,
+.fields {
+  margin: var(--space-1) 0 0;
+  padding-inline-start: var(--space-4);
+  color: var(--color-text-muted);
+}
+
+.field {
+  color: var(--color-text);
+}
+
+/* Stara wartość przekreślona, nowa podkreślona: różnica widoczna bez kolorów */
+.before {
+  color: var(--color-danger);
+}
+
+.after {
+  color: var(--color-success);
+}
+
+@media (min-width: 64rem) {
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
