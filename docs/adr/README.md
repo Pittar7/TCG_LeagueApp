@@ -12,3 +12,4 @@ Krótkie notatki o ważnych decyzjach: problem, decyzja, powód, konsekwencje. N
 | [0006](0006-pwa.md)                      | Aplikacja webowa (PWA) zamiast aplikacji ze sklepu | przyjęta |
 | [0007](0007-local-fonts.md)              | Czcionki w repozytorium                            | przyjęta |
 | [0008](0008-drizzle-server-only-data.md) | Dane wyłącznie przez serwer, Drizzle ORM           | przyjęta |
+| [0009](0009-card-import-preview.md)      | Import kart z podglądem, bez usuwania              | przyjęta |

@@ -43,6 +43,59 @@ export type DeckFormat = {
   poolMinBoosters?: number;
 };
 
+// --- Katalog kart ze źródła (np. API wydawcy) ------------------------------------
+// Wspólny format, w którym moduł gry oddaje karty do importu. Import porównuje go z bazą.
+
+export type CatalogSet = {
+  code: string;
+  name: string;
+  /** RRRR-MM-DD albo null. */
+  releaseDate: string | null;
+  isPublic: boolean;
+};
+
+export type CatalogCard = {
+  name: string;
+  cardType: string;
+  /** Posortowane alfabetycznie, żeby porównanie nie zależało od kolejności. */
+  colors: string[];
+  rarity: string;
+  cost: number | null;
+  rulesText: string;
+  rulesPlain: string;
+  flavorText: string;
+  /** Cechy zależne od gry. Tylko wartości JSON. */
+  attributes: Record<string, unknown>;
+};
+
+export type CatalogPrinting = {
+  key: string;
+  cardName: string;
+  setCode: string;
+  externalId: string;
+  printNumber: string;
+  finish: string;
+  variant: string;
+  artist: string;
+  imageUrl: string | null;
+  imageLargeUrl: string | null;
+  isStarterCard: boolean;
+};
+
+export type CardCatalog = {
+  sets: CatalogSet[];
+  cards: CatalogCard[];
+  printings: CatalogPrinting[];
+};
+
+/** Wynik pobrania katalogu. Błędy blokują import, ostrzeżenia nie. */
+export type CatalogResult = {
+  source: string;
+  errors: string[];
+  warnings: string[];
+  catalog?: CardCatalog;
+};
+
 export type GameModule = {
   slug: string;
   name: string;
@@ -65,4 +118,6 @@ export type GameModule = {
     formatId: string,
     colorOf: (name: string) => string | undefined,
   ): DeckIssue[];
+  /** Pobiera aktualny katalog kart ze źródła gry (np. API wydawcy). */
+  fetchCatalog(): Promise<CatalogResult>;
 };
