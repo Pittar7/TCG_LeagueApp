@@ -1,0 +1,33 @@
+{
+  "StatusCode": 200,
+  "Icons": [
+    {
+      "setId": "IMP",
+      "setName": "Imperion 1st Ed",
+      "releaseDate": "8/30/2026 12:00:00 AM",
+      "setImageUrl": "expansions/imperion_logo.png",
+      "isPublic": true
+    },
+    {
+      "setId": "IMPU",
+      "setName": "Imperion",
+      "releaseDate": "10/20/2026 12:00:00 AM",
+      "setImageUrl": "expansions/imperion_logo.png",
+      "isPublic": true
+    },
+    {
+      "setId": "KS",
+      "setName": "Kickstarter Exclusive",
+      "releaseDate": "8/30/2026 12:00:00 AM",
+      "setImageUrl": "expansions/imperion_logo.png",
+      "isPublic": true
+    },
+    {
+      "setId": "PRO",
+      "setName": "Promo",
+      "releaseDate": "8/30/2026 12:00:00 AM",
+      "setImageUrl": "expansions/eoa_logo.png",
+      "isPublic": true
+    }
+  ]
+}

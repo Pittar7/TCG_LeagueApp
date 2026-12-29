@@ -93,5 +93,56 @@
       "lead": "Jakie dane zbieramy, po co i jak długo je przechowujemy.",
       "pending": "Dokument jest w przygotowaniu."
     }
+  },
+  "Games": {
+    "eoa": {
+      "colors": {
+        "Lux": "Lux",
+        "Nox": "Nox",
+        "Solara": "Solara",
+        "Caelum": "Caelum",
+        "Terra": "Terra",
+        "Neutral": "Neutral"
+      },
+      "cardTypes": {
+        "Unit": "Unit",
+        "Tactic": "Tactic",
+        "Territory": "Territory",
+        "Item": "Item"
+      },
+      "rarities": {
+        "Common": "Common",
+        "Uncommon": "Uncommon",
+        "Rare": "Rare",
+        "Legendary": "Legendary"
+      },
+      "finishes": {
+        "standard": "Zwykła",
+        "foil": "Foil"
+      },
+      "variants": {
+        "normal": "Zwykły",
+        "serialized": "Numerowany",
+        "framebreak": "Framebreak",
+        "signature": "Z podpisem"
+      },
+      "formats": {
+        "constructed": "Constructed",
+        "sealed": "Sealed"
+      },
+      "abilityTokens": {
+        "exhaust": "Exhaust",
+        "cost": "Koszt {amount}"
+      }
+    },
+    "deckIssues": {
+      "main-too-small": "Talia ma {actual} kart, minimum to {min}.",
+      "main-too-large": "Talia ma {actual} kart, maksimum to {max}.",
+      "sideboard-too-large": "Sideboard ma {actual} kart, maksimum to {max}.",
+      "too-many-copies": "{name}: {actual} kopie, maksimum to {max}.",
+      "too-many-colors": "Za dużo kolorów: {colors}. Maksimum to {max}, Neutral się nie liczy.",
+      "unknown-card": "Nie ma takiej karty w bazie: {name}.",
+      "invalid-count": "{name}: liczba kopii musi być większa od zera."
+    }
   }
 }

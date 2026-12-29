@@ -12,7 +12,9 @@ try {
 
 const url = process.env.DIRECT_URL;
 if (!url) {
-  throw new Error("Brak DIRECT_URL w .env.local. Instrukcja: README, sekcja „Baza danych”.");
+  throw new Error(
+    "Brak DIRECT_URL w .env.local. Instrukcja: docs/development.md, sekcja „Baza danych”.",
+  );
 }
 
 export default defineConfig({
