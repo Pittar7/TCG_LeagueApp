@@ -17,13 +17,14 @@ Aplikacja działa pod adresem http://localhost:3000.
 
 ## Polecenia
 
-| Polecenie        | Co robi                                                        |
-| ---------------- | -------------------------------------------------------------- |
-| `npm run dev`    | tryb deweloperski z podglądem zmian                            |
-| `npm run build`  | wersja produkcyjna                                             |
-| `npm start`      | uruchamia zbudowaną wersję                                     |
-| `npm run check`  | TypeScript, ESLint i formatowanie, przed każdym pull requestem |
-| `npm run format` | formatuje wszystkie pliki Prettierem                           |
+| Polecenie           | Co robi                                                        |
+| ------------------- | -------------------------------------------------------------- |
+| `npm run dev`       | tryb deweloperski z podglądem zmian                            |
+| `npm run build`     | wersja produkcyjna                                             |
+| `npm start`         | uruchamia zbudowaną wersję                                     |
+| `npm run check`     | TypeScript, ESLint i formatowanie, przed każdym pull requestem |
+| `npm run format`    | formatuje wszystkie pliki Prettierem                           |
+| `npm run eoa:check` | sprawdza oficjalne API Echoes of Astra i wypisuje raport       |
 
 ## Struktura
 
