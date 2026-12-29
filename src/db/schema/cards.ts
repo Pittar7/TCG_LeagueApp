@@ -7,6 +7,7 @@
 import { sql } from "drizzle-orm";
 import {
   boolean,
+  check,
   date,
   index,
   integer,
@@ -144,4 +145,39 @@ export const cardImports = pgTable(
     finishedAt: timestamp("finished_at", { withTimezone: true }),
   },
   (t) => [index("card_imports_game_created_idx").on(t.gameId, t.createdAt)],
+).enableRLS();
+
+export const cardRuleKindEnum = pgEnum("card_rule_kind", ["card_field", "hide_card", "skip_set"]);
+
+// Trwałe reguły admina nałożone na dane ze źródła (specyfikacja 12.43):
+// - card_field: poprawka jednego pola karty (target = nazwa karty, field = pole, value = nowa wartość),
+// - hide_card: ukrycie karty (target = nazwa karty),
+// - skip_set: pomijanie dodatku przy imporcie (target = kod dodatku).
+// Reguł nie usuwamy, tylko odwołujemy (revoked_at), żeby została historia.
+export const cardRules = pgTable(
+  "card_rules",
+  {
+    id: id(),
+    gameId: uuid("game_id")
+      .notNull()
+      .references(() => games.id, { onDelete: "restrict" }),
+    kind: cardRuleKindEnum("kind").notNull(),
+    target: text("target").notNull(),
+    field: text("field"),
+    value: jsonb("value"),
+    reason: text("reason").notNull(),
+    createdBy: uuid("created_by").references(() => profiles.id, { onDelete: "restrict" }),
+    createdAt: createdAt(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    revokedBy: uuid("revoked_by").references(() => profiles.id, { onDelete: "restrict" }),
+  },
+  (t) => [
+    // Najwyżej jedna obowiązująca reguła tego samego rodzaju na to samo pole.
+    uniqueIndex("card_rules_active_key")
+      .on(t.gameId, t.kind, t.target, sql`coalesce(${t.field}, '')`)
+      .where(sql`${t.revokedAt} is null`),
+    index("card_rules_game_idx").on(t.gameId),
+    check("card_rules_reason_length", sql`char_length(trim(${t.reason})) >= 3`),
+    check("card_rules_field", sql`(${t.kind} = 'card_field') = (${t.field} is not null)`),
+  ],
 ).enableRLS();

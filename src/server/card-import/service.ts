@@ -21,6 +21,8 @@ import {
   type ImportSummary,
 } from "./diff";
 import { applyCatalogChanges, loadCatalogState, type Db } from "./repository";
+import { skippedSetCodes, withoutSkippedSets } from "@/server/card-rules/apply";
+import { listActiveRules } from "@/server/card-rules/service";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -71,9 +73,25 @@ export async function createImportPreview(
 
   const gameId = await gameIdFor(db, gameSlug);
   const state = await loadCatalogState(db, gameId);
-  const changes = computeChanges(state, result.catalog);
+
+  // Pomijane dodatki wypadają z katalogu przed porównaniem (specyfikacja 12.43).
+  const skippedCodes = skippedSetCodes(await listActiveRules(db, gameSlug));
+  const { catalog, skipped } = withoutSkippedSets(result.catalog, skippedCodes);
+
+  const changes = computeChanges(state, catalog);
   const summary = summarize(changes);
-  const overview = overviewOf(changes, result.catalog);
+  const overview: ImportOverview = {
+    ...overviewOf(changes, catalog),
+    ...(skipped.sets.length > 0 && {
+      skipped: {
+        sets: result.catalog.sets
+          .filter((s) => skipped.sets.includes(s.code))
+          .map((s) => ({ code: s.code, name: s.name })),
+        printings: skipped.printings,
+        cards: skipped.cards.length,
+      },
+    }),
+  };
 
   if (!hasChanges(summary)) return { ...empty, importId: null, summary, overview, changes };
 

@@ -7,6 +7,8 @@ import { ImportHistory } from "@/components/CardImport/ImportHistory";
 import { ImportDetails } from "@/components/CardImport/ImportDetails";
 import { ImportFetch } from "@/components/CardImport/ImportFetch";
 import { ImportOverview } from "@/components/CardImport/ImportOverview";
+import { SkipSetsForm } from "@/components/CardImport/SkipSetsForm";
+import { listActiveRules } from "@/server/card-rules/service";
 import { PageHeader } from "@/components/PageHeader/PageHeader";
 import { getDb } from "@/db";
 import { adminToolsAllowed } from "@/server/admin-access";
@@ -57,11 +59,31 @@ async function ImportScreen({
     listImports(getDb(), GAME_SLUG, 10),
   ]);
 
+  const [dbSets, rules] = await Promise.all([
+    listSets(getDb(), GAME_SLUG),
+    listActiveRules(getDb(), GAME_SLUG),
+  ]);
+  const skipped = new Set(rules.filter((r) => r.kind === "skip_set").map((r) => r.target));
+
   const setNames: Record<string, string> = {};
+  for (const set of dbSets) setNames[set.code] = set.name;
+  for (const set of record?.overview.skipped?.sets ?? []) setNames[set.code] = set.name;
   if (record) {
-    for (const set of await listSets(getDb(), GAME_SLUG)) setNames[set.code] = set.name;
     for (const set of record.overview.sets ?? []) setNames[set.code] = set.name;
     for (const set of record.changes.sets.added) setNames[set.code] = set.name;
+  }
+  // Dodatki do wyboru: znane z bazy i z importu oraz pomijane (te mogą nie być w bazie).
+  const setOptions = [...new Set([...Object.keys(setNames), ...skipped])].map((code) => ({
+    code,
+    name: setNames[code] ?? code,
+    skipped: skipped.has(code),
+  }));
+
+  // Poprawki admina: przy zmienionych polach podgląd pokazuje, że obowiązuje poprawka.
+  const corrections: Record<string, string[]> = {};
+  for (const rule of rules) {
+    if (rule.kind === "card_field" && rule.field)
+      (corrections[rule.target] ??= []).push(rule.field);
   }
 
   return (
@@ -72,6 +94,7 @@ async function ImportScreen({
         <h2 id="import-new">{t("startTitle")}</h2>
         <p className={styles.text}>{t("startText")}</p>
         <ImportFetch />
+        <SkipSetsForm sets={setOptions} />
         {record && <ImportOverview record={record} />}
       </section>
 
@@ -81,6 +104,7 @@ async function ImportScreen({
           gameSlug={GAME_SLUG}
           images={await previewImages(record)}
           setNames={setNames}
+          corrections={corrections}
         />
       )}
 

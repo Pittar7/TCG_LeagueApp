@@ -96,6 +96,27 @@ export type CatalogResult = {
   catalog?: CardCatalog;
 };
 
+// --- Poprawki admina ---------------------------------------------------------------
+
+/**
+ * Rodzaj pola, które admin może poprawić:
+ * integer: liczba albo brak, stat: statystyka gry (liczba, X, brak), text: krótki tekst,
+ * longText: tekst wielowierszowy, choice: jedna wartość z listy, multiChoice: jedna lub więcej,
+ * list: dowolne wartości rozdzielone przecinkami, boolean: tak/nie.
+ */
+export type EditableFieldKind =
+  "integer" | "stat" | "text" | "longText" | "choice" | "multiChoice" | "list" | "boolean";
+
+/**
+ * Pole karty do poprawki. key to pole karty (cardType, colors, rarity, cost, rulesText,
+ * flavorText) albo cecha gry w formacie "attributes.<nazwa>".
+ */
+export type EditableField = {
+  key: string;
+  kind: EditableFieldKind;
+  options?: readonly string[];
+};
+
 export type GameModule = {
   slug: string;
   name: string;
@@ -120,6 +141,10 @@ export type GameModule = {
   ): DeckIssue[];
   /** Podtypy karty (np. Vampire, Beast) z jej cech zależnych od gry. Do filtra w Bazie kart. */
   cardSubtypes(attributes: Record<string, unknown>): string[];
+  /** Pola karty, które admin może poprawić. Nazwy nie można: po niej import rozpoznaje kartę. */
+  editableCardFields: readonly EditableField[];
+  /** Tekst zasad bez znaczników, do wyszukiwania (po poprawce tekstu zdolności). */
+  rulesPlainText(text: string): string;
   /** Pobiera aktualny katalog kart ze źródła gry (np. API wydawcy). */
   fetchCatalog(): Promise<CatalogResult>;
 };

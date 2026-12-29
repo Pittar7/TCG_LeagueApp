@@ -79,3 +79,9 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Zmiana ze źródła w polu, które ma poprawkę admina */
+.correction {
+  color: var(--color-warning);
+  font-weight: 700;
+}

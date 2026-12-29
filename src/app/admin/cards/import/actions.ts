@@ -2,11 +2,13 @@
 
 // Akcje serwera ekranu importu kart. Każda sprawdza dostęp, zanim cokolwiek zrobi.
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { getDb } from "@/db";
 import { AdminAccessError, assertAdminToolsAllowed } from "@/server/admin-access";
 import { loadCatalog } from "@/server/card-import/load-catalog";
+import { CardRuleError, setSkippedSets, type CardRuleErrorCode } from "@/server/card-rules/service";
 import {
   CardImportError,
   applyImport,
@@ -82,4 +84,36 @@ export async function cancelImportAction(
     return failure(error);
   }
   redirect(`${IMPORT_PATH}?id=${importId}`);
+}
+
+export type SkipSetsState =
+  | null
+  | { status: "saved" }
+  | { status: "failed"; code: CardRuleErrorCode | "access-denied" | "unexpected" };
+
+/** Zapisuje listę pomijanych dodatków (odznaczone checkboxy w kafelku importu). */
+export async function saveSkippedSetsAction(
+  _state: SkipSetsState,
+  formData: FormData,
+): Promise<SkipSetsState> {
+  try {
+    assertAdminToolsAllowed();
+    const all = formData.getAll("known").filter((v): v is string => typeof v === "string");
+    const imported = new Set(
+      formData.getAll("import").filter((v): v is string => typeof v === "string"),
+    );
+    const reason = formData.get("reason");
+    await setSkippedSets(getDb(), {
+      gameSlug: GAME_SLUG,
+      codes: all.filter((code) => !imported.has(code)),
+      reason: typeof reason === "string" ? reason : "",
+    });
+    revalidatePath(IMPORT_PATH);
+    return { status: "saved" };
+  } catch (error) {
+    if (error instanceof AdminAccessError) return { status: "failed", code: "access-denied" };
+    if (error instanceof CardRuleError) return { status: "failed", code: error.code };
+    console.error(error);
+    return { status: "failed", code: "unexpected" };
+  }
 }

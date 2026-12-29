@@ -36,6 +36,11 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 - Kolumna `cards.slug` liczona przez bazę z nazwy (migracja `0002_card-slug`).
 - Polecenie `cards:import` (podgląd, `--apply` zapis, `--from` dane z plików).
 - `db:check` sprawdza RLS na wszystkich tabelach i wykrywa niepodmienione hasło w adresie.
+- Poprawki kart przez admina (#7): tabela `card_rules` (migracja `0003_card-rules`) z poprawionymi polami, ukrytymi kartami i pomijanymi dodatkami. Import ich nie nadpisuje, a aplikacja nakłada je przy odczycie.
+- Narzędzia admina w okienku i na stronie karty: „Popraw kartę” (każde pole z wartością z API obok, przywracanie danych z API), „Ukryj kartę” / „Pokaż kartę” i „Usuń na stałe” (tylko nieużywana karta). Każda zmiana wymaga powodu i trafia do logu zmian.
+- Strona „Poprawki kart” w Panelu (`/admin/cards/rules`): lista obowiązujących reguł z odwoływaniem i „Wyczyść bazę kart” z potwierdzeniem nazwą gry.
+- W ekranie importu „Dodatki do importu”: odznaczony dodatek jest pomijany w kolejnych importach. Podgląd pokazuje, co pominięto, i zaznacza zmiany ze źródła w polach, które mają poprawkę admina.
+- Na stronie karty sekcja „Expansions” (dodatek, numer, wersja, wykończenia), nazwy pól z gry po angielsku (Supply Cost, Attack, Health, Influence, Affinity, Ability i inne).
 
 ### Zmienione
 
@@ -46,6 +51,8 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 - README opisuje aplikację dla czytelników z zewnątrz: po angielsku, z pełnym tłumaczeniem na polski poniżej.
 - Wymagany Node.js co najmniej 22.12.
 - `@types/node` w wersji 24, zgodnej z używanym Node.js (wymagane przez Vitest).
+- Strona karty: kliknięcie wydania przewija do dużej grafiki, jeśli jest poza ekranem. Wydania z tą samą grafiką (np. zwykła i foil) są jedną miniaturą.
+- `cards:import` pomija dodatki ustawione jako pomijane, tak jak import w Panelu.
 
 ### Usunięte
 

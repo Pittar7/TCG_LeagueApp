@@ -1,0 +1,66 @@
+.box {
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+.box > summary {
+  min-height: var(--tap-min);
+  padding: var(--space-2) var(--space-3);
+  font-weight: 600;
+  line-height: 1.75;
+  cursor: pointer;
+}
+
+.form {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0 var(--space-3) var(--space-3);
+}
+
+.text {
+  color: var(--color-text-muted);
+}
+
+.sets {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.set {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-min);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+  font-weight: 700;
+}
+
+.input {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 400;
+}
+
+.error {
+  color: var(--color-danger);
+}
+
+@media (min-width: 40rem) {
+  .sets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .input {
+    max-width: 32rem;
+  }
+}

@@ -26,6 +26,8 @@ import {
 } from "@/server/card-import/diff";
 import { loadCatalogState } from "@/server/card-import/repository";
 import { applyImport, createImportPreview } from "@/server/card-import/service";
+import { skippedSetCodes, withoutSkippedSets } from "@/server/card-rules/apply";
+import { listActiveRules } from "@/server/card-rules/service";
 
 const GAME_SLUG = "eoa";
 
@@ -110,7 +112,14 @@ async function main(url: string) {
     } else if (!args.apply) {
       const [game] = await db.select({ id: games.id }).from(games).where(eq(games.slug, GAME_SLUG));
       if (!game) throw new Error("Brak gry eoa w bazie. Uruchom npm run db:seed.");
-      const changes = computeChanges(await loadCatalogState(db, game.id), result.catalog);
+      // Pomijane dodatki (ustawienie admina) tak samo jak w imporcie z Panelu.
+      const skip = skippedSetCodes(await listActiveRules(db, GAME_SLUG));
+      const { catalog, skipped } = withoutSkippedSets(result.catalog, skip);
+      if (skipped.sets.length > 0)
+        console.log(
+          `Pominięte zgodnie z ustawieniami: ${skipped.sets.join(", ")} (wersje kart: ${skipped.printings})`,
+        );
+      const changes = computeChanges(await loadCatalogState(db, game.id), catalog);
       printChanges(changes);
       console.log(
         hasChanges(summarize(changes))

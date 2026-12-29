@@ -86,7 +86,9 @@
       "lead": "Narzędzia organizatora i adminów ligi.",
       "tools": {
         "cardImport": "Import kart",
-        "cardImportText": "Pobierz karty z oficjalnego API i zobacz zmiany przed zapisem."
+        "cardImportText": "Pobierz karty z oficjalnego API i zobacz zmiany przed zapisem.",
+        "cardRules": "Poprawki kart",
+        "cardRulesText": "Poprawione pola, ukryte karty i pomijane dodatki. Czyszczenie bazy kart."
       }
     },
     "terms": {
@@ -141,10 +143,25 @@
         "cost": "Koszt {amount}"
       },
       "stats": {
-        "cost": "Koszt",
-        "attack": "Atak",
-        "health": "Zdrowie",
-        "influence": "Wpływ"
+        "cost": "Supply Cost",
+        "attack": "Attack",
+        "health": "Health",
+        "influence": "Influence"
+      },
+      "fields": {
+        "cost": "Supply Cost",
+        "cardType": "Type",
+        "colors": "Affinity",
+        "rarity": "Rarity",
+        "rulesText": "Ability",
+        "flavorText": "Flavor Text",
+        "attributes": {
+          "attack": "Attack",
+          "health": "Health",
+          "influence": "Influence",
+          "subtypes": "Subtypes",
+          "renowned": "Renowned"
+        }
       }
     },
     "deckIssues": {
@@ -159,7 +176,7 @@
   },
   "CardImport": {
     "title": "Import kart",
-    "lead": "Karty Echoes of Astra z oficjalnego API. Najpierw podgląd zmian, potem zapis. Karty nigdy nie są usuwane.",
+    "lead": "Karty Echoes of Astra z oficjalnego API. Najpierw podgląd zmian, potem zapis. Import nigdy nie usuwa kart.",
     "loading": "Wczytuję…",
     "devOnly": "Import kart działa na razie tylko w trybie deweloperskim (npm run dev). W wersji produkcyjnej włączy go rola admina.",
     "notFound": "Nie ma takiego importu.",
@@ -248,7 +265,21 @@
     "noChanges": "bez zmian",
     "newSets": "nowe: {sets}",
     "missingSets": "brak w źródle: {sets}",
-    "versions": "{count, plural, one {# wersja} few {# wersje} many {# wersji} other {# wersji}}"
+    "versions": "{count, plural, one {# wersja} few {# wersje} many {# wersji} other {# wersji}}",
+    "skip": {
+      "title": "Dodatki do importu",
+      "skippedCount": "pomijane: {count}",
+      "text": "Odznaczony dodatek będzie pomijany w tym i w kolejnych importach. Jego karty nie trafią do bazy, a te, które już są, dostaną status „brak w źródle”. Zmianę cofniesz, zaznaczając dodatek z powrotem.",
+      "reason": "Powód zmiany",
+      "reasonPlaceholder": "np. organizator nie chce kart z KS",
+      "save": "Zapisz ustawienia",
+      "saved": "Zapisano. Zmiana zadziała przy następnym pobraniu danych.",
+      "reasonRequired": "Podaj powód (co najmniej 3 znaki).",
+      "failed": "Nie udało się zapisać."
+    },
+    "skippedLabel": "Pominięte",
+    "skippedText": "zgodnie z ustawieniami: {sets} ({printings, plural, one {# wersja karty} few {# wersje kart} many {# wersji kart} other {# wersji kart}})",
+    "correctionApplies": "obowiązuje poprawka admina ({fields}), aplikacja dalej ją pokazuje"
   },
   "CardDatabase": {
     "loading": "Wczytuję karty…",
@@ -291,17 +322,96 @@
       "printNumber": "Numer"
     },
     "card": {
-      "printings": "{count, plural, one {# wydanie} few {# wydania} many {# wydań} other {# wydania}}",
+      "printings": "{count, plural, one {# grafika} few {# grafiki} many {# grafik} other {# grafiki}}",
       "missing": "brak w źródle",
       "missingCard": "Brak w źródle: API wydawcy już nie podaje tej karty",
-      "color": "Frakcja",
-      "rarity": "Rzadkość",
-      "renowned": "Renowned",
       "yes": "tak",
-      "ability": "Zdolność",
       "artist": "{count, plural, one {Ilustracja} other {Ilustracje}}",
       "dialogLabel": "Karta",
-      "close": "Zamknij kartę"
+      "close": "Zamknij kartę",
+      "expansions": "Expansions",
+      "hiddenCard": "Ukryta przez admina: gracze jej nie widzą",
+      "corrected": "Dane poprawione przez admina: {fields}"
+    }
+  },
+  "CardAdmin": {
+    "title": "Narzędzia admina",
+    "edit": "Popraw kartę",
+    "hide": "Ukryj kartę",
+    "unhide": "Pokaż kartę",
+    "delete": "Usuń na stałe",
+    "editText": "Zmień tylko te pola, które są błędne. Dane z API zostają w bazie, a aplikacja pokazuje Twoją poprawkę. Kolejny import jej nie nadpisze.",
+    "fromSource": "Z API: {value}",
+    "revert": "Przywróć dane z API",
+    "statHint": "liczba, X albo puste",
+    "listHint": "rozdziel przecinkami",
+    "reason": "Powód",
+    "reasonPlaceholder": "np. błąd w API, zgłosił gracz",
+    "save": "{count, plural, =0 {Zapisz poprawki} one {Zapisz 1 poprawkę} few {Zapisz # poprawki} other {Zapisz # poprawek}}",
+    "saving": "Zapisuję…",
+    "hideText": "Ukryta karta znika z Bazy kart dla graczy. Nie jest usuwana, import jej nie przywraca, a „Pokaż kartę” cofa ukrycie.",
+    "unhideText": "Karta wróci do Bazy kart dla graczy.",
+    "hideConfirm": "Ukryj kartę",
+    "unhideConfirm": "Pokaż kartę",
+    "deleteTitle": "Usunąć kartę „{name}” na stałe?",
+    "deleteText": "Karta zniknie z bazy razem ze wszystkimi wersjami. Da się to zrobić tylko, gdy nie ma jej w żadnej kolekcji, talii ani boosterze. Przy kolejnym imporcie wróci jako nowa. Jeśli ma nie wracać, ukryj ją zamiast usuwać.",
+    "deleteConfirm": "Usuń na stałe",
+    "cancel": "Anuluj",
+    "yes": "tak",
+    "no": "nie",
+    "done": {
+      "saved": "Zapisano poprawki.",
+      "hidden": "Karta jest ukryta.",
+      "unhidden": "Karta jest znów widoczna.",
+      "deleted": "Karta usunięta."
+    },
+    "errors": {
+      "reason-required": "Podaj powód (co najmniej 3 znaki).",
+      "invalid-value": "Nieprawidłowa wartość w polu {field}.",
+      "unknown-field": "Tego pola nie można poprawić.",
+      "unknown-card": "Nie ma takiej karty w bazie.",
+      "unknown-game": "Brak gry w bazie.",
+      "in-use": "Tej karty nie da się usunąć, bo jest w kolekcji, talii albo boosterze. Możesz ją ukryć.",
+      "confirm-mismatch": "Wpisana nazwa się nie zgadza.",
+      "not-found": "Nie znaleziono.",
+      "access-denied": "Narzędzia admina działają na razie tylko w trybie deweloperskim.",
+      "unexpected": "Coś poszło nie tak. Szczegóły są w terminalu."
+    }
+  },
+  "CardRules": {
+    "title": "Poprawki kart",
+    "lead": "Wszystkie obowiązujące reguły admina dla kart Echoes of Astra. Odwołana reguła przestaje działać, ale zostaje w historii.",
+    "loading": "Wczytuję…",
+    "devOnly": "Narzędzia admina działają na razie tylko w trybie deweloperskim (npm run dev).",
+    "empty": "Brak.",
+    "revoke": "Odwołaj",
+    "meta": "Powód: {reason} · {date}",
+    "groups": {
+      "card_field": "Poprawione pola",
+      "hide_card": "Ukryte karty",
+      "skip_set": "Pomijane dodatki"
+    },
+    "errors": {
+      "not-found": "Ta reguła jest już odwołana.",
+      "access-denied": "Tylko w trybie deweloperskim.",
+      "unexpected": "Coś poszło nie tak.",
+      "unknown-game": "Brak gry.",
+      "unknown-card": "Brak karty.",
+      "unknown-field": "Nieznane pole.",
+      "invalid-value": "Zła wartość.",
+      "reason-required": "Podaj powód.",
+      "in-use": "Karta jest użyta.",
+      "confirm-mismatch": "Nazwa się nie zgadza."
+    },
+    "clear": {
+      "title": "Wyczyść bazę kart",
+      "text": "Usuwa wszystkie karty, wersje kart i dodatki Echoes of Astra, np. po złym imporcie albo przed wgraniem kart od nowa. Działa tylko, gdy żadna karta nie jest w kolekcji, talii ani boosterze. Historia importów i pomijane dodatki zostają. Poprawki i ukrycia kart zostaną odwołane.",
+      "confirmLabel": "Wpisz nazwę gry, żeby potwierdzić: {name}",
+      "button": "Wyczyść bazę kart",
+      "done": "Usunięto: unikalne karty {cards}, wersje kart {printings}, dodatki {sets}. Możesz zaimportować karty od nowa.",
+      "inUse": "Nie da się wyczyścić bazy, bo część kart jest w kolekcjach, taliach albo boosterach.",
+      "mismatch": "Wpisana nazwa się nie zgadza.",
+      "failed": "Coś poszło nie tak. Szczegóły są w terminalu."
     }
   }
 }

@@ -15,6 +15,8 @@ type Props = {
   images: Record<string, string>;
   /** Nazwy dodatków po kodzie (z importu i z bazy). */
   setNames: Record<string, string>;
+  /** Pola z poprawką admina, po nazwie karty (np. "cost", "attributes.attack"). */
+  corrections: Record<string, string[]>;
 };
 
 /**
@@ -22,12 +24,16 @@ type Props = {
  * Wersje są pogrupowane pod kartą i opisane czytelnie, żeby było widać, że to różne
  * wydania (dodatek, numer, wykończenie), a nie zdublowane karty.
  */
-export async function ImportDetails({ record, gameSlug, images, setNames }: Props) {
+export async function ImportDetails({ record, gameSlug, images, setNames, corrections }: Props) {
   const t = await getTranslations("CardImport");
   const g = await getTranslations("Games");
   const labels: ValueLabels = { yes: t("yes"), no: t("no"), empty: t("empty") };
-  const fieldLabel = (field: string) =>
-    t.has(`fields.${field}`) ? t(`fields.${field}` as "fields.name") : field;
+  // Nazwy pól: najpierw nazwy z gry (np. „Supply Cost”), potem ogólne nazwy pól importu.
+  const fieldLabel = (field: string) => {
+    const gameKey = `${gameSlug}.fields.${field}` as "eoa.fields.cost";
+    if (field !== "attributes" && g.has(gameKey)) return g(gameKey);
+    return t.has(`fields.${field}`) ? t(`fields.${field}` as "fields.name") : field;
+  };
   const gameLabel = (kind: string, value: string) => {
     const key = `${gameSlug}.${kind}.${value}` as "eoa.finishes.foil";
     return g.has(key) ? g(key) : value;
@@ -59,7 +65,19 @@ export async function ImportDetails({ record, gameSlug, images, setNames }: Prop
     </CardPreviewButton>
   );
 
-  const renderFields = (change: EntityChange<unknown>) =>
+  // Czy zmienione pole ma poprawkę admina. Zmiana w „attributes” dotyczy poprawek cech gry.
+  const correctedNote = (cardName: string | undefined, field: string) => {
+    const fields = cardName ? (corrections[cardName] ?? []) : [];
+    const hit =
+      field === "attributes"
+        ? fields.filter((f) => f.startsWith("attributes."))
+        : fields.filter((f) => f === field);
+    return hit.length > 0
+      ? t("correctionApplies", { fields: hit.map((f) => fieldLabel(f)).join(", ") })
+      : null;
+  };
+
+  const renderFields = (change: EntityChange<unknown>, cardName?: string) =>
     change.changes.length > 0 && (
       <ul className={styles.fields}>
         {change.changes.map((f) => (
@@ -69,6 +87,9 @@ export async function ImportDetails({ record, gameSlug, images, setNames }: Prop
             <span aria-hidden="true"> → </span>
             <span className="sr-only"> {t("becomes")} </span>
             <ins className={styles.after}>{formatValue(f.after, labels)}</ins>
+            {correctedNote(cardName, f.field) && (
+              <span className={styles.correction}> · {correctedNote(cardName, f.field)}</span>
+            )}
           </li>
         ))}
       </ul>
@@ -104,7 +125,7 @@ export async function ImportDetails({ record, gameSlug, images, setNames }: Prop
               .map((c) => (
                 <li key={c.key}>
                   <span className={styles.itemName}>{preview(c.after, c.key)}</span>
-                  {renderFields(c)}
+                  {renderFields(c, c.key)}
                 </li>
               ))}
           </Section>
