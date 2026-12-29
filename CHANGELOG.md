@@ -4,6 +4,10 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 
 ## [Niewydane]
 
+### Dodane
+
+- Skrypt `npm run eoa:check`: sprawdza oficjalne API Echoes of Astra, zapisuje surowe dane do `tmp/eoa-api/` i wypisuje raport. Kod wyjścia 1 oznacza zmianę formatu API.
+
 ## [0.1.0] - 2026-12-28
 
 ### Dodane
