@@ -430,7 +430,11 @@ export function StarterEditor(props: Props) {
         {composition}
       </div>
 
+      {/* Pasek zapisu przyklejony do dołu ekranu: suma i „Zapisz” zawsze pod ręką */}
       <div className={styles.saveBar}>
+        <p className={sizeMismatch ? styles.totalWarning : styles.total}>
+          {t("total", { total, size: props.starterSize })}
+        </p>
         {sizeMismatch && entries.length > 0 && (
           <label className={styles.check}>
             <input
