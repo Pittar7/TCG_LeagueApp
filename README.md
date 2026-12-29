@@ -106,6 +106,15 @@ Aplikacja zastępuje to jednym miejscem, w którym:
 ## Plany
 
 W kolejności prac: baza kart i ekran importu kart dla adminów, sezony i kolekcje,
+- Dane kart z oficjalnego API Echoes of Astra, z automatycznym sprawdzaniem,
+  które ostrzega o zmianie formatu danych.
+- Zasady Echoes of Astra wbudowane w aplikację: kolory i typy kart, specjalne wartości statystyk,
+  symbole w tekstach zdolności oraz sprawdzanie talii w formatach Constructed i Sealed.
+- Struktura bazy danych dla gier, sklepów, lig, profili graczy, ról i logu zmian.
+
+## Plany
+
+W kolejności prac: baza kart i import kart dla adminów, sezony i kolekcje,
 boostery ze zdjęciami i świadkami, konta graczy, wersja w internecie do zainstalowania na telefonie,
 a potem turnieje, standingi i tabela sezonu. Wymiany kart między graczami,
 ogłoszenia i kreator talii przyjdą później.
