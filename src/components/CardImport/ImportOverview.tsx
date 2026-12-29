@@ -75,6 +75,19 @@ export async function ImportOverview({ record }: { record: ImportRecord }) {
             )}
           </dd>
         </div>
+        {record.overview.skipped && (
+          <div className={styles.line}>
+            <dt>{t("skippedLabel")}</dt>
+            <dd>
+              <span>
+                {t("skippedText", {
+                  sets: record.overview.skipped.sets.map((s) => `${s.name} (${s.code})`).join(", "),
+                  printings: record.overview.skipped.printings,
+                })}
+              </span>
+            </dd>
+          </div>
+        )}
       </dl>
 
       {record.warnings.length > 0 && (

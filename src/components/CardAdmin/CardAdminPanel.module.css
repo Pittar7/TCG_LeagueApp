@@ -1,0 +1,127 @@
+.panel {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border-width) dashed var(--color-warning);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.title {
+  font-size: var(--text-md);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.danger {
+  padding: var(--space-3);
+  border-inline-start: var(--focus-width) solid var(--color-danger);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+}
+
+.strong {
+  font-weight: 700;
+}
+
+/* Telefon: pola jedno pod drugim. Od 40rem dwie kolumny. */
+.fields {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.fieldBox {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+/* Zmienione pole: grubsza ramka i znaczek przy nazwie, nie tylko kolor */
+.fieldBox[data-mode="set"],
+.fieldBox[data-mode="revert"] {
+  border-color: var(--color-primary);
+  border-inline-start-width: var(--focus-width);
+}
+
+.fieldBox[data-mode="set"] .label::after,
+.fieldBox[data-mode="revert"] .label::after {
+  content: " •";
+  color: var(--color-primary);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.label {
+  padding: 0;
+  font-weight: 700;
+}
+
+.source {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.input {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.input:disabled {
+  opacity: 0.6;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--tap-min);
+}
+
+.message {
+  padding: var(--space-2) var(--space-3);
+  border-inline-start: var(--focus-width) solid;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+}
+
+.success {
+  border-color: var(--color-success);
+}
+
+.error {
+  border-color: var(--color-danger);
+}
+
+@media (min-width: 40rem) {
+  .fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

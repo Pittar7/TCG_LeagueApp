@@ -86,7 +86,9 @@
       "lead": "Tools for the league organizer and admins.",
       "tools": {
         "cardImport": "Card import",
-        "cardImportText": "Get cards from the official API and review changes before saving."
+        "cardImportText": "Get cards from the official API and review changes before saving.",
+        "cardRules": "Card corrections",
+        "cardRulesText": "Corrected fields, hidden cards and skipped sets. Clearing the card database."
       }
     },
     "terms": {
@@ -141,10 +143,25 @@
         "cost": "Cost {amount}"
       },
       "stats": {
-        "cost": "Cost",
+        "cost": "Supply Cost",
         "attack": "Attack",
         "health": "Health",
         "influence": "Influence"
+      },
+      "fields": {
+        "cost": "Supply Cost",
+        "cardType": "Type",
+        "colors": "Affinity",
+        "rarity": "Rarity",
+        "rulesText": "Ability",
+        "flavorText": "Flavor Text",
+        "attributes": {
+          "attack": "Attack",
+          "health": "Health",
+          "influence": "Influence",
+          "subtypes": "Subtypes",
+          "renowned": "Renowned"
+        }
       }
     },
     "deckIssues": {
@@ -159,7 +176,7 @@
   },
   "CardImport": {
     "title": "Card import",
-    "lead": "Echoes of Astra cards from the official API. Review the changes first, then save. Cards are never deleted.",
+    "lead": "Echoes of Astra cards from the official API. Review the changes first, then save. Imports never delete cards.",
     "loading": "Loading…",
     "devOnly": "Card import currently works only in development mode (npm run dev). In production it will be enabled by the admin role.",
     "notFound": "There is no such import.",
@@ -248,7 +265,21 @@
     "noChanges": "no changes",
     "newSets": "new: {sets}",
     "missingSets": "not in source: {sets}",
-    "versions": "{count, plural, one {# version} other {# versions}}"
+    "versions": "{count, plural, one {# version} other {# versions}}",
+    "skip": {
+      "title": "Sets to import",
+      "skippedCount": "skipped: {count}",
+      "text": "An unchecked set will be skipped in this and later imports. Its cards won't be added, and those already in the database will be marked as not in source. Check the set again to undo.",
+      "reason": "Reason for the change",
+      "reasonPlaceholder": "e.g. the organizer doesn't want KS cards",
+      "save": "Save settings",
+      "saved": "Saved. The change applies the next time you get the data.",
+      "reasonRequired": "Give a reason (at least 3 characters).",
+      "failed": "Couldn't save."
+    },
+    "skippedLabel": "Skipped",
+    "skippedText": "as set in settings: {sets} ({printings, plural, one {# card version} other {# card versions}})",
+    "correctionApplies": "an admin correction applies ({fields}), the app keeps showing it"
   },
   "CardDatabase": {
     "loading": "Loading cards…",
@@ -291,17 +322,96 @@
       "printNumber": "Number"
     },
     "card": {
-      "printings": "{count, plural, one {# printing} other {# printings}}",
+      "printings": "{count, plural, one {# artwork} other {# artworks}}",
       "missing": "not in source",
       "missingCard": "Not in source: the publisher's API no longer lists this card",
-      "color": "Faction",
-      "rarity": "Rarity",
-      "renowned": "Renowned",
       "yes": "yes",
-      "ability": "Ability",
       "artist": "{count, plural, one {Illustration} other {Illustrations}}",
       "dialogLabel": "Card",
-      "close": "Close card"
+      "close": "Close card",
+      "expansions": "Expansions",
+      "hiddenCard": "Hidden by an admin: players can't see it",
+      "corrected": "Data corrected by an admin: {fields}"
+    }
+  },
+  "CardAdmin": {
+    "title": "Admin tools",
+    "edit": "Correct card",
+    "hide": "Hide card",
+    "unhide": "Show card",
+    "delete": "Delete permanently",
+    "editText": "Change only the fields that are wrong. API data stays in the database and the app shows your correction. The next import won't overwrite it.",
+    "fromSource": "From API: {value}",
+    "revert": "Restore API data",
+    "statHint": "number, X or empty",
+    "listHint": "separate with commas",
+    "reason": "Reason",
+    "reasonPlaceholder": "e.g. API error, reported by a player",
+    "save": "{count, plural, =0 {Save corrections} one {Save 1 correction} other {Save # corrections}}",
+    "saving": "Saving…",
+    "hideText": "A hidden card disappears from the card database for players. It isn't deleted, imports don't bring it back, and “Show card” undoes it.",
+    "unhideText": "The card will be back in the card database for players.",
+    "hideConfirm": "Hide card",
+    "unhideConfirm": "Show card",
+    "deleteTitle": "Delete “{name}” permanently?",
+    "deleteText": "The card and all its versions will be removed from the database. This only works when it isn't in any collection, deck or booster. The next import will bring it back as new. If it shouldn't come back, hide it instead.",
+    "deleteConfirm": "Delete permanently",
+    "cancel": "Cancel",
+    "yes": "yes",
+    "no": "no",
+    "done": {
+      "saved": "Corrections saved.",
+      "hidden": "The card is hidden.",
+      "unhidden": "The card is visible again.",
+      "deleted": "Card deleted."
+    },
+    "errors": {
+      "reason-required": "Give a reason (at least 3 characters).",
+      "invalid-value": "Invalid value in field {field}.",
+      "unknown-field": "This field can't be corrected.",
+      "unknown-card": "No such card in the database.",
+      "unknown-game": "The game is missing from the database.",
+      "in-use": "This card can't be deleted because it is in a collection, deck or booster. You can hide it.",
+      "confirm-mismatch": "The name you typed doesn't match.",
+      "not-found": "Not found.",
+      "access-denied": "Admin tools currently work only in development mode.",
+      "unexpected": "Something went wrong. Details are in the terminal."
+    }
+  },
+  "CardRules": {
+    "title": "Card corrections",
+    "lead": "All active admin rules for Echoes of Astra cards. A revoked rule stops working but stays in the history.",
+    "loading": "Loading…",
+    "devOnly": "Admin tools currently work only in development mode (npm run dev).",
+    "empty": "None.",
+    "revoke": "Revoke",
+    "meta": "Reason: {reason} · {date}",
+    "groups": {
+      "card_field": "Corrected fields",
+      "hide_card": "Hidden cards",
+      "skip_set": "Skipped sets"
+    },
+    "errors": {
+      "not-found": "This rule has already been revoked.",
+      "access-denied": "Development mode only.",
+      "unexpected": "Something went wrong.",
+      "unknown-game": "No game.",
+      "unknown-card": "No card.",
+      "unknown-field": "Unknown field.",
+      "invalid-value": "Invalid value.",
+      "reason-required": "Give a reason.",
+      "in-use": "The card is in use.",
+      "confirm-mismatch": "The name doesn't match."
+    },
+    "clear": {
+      "title": "Clear card database",
+      "text": "Deletes all Echoes of Astra cards, card versions and sets, e.g. after a bad import or before importing again. Works only when no card is in a collection, deck or booster. Import history and skipped sets stay. Card corrections and hidden cards will be revoked.",
+      "confirmLabel": "Type the game name to confirm: {name}",
+      "button": "Clear card database",
+      "done": "Deleted: unique cards {cards}, card versions {printings}, sets {sets}. You can import the cards again.",
+      "inUse": "The database can't be cleared because some cards are in collections, decks or boosters.",
+      "mismatch": "The name you typed doesn't match.",
+      "failed": "Something went wrong. Details are in the terminal."
     }
   }
 }

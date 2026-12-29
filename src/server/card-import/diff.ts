@@ -143,6 +143,8 @@ export type ImportOverview = {
   totals?: { sets: number; cards: number; printings: number };
   /** Dodatki ze źródła (kod i nazwa). Brak w importach sprzed 29.12.2026. */
   sets?: { code: string; name: string }[];
+  /** Pominięte zgodnie z ustawieniami admina (reguły skip_set). */
+  skipped?: { sets: { code: string; name: string }[]; printings: number; cards: number };
 };
 
 export function overviewOf(changes: ImportChanges, catalog: CardCatalog): ImportOverview {

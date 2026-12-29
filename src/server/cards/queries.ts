@@ -7,6 +7,9 @@ import { cardPrintings, cardSets, cards, games } from "@/db/schema";
 import { getGame } from "@/games/registry";
 import type { Db } from "@/server/card-import/repository";
 
+import { applyFieldRules, hiddenCardNames, type ActiveRule } from "@/server/card-rules/apply";
+import { listActiveRules } from "@/server/card-rules/service";
+
 import type { CardListItem } from "./filters";
 import { comparePrintings, defaultPrinting } from "./printings";
 
@@ -37,13 +40,18 @@ async function printingsOfGame(db: Db, gameId: string) {
     .where(eq(cardSets.gameId, gameId));
 }
 
-/** Aktywne karty gry z domyślną grafiką, w formacie listy Bazy kart. */
+/**
+ * Aktywne karty gry z domyślną grafiką, w formacie listy Bazy kart.
+ * Z poprawkami admina, bez kart ukrytych.
+ */
 export async function listCardItems(db: Db, gameSlug: string): Promise<CardListItem[]> {
   const gameId = await findGameId(db, gameSlug);
   if (!gameId) return [];
   const game = getGame(gameSlug);
+  const rules = await listActiveRules(db, gameSlug);
+  const hidden = hiddenCardNames(rules);
 
-  const [cardRows, printingRows] = await Promise.all([
+  const [rawCards, printingRows] = await Promise.all([
     db
       .select()
       .from(cards)
@@ -52,6 +60,9 @@ export async function listCardItems(db: Db, gameSlug: string): Promise<CardListI
   ]);
 
   const printingsByCard = Map.groupBy(printingRows, (p) => p.cardId);
+  const cardRows = rawCards
+    .filter((card) => !hidden.has(card.name))
+    .map((card) => withRules(card, rules, game.rulesPlainText).card);
 
   return cardRows.map((card) => {
     const printings = printingsByCard.get(card.id) ?? [];
@@ -87,7 +98,24 @@ export async function listSets(db: Db, gameSlug: string) {
   );
 }
 
-/** Karta ze wszystkimi wydaniami (domyślne pierwsze) albo null. Także karty, których źródło już nie podaje. */
+function withRules<T extends typeof cards.$inferSelect>(
+  card: T,
+  rules: readonly ActiveRule[],
+  rulesPlainText: (text: string) => string,
+) {
+  const { card: corrected, correctedFields } = applyFieldRules(
+    { ...card, attributes: card.attributes as Record<string, unknown> },
+    rules,
+    rulesPlainText,
+  );
+  return { card: corrected, correctedFields };
+}
+
+/**
+ * Karta ze wszystkimi wydaniami (domyślne pierwsze) albo null. Także karty, których źródło
+ * już nie podaje, i ukryte (o tym, czy pokazać ukrytą, decyduje strona).
+ * card ma poprawki admina, source to dane ze źródła (do formularza poprawek).
+ */
 export async function getCardBySlug(db: Db, gameSlug: string, slug: string) {
   const gameId = await findGameId(db, gameSlug);
   if (!gameId) return null;
@@ -101,7 +129,22 @@ export async function getCardBySlug(db: Db, gameSlug: string, slug: string) {
     .filter((p) => p.cardId === card.id)
     .sort(comparePrintings);
 
-  return { ...card, attributes: card.attributes as Record<string, unknown>, printings };
+  const rules = await listActiveRules(db, gameSlug);
+  const { card: corrected, correctedFields } = withRules(
+    card,
+    rules,
+    getGame(gameSlug).rulesPlainText,
+  );
+  const source = { ...card, attributes: card.attributes as Record<string, unknown> };
+
+  return {
+    ...corrected,
+    attributes: corrected.attributes as Record<string, unknown>,
+    printings,
+    correctedFields,
+    hidden: hiddenCardNames(rules).has(card.name),
+    source,
+  };
 }
 
 export type CardPageData = NonNullable<Awaited<ReturnType<typeof getCardBySlug>>>;
