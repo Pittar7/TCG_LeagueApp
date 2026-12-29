@@ -12,24 +12,86 @@
     "contrast": "High contrast"
   },
   "Home": {
-    "title": "Your league, from starter to finals",
-    "lead": "Log the boosters you open, check your collection and follow the season standings. The app is under construction.",
-    "signIn": "Sign in",
-    "learnMore": "How the league works",
-    "comingSoon": "Coming soon",
-    "features": {
-      "collection": {
-        "title": "Collection",
-        "text": "Your starter and every confirmed booster of the season in one place."
-      },
-      "boosters": {
-        "title": "Boosters",
-        "text": "A photo, a card list and a witness confirmation instead of paper sheets."
-      },
-      "tournaments": {
-        "title": "Tournaments",
-        "text": "Tournament results and the season table, matching the official app."
-      }
+    "title": "Welcome to the league",
+    "lead": "This is where you take part in the league: your starter and season collection, boosters confirmed by a witness, tournament decks, results and the season table. The app is under construction and new parts will appear step by step.",
+    "newsTitle": "Announcements",
+    "newsAll": "All announcements",
+    "newsEmpty": "There are no announcements yet.",
+    "shortcutsTitle": "Shortcuts"
+  },
+  "Nav": {
+    "mainNav": "Main sections",
+    "menu": "Menu",
+    "openMenu": "Open menu",
+    "openMenuUnread": "Open menu, unread: {count}",
+    "closeMenu": "Close menu",
+    "home": "Home",
+    "brandLabel": "{name}, home page",
+    "leagues": "Leagues",
+    "cards": "Cards",
+    "announcements": "Announcements",
+    "account": "Account",
+    "admin": "Admin"
+  },
+  "CardsNav": {
+    "label": "Card sections",
+    "collection": "Collection",
+    "decks": "Decks",
+    "boosters": "Boosters",
+    "database": "Card database"
+  },
+  "QuickLinks": {
+    "leagues": "Tournaments, season table, rules and league sign-up.",
+    "cards": "Your collection, decks, boosters and the full card database.",
+    "announcements": "News from the app and from the league organizer.",
+    "account": "Profile, appearance and privacy.",
+    "admin": "Tools for the league organizer and admins."
+  },
+  "Footer": {
+    "sections": "App sections",
+    "terms": "Terms of service",
+    "privacy": "Privacy policy"
+  },
+  "SkipLink": {
+    "label": "Skip to content"
+  },
+  "ComingSoon": {
+    "title": "Coming soon",
+    "text": "This part of the app is under construction."
+  },
+  "Pages": {
+    "leagues": {
+      "title": "Leagues",
+      "lead": "Tournaments, season table, rules and sign-up."
+    },
+    "cards": {
+      "title": "Cards",
+      "collectionLead": "Your season collection and collecting progress will be here.",
+      "decksLead": "Build and save your decks here.",
+      "boostersLead": "Add an opened booster and confirm other players' boosters here.",
+      "databaseLead": "Browse all cards of the game here."
+    },
+    "announcements": {
+      "title": "Announcements",
+      "lead": "News from the app and from the league organizer."
+    },
+    "account": {
+      "title": "Account",
+      "lead": "Profile, appearance and privacy."
+    },
+    "admin": {
+      "title": "Admin",
+      "lead": "Tools for the league organizer and admins."
+    },
+    "terms": {
+      "title": "Terms of service",
+      "lead": "Rules for using the app.",
+      "pending": "This document is being prepared."
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "lead": "What data we collect, why and how long we keep it.",
+      "pending": "This document is being prepared."
     }
   }
 }

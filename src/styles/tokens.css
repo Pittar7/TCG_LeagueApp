@@ -28,6 +28,7 @@
   --color-header-bg: light-dark(#1c2a4a, #0a101d);
   --color-header-text: #ffffff;
   --color-header-text-muted: light-dark(#c3cbe0, #a3afc6);
+  --color-header-accent: #a9acf8;
 
   /* Akcje */
   --color-primary: light-dark(#4146cc, #8b8ff5);
@@ -106,6 +107,7 @@
   --color-header-bg: light-dark(#000000, #000000);
   --color-header-text: #ffffff;
   --color-header-text-muted: #ffffff;
+  --color-header-accent: #ffd400;
   --color-primary: light-dark(#1a1aa8, #ffd400);
   --color-primary-hover: light-dark(#000066, #ffe866);
   --color-on-primary: light-dark(#ffffff, #000000);

@@ -1,0 +1,47 @@
+/* Telefon: jeden rząd, który przewija się palcem, gdy się nie mieści */
+.nav {
+  margin-inline: calc(var(--space-4) * -1);
+  border-bottom: var(--border-width) solid var(--color-border);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.list {
+  display: flex;
+  gap: var(--space-1);
+  width: max-content;
+  margin: 0;
+  padding: 0 var(--space-4);
+  list-style: none;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  padding-inline: var(--space-3);
+  border-bottom: var(--focus-width) solid transparent;
+  color: var(--color-text-muted);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.link:hover {
+  color: var(--color-text);
+}
+
+.link[aria-current="page"] {
+  border-bottom-color: var(--color-primary);
+  color: var(--color-text);
+}
+
+@media (min-width: 40rem) {
+  .nav {
+    margin-inline: 0;
+  }
+
+  .list {
+    padding-inline: 0;
+  }
+}

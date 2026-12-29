@@ -2,10 +2,13 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
+import { AppFooter } from "@/components/AppFooter/AppFooter";
 import { AppHeader } from "@/components/AppHeader/AppHeader";
 import { NoScriptNotice } from "@/components/NoScriptNotice/NoScriptNotice";
+import { SkipLink } from "@/components/SkipLink/SkipLink";
 import "@/styles/tokens.css";
 import "@/styles/base.css";
+import styles from "./layout.module.css";
 
 // Czcionki leżą w src/fonts i są serwowane z naszej aplikacji, bez łączenia z Google.
 const hanken = localFont({
@@ -31,7 +34,10 @@ const applyAppearance = `(function(){try{var d=document.documentElement,s=localS
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("App");
-  return { title: t("name"), description: t("description") };
+  return {
+    title: { default: t("name"), template: `%s · ${t("name")}` },
+    description: t("description"),
+  };
 }
 
 export const viewport: Viewport = {
@@ -57,9 +63,14 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body>
         <NextIntlClientProvider>
+          <SkipLink />
           <NoScriptNotice />
           <AppHeader />
-          {children}
+          {/* tabIndex -1: link „Przejdź do treści” przenosi tu fokus klawiatury */}
+          <main id="main-content" tabIndex={-1} className={styles.main}>
+            {children}
+          </main>
+          <AppFooter />
         </NextIntlClientProvider>
       </body>
     </html>

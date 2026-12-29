@@ -1,0 +1,28 @@
+/* Treść każdej strony: ograniczona szerokość, odstępy między sekcjami */
+.main {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: var(--space-6);
+  width: min(100%, var(--content-max));
+  margin-inline: auto;
+  padding: var(--space-5) var(--space-4) var(--space-7);
+}
+
+/* Fokus z linku „Przejdź do treści” nie rysuje ramki wokół całej strony */
+.main:focus {
+  outline: none;
+}
+
+@media (min-width: 40rem) {
+  .main {
+    padding-top: var(--space-6);
+  }
+}
+
+@media (min-width: 64rem) {
+  .main {
+    gap: var(--space-7);
+    padding: var(--space-7) var(--space-6);
+  }
+}

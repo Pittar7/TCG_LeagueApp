@@ -1,0 +1,17 @@
+.link {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 20;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: 700;
+  text-decoration: none;
+  translate: 0 -200%;
+}
+
+.link:focus-visible {
+  translate: 0 0;
+}

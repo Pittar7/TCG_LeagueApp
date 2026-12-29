@@ -1,32 +1,41 @@
-.header {
-  background: var(--color-header-bg);
-  color: var(--color-header-text);
-  border-bottom: var(--border-width) solid var(--color-border);
-}
-
 .inner {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-2);
   width: min(100%, var(--content-max));
   margin-inline: auto;
-  padding: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-3);
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  color: var(--color-header-text);
   font-family: var(--font-heading);
   font-size: var(--text-lg);
   font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brand:focus-visible {
+  outline-color: var(--color-header-text);
+}
+
+/* Przełączniki zawsze przy prawej krawędzi */
+.end {
+  margin-inline-start: auto;
 }
 
 @media (min-width: 64rem) {
   .inner {
+    gap: var(--space-5);
     padding-inline: var(--space-6);
   }
 }
 
-/* Niski ekran (telefon poziomo): cieńszy pasek */
+/* Niski ekran (telefon poziomo): jeden cienki wiersz */
 @media (max-height: 30rem) {
   .inner {
     padding-block: 0;
