@@ -7,6 +7,10 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 ### Dodane
 
 - Skrypt `npm run eoa:check`: sprawdza oficjalne API Echoes of Astra, zapisuje surowe dane do `tmp/eoa-api/` i wypisuje raport. Kod wyjścia 1 oznacza zmianę formatu API.
+- Połączenie z bazą Supabase przez Drizzle ORM, tylko po stronie serwera.
+- Polecenia `db:check`, `db:generate`, `db:migrate` i `db:studio`.
+- Wzór zmiennych środowiskowych `.env.example` i instrukcja w README.
+- ADR 0008: dane wyłącznie przez serwer.
 
 ## [0.1.0] - 2026-12-28
 
