@@ -15,16 +15,34 @@ npm run dev
 
 Aplikacja działa pod adresem http://localhost:3000.
 
+## Baza danych: pierwsze uruchomienie
+
+Baza to testowy projekt w Supabase. Klucze i hasła trzymamy wyłącznie w `.env.local`, który nigdy nie trafia do repozytorium.
+
+1. Skopiuj `.env.example` jako `.env.local`.
+2. W panelu Supabase otwórz projekt i kliknij **Connect** u góry.
+3. Skopiuj adres **Transaction pooler** (port 6543) do `DATABASE_URL`, a adres **Session pooler** (port 5432) do `DIRECT_URL`.
+4. W obu adresach podmień `[YOUR-PASSWORD]` na hasło do bazy.
+5. Sprawdź połączenie: `npm run db:check`.
+
+Na drugim komputerze powtarzasz te kroki. Plik `.env.local` przenosisz ręcznie albo wypełniasz od nowa, nigdy przez repozytorium.
+
+Darmowy projekt Supabase usypia po tygodniu bez ruchu. Budzi się go w panelu przyciskiem **Restore**.
+
 ## Polecenia
 
-| Polecenie           | Co robi                                                        |
-| ------------------- | -------------------------------------------------------------- |
-| `npm run dev`       | tryb deweloperski z podglądem zmian                            |
-| `npm run build`     | wersja produkcyjna                                             |
-| `npm start`         | uruchamia zbudowaną wersję                                     |
-| `npm run check`     | TypeScript, ESLint i formatowanie, przed każdym pull requestem |
-| `npm run format`    | formatuje wszystkie pliki Prettierem                           |
-| `npm run eoa:check` | sprawdza oficjalne API Echoes of Astra i wypisuje raport       |
+| Polecenie             | Co robi                                                        |
+| --------------------- | -------------------------------------------------------------- |
+| `npm run dev`         | tryb deweloperski z podglądem zmian                            |
+| `npm run build`       | wersja produkcyjna                                             |
+| `npm start`           | uruchamia zbudowaną wersję                                     |
+| `npm run check`       | TypeScript, ESLint i formatowanie, przed każdym pull requestem |
+| `npm run format`      | formatuje wszystkie pliki Prettierem                           |
+| `npm run eoa:check`   | sprawdza oficjalne API Echoes of Astra i wypisuje raport       |
+| `npm run db:check`    | sprawdza połączenie z bazą z `.env.local`                      |
+| `npm run db:generate` | tworzy migrację SQL ze zmian w `src/db/schema/`                |
+| `npm run db:migrate`  | wprowadza migracje do bazy                                     |
+| `npm run db:studio`   | przeglądarka tabel w bazie                                     |
 
 ## Struktura
 
@@ -33,15 +51,19 @@ messages/            teksty interfejsu: pl.json, en.json
 src/
   app/               strony i układ (Next.js App Router)
   components/        komponenty, każdy w folderze z własnym .module.css
+  db/                połączenie z bazą i schemat tabel (tylko serwer)
   fonts/             pliki czcionek z licencjami
   i18n/              konfiguracja języków (next-intl)
+  lib/               wspólne funkcje, np. zmienne środowiskowe
   styles/
     tokens.css       kolory, czcionki, odstępy, motywy: jedyne źródło wartości
     base.css         wygląd całej strony
+drizzle/             migracje SQL bazy danych
+scripts/             skrypty uruchamiane z terminala
 docs/adr/            zapis ważnych decyzji
 ```
 
-Kolejne foldery (`server/`, `games/`, `lib/`) dojdą razem z bazą danych i modułem gry.
+Folder `games/` dojdzie razem z modułem gry.
 
 ## Zasady
 
