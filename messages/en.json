@@ -89,7 +89,8 @@
         "cardImportText": "Get cards from the official API and review changes before saving.",
         "cardRules": "Card corrections",
         "cardRulesText": "Corrected fields, hidden cards and skipped sets. Clearing the card database."
-      }
+      },
+      "noTools": "There are no tools for your role yet. They will come with seasons and boosters."
     },
     "terms": {
       "title": "Terms of service",
@@ -178,7 +179,6 @@
     "title": "Card import",
     "lead": "Echoes of Astra cards from the official API. Review the changes first, then save. Imports never delete cards.",
     "loading": "Loading…",
-    "devOnly": "Card import currently works only in development mode (npm run dev). In production it will be enabled by the admin role.",
     "notFound": "There is no such import.",
     "startTitle": "New import",
     "startText": "The app will get cards from the official API, compare them with the database and show what will change. Later imports show only changes: new, changed and missing cards. Nothing is saved until you decide.",
@@ -193,7 +193,7 @@
       "not-preview": "This import has already been saved or cancelled.",
       "not-found": "There is no such import.",
       "unknown-game": "The EoA game is missing from the database. Run npm run db:seed.",
-      "access-denied": "Card import currently works only in development mode.",
+      "access-denied": "You don't have permission to import cards. Imports are done by the main admin.",
       "unexpected": "Something went wrong. Details are in the terminal running npm run dev."
     },
     "previewTitle": {
@@ -374,7 +374,7 @@
       "in-use": "This card can't be deleted because it is in a collection, deck or booster. You can hide it.",
       "confirm-mismatch": "The name you typed doesn't match.",
       "not-found": "Not found.",
-      "access-denied": "Admin tools currently work only in development mode.",
+      "access-denied": "You don't have permission for this action.",
       "unexpected": "Something went wrong. Details are in the terminal."
     }
   },
@@ -382,7 +382,6 @@
     "title": "Card corrections",
     "lead": "All active admin rules for Echoes of Astra cards. A revoked rule stops working but stays in the history.",
     "loading": "Loading…",
-    "devOnly": "Admin tools currently work only in development mode (npm run dev).",
     "empty": "None.",
     "revoke": "Revoke",
     "meta": "Reason: {reason} · {date}",
@@ -393,7 +392,7 @@
     },
     "errors": {
       "not-found": "This rule has already been revoked.",
-      "access-denied": "Development mode only.",
+      "access-denied": "No permission.",
       "unexpected": "Something went wrong.",
       "unknown-game": "No game.",
       "unknown-card": "No card.",
@@ -413,5 +412,30 @@
       "mismatch": "The name you typed doesn't match.",
       "failed": "Something went wrong. Details are in the terminal."
     }
+  },
+  "Access": {
+    "noAccess": "You don't have access to this page.",
+    "testHint": "Test mode: choose an account with the right role in the bar at the top of the page, e.g. “Test Admin”.",
+    "signInLater": "Signing in will come in a later version of the app."
+  },
+  "TestAccounts": {
+    "mode": "Test mode",
+    "account": "Account",
+    "guest": "Guest (no account)",
+    "switch": "Switch",
+    "noAccounts": "No test accounts. Run npm run db:seed.",
+    "roles": {
+      "main_admin": "main admin",
+      "organizer": "organizer",
+      "helper": "helper admin"
+    }
+  },
+  "AccountStatus": {
+    "guestTitle": "You're not signed in",
+    "guestTest": "Test mode: choose an account in the bar at the top of the page.",
+    "guestLater": "Signing in will come in a later version of the app.",
+    "testAccount": "Test account (development mode only)",
+    "noRoles": "No admin roles.",
+    "until": "until {date}"
   }
 }

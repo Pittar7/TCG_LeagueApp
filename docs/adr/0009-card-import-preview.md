@@ -33,4 +33,4 @@ Admin widzi, co się zmieni, zanim się zmieni. Kolekcje graczy nigdy nie wskazu
 - Rodzaje reguł: `card_field` (poprawione pole karty, np. koszt), `hide_card` (karta ukryta przed graczami), `skip_set` (dodatek pomijany w imporcie). Reguła ma powód, autora i datę. Odwołanie nie usuwa reguły, tylko ją zamyka (`revoked_at`), więc historia zostaje.
 - Pomijany dodatek jest wycinany z katalogu przed porównaniem. Jego karty, które już są w bazie, dostają status `missing`, jak przy zniknięciu ze źródła.
 - **Wyjątek od „nic nie jest usuwane”**: admin może usunąć pojedynczą kartę albo wyczyścić całą bazę kart gry. Działa to tylko wtedy, gdy żadna z usuwanych kart nie jest w kolekcji, talii ani boosterze (pilnują tego klucze obce w bazie). Wyczyszczenie wymaga wpisania nazwy gry. Obie operacje trafiają do `audit_log` z zapisem usuniętych danych. Przeznaczenie: zły import albo porządki przed sezonem. Gdy karta jest w użyciu, zostaje ukrycie.
-- Do czasu ról (#12) te narzędzia działają tylko w trybie deweloperskim. Docelowo tylko główny admin.
+- Te narzędzia ma tylko admin główny (uprawnienia `cards.manage` i `cards.delete`, ADR 0010).

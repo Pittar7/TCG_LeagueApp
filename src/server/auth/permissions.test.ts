@@ -1,0 +1,98 @@
+import { describe, expect, it } from "vitest";
+import {
+  activeGrants,
+  can,
+  isGrantActive,
+  warsawToday,
+  type CurrentUser,
+  type RoleGrant,
+} from "./permissions";
+
+const grant = (over: Partial<RoleGrant>): RoleGrant => ({
+  role: "helper",
+  shopId: "shop-1",
+  gameId: null,
+  validFrom: null,
+  validTo: null,
+  revokedAt: null,
+  ...over,
+});
+
+const user = (grants: RoleGrant[]): CurrentUser => ({
+  profileId: "p1",
+  nickname: "Test",
+  isTestAccount: true,
+  grants,
+});
+
+const TODAY = "2027-01-10";
+
+describe("warsawToday", () => {
+  it("liczy datę w strefie Europe/Warsaw", () => {
+    // 23:30 UTC 31 grudnia to już 1 stycznia w Polsce.
+    expect(warsawToday(new Date("2026-12-31T23:30:00Z"))).toBe("2027-01-01");
+    expect(warsawToday(new Date("2027-07-01T21:59:00Z"))).toBe("2027-07-01");
+  });
+});
+
+describe("isGrantActive", () => {
+  it("rola bez dat działa zawsze, odebrana nigdy", () => {
+    expect(isGrantActive(grant({}), TODAY)).toBe(true);
+    expect(isGrantActive(grant({ revokedAt: new Date() }), TODAY)).toBe(false);
+  });
+
+  it("okres od–do obejmuje oba dni", () => {
+    const g = grant({ validFrom: "2027-01-10", validTo: "2027-01-11" });
+    expect(isGrantActive(g, "2027-01-09")).toBe(false);
+    expect(isGrantActive(g, "2027-01-10")).toBe(true);
+    expect(isGrantActive(g, "2027-01-11")).toBe(true);
+    expect(isGrantActive(g, "2027-01-12")).toBe(false);
+  });
+});
+
+describe("can", () => {
+  it("gość i gracz bez ról nie mają dostępu do niczego", () => {
+    expect(can(null, "admin.panel", TODAY)).toBe(false);
+    expect(can(user([]), "admin.panel", TODAY)).toBe(false);
+  });
+
+  it("admin główny może wszystko", () => {
+    const u = user([grant({ role: "main_admin", shopId: null })]);
+    expect(can(u, "admin.panel", TODAY)).toBe(true);
+    expect(can(u, "cards.manage", TODAY)).toBe(true);
+    expect(can(u, "cards.delete", TODAY)).toBe(true);
+    expect(can(u, "admin.panel", TODAY, { shopId: "inny" })).toBe(true);
+  });
+
+  it("organizator i pomocniczy wchodzą do Panelu, ale nie zarządzają Bazą kart", () => {
+    for (const role of ["organizer", "helper"] as const) {
+      const u = user([grant({ role })]);
+      expect(can(u, "admin.panel", TODAY)).toBe(true);
+      expect(can(u, "cards.manage", TODAY)).toBe(false);
+      expect(can(u, "cards.delete", TODAY)).toBe(false);
+    }
+  });
+
+  it("rola wygasła albo odebrana nie daje dostępu", () => {
+    expect(can(user([grant({ validTo: "2027-01-09" })]), "admin.panel", TODAY)).toBe(false);
+    expect(
+      can(
+        user([grant({ role: "main_admin", shopId: null, revokedAt: new Date() })]),
+        "cards.manage",
+        TODAY,
+      ),
+    ).toBe(false);
+  });
+
+  it("rola w sklepie i grze działa tylko w nich", () => {
+    const u = user([grant({ role: "organizer", shopId: "shop-1", gameId: "eoa" })]);
+    expect(can(u, "admin.panel", TODAY, { shopId: "shop-1", gameId: "eoa" })).toBe(true);
+    expect(can(u, "admin.panel", TODAY, { shopId: "shop-2" })).toBe(false);
+    expect(can(u, "admin.panel", TODAY, { shopId: "shop-1", gameId: "inna" })).toBe(false);
+  });
+
+  it("activeGrants pomija nieaktywne role", () => {
+    const u = user([grant({}), grant({ validFrom: "2027-02-01" })]);
+    expect(activeGrants(u, TODAY)).toHaveLength(1);
+  });
+});

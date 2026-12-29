@@ -41,6 +41,11 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 - Strona „Poprawki kart” w Panelu (`/admin/cards/rules`): lista obowiązujących reguł z odwoływaniem i „Wyczyść bazę kart” z potwierdzeniem nazwą gry.
 - W ekranie importu „Dodatki do importu”: odznaczony dodatek jest pomijany w kolejnych importach. Podgląd pokazuje, co pominięto, i zaznacza zmiany ze źródła w polach, które mają poprawkę admina.
 - Na stronie karty sekcja „Expansions” (dodatek, numer, wersja, wykończenia), nazwy pól z gry po angielsku (Supply Cost, Attack, Health, Influence, Affinity, Ability i inne).
+- Sprawdzanie uprawnień na serwerze (ADR 0010): role z `role_grants` (sklep, gra, okres od–do, odebrane role), testy logiki ról. Każda akcja admina wymaga uprawnienia i zapisuje w logu zmian, kto ją wykonał.
+- Przełącznik kont testowych w pasku „Tryb testowy” nad nagłówkiem, tylko w trybie deweloperskim. Konta testowe z rolami w `npm run db:seed`: Test Admin, Test Organizator, Test Pomocniczy, Test Gracz A i B.
+- W Koncie: kim jesteś i jakie masz role.
+- Polecenie `admin:grant`: nadaje rolę admina głównego profilowi o podanym nicku, z wpisem w logu zmian.
+- Komunikat „Nie masz dostępu” na stronach Panelu dla osób bez uprawnień.
 
 ### Zmienione
 
@@ -53,10 +58,16 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 - `@types/node` w wersji 24, zgodnej z używanym Node.js (wymagane przez Vitest).
 - Strona karty: kliknięcie wydania przewija do dużej grafiki, jeśli jest poza ekranem. Wydania z tą samą grafiką (np. zwykła i foil) są jedną miniaturą.
 - `cards:import` pomija dodatki ustawione jako pomijane, tak jak import w Panelu.
+- Narzędzia Bazy kart (import, poprawki, ukrywanie, usuwanie) ma tylko admin główny, zamiast wszystkich w trybie deweloperskim.
+- Zakładka Panel widoczna tylko dla osób z rolą admina. W stopce i na stronie startowej Panelu nie ma.
 
 ### Usunięte
 
 - `docs/development.md` z repozytorium. Instrukcja pracy nad aplikacją jest prowadzona poza repo.
+
+### Naprawione
+
+- Kafelek „Poprawki kart” w Panelu (strona istniała, ale nie prowadził do niej żaden link).
 
 ## [0.1.0] - 2026-12-28
 

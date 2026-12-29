@@ -7,6 +7,8 @@ export type NavKey = "leagues" | "cards" | "announcements" | "account" | "admin"
 export type NavItem = {
   key: NavKey;
   href: string;
+  /** Tylko dla osób z rolą admina. Nie ma tej pozycji w stopce ani w kafelkach strony startowej. */
+  adminOnly?: boolean;
 };
 
 export const NAV_ITEMS: readonly NavItem[] = [
@@ -14,9 +16,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { key: "cards", href: "/cards" },
   { key: "announcements", href: "/announcements" },
   { key: "account", href: "/account" },
-  // Do czasu przełącznika kont widoczny dla wszystkich. Potem tylko dla adminów.
-  { key: "admin", href: "/admin" },
+  { key: "admin", href: "/admin", adminOnly: true },
 ];
+
+/** Pozycje menu dla użytkownika: Panel tylko dla admina. */
+export function navItemsFor(showAdmin: boolean): readonly NavItem[] {
+  return NAV_ITEMS.filter((item) => showAdmin || !item.adminOnly);
+}
 
 // Strona główna. W menu na telefonie i w stopce jest osobną pozycją,
 // na komputerze prowadzi do niej nazwa aplikacji w nagłówku.

@@ -3,25 +3,33 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { NAV_ITEMS, isActivePath } from "@/config/navigation";
+import { isActivePath, navItemsFor } from "@/config/navigation";
 import styles from "./MainNav.module.css";
 
 /**
  * Zakładki w górnym pasku. Widoczne od 64rem, na mniejszych ekranach jest MobileMenu.
  * Adres strony (usePathname) jest znany dopiero przy wyświetleniu, więc AppHeader
- * owija MainNav w Suspense, a do tego czasu pokazuje MainNavLinks bez aktywnej zakładki.
+ * owija MainNav w Suspense, a do tego czasu pokazuje MainNavLinks bez aktywnej zakładki
+ * i bez Panelu (uprawnienia też są znane dopiero przy wyświetleniu).
  */
-export function MainNav() {
-  return <MainNavLinks pathname={usePathname()} />;
+export function MainNav({ showAdmin }: { showAdmin: boolean }) {
+  return <MainNavLinks pathname={usePathname()} showAdmin={showAdmin} />;
 }
 
-export function MainNavLinks({ pathname }: { pathname: string | null }) {
+export function MainNavLinks({
+  pathname,
+  showAdmin = false,
+}: {
+  pathname: string | null;
+  /** Zakładka Panel: tylko dla osób z rolą admina. */
+  showAdmin?: boolean;
+}) {
   const t = useTranslations("Nav");
 
   return (
     <nav className={styles.nav} aria-label={t("mainNav")}>
       <ul className={styles.list}>
-        {NAV_ITEMS.map((item) => {
+        {navItemsFor(showAdmin).map((item) => {
           const active = pathname !== null && isActivePath(pathname, item.href);
           return (
             <li key={item.key}>

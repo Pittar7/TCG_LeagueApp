@@ -89,7 +89,8 @@
         "cardImportText": "Pobierz karty z oficjalnego API i zobacz zmiany przed zapisem.",
         "cardRules": "Poprawki kart",
         "cardRulesText": "Poprawione pola, ukryte karty i pomijane dodatki. Czyszczenie bazy kart."
-      }
+      },
+      "noTools": "Na razie nie ma tu narzędzi dla Twojej roli. Dojdą razem z sezonami i boosterami."
     },
     "terms": {
       "title": "Regulamin",
@@ -178,7 +179,6 @@
     "title": "Import kart",
     "lead": "Karty Echoes of Astra z oficjalnego API. Najpierw podgląd zmian, potem zapis. Import nigdy nie usuwa kart.",
     "loading": "Wczytuję…",
-    "devOnly": "Import kart działa na razie tylko w trybie deweloperskim (npm run dev). W wersji produkcyjnej włączy go rola admina.",
     "notFound": "Nie ma takiego importu.",
     "startTitle": "Nowy import",
     "startText": "Aplikacja pobierze karty z oficjalnego API, porówna je z bazą i pokaże, co się zmieni. Kolejny import pokazuje tylko zmiany: nowe, zmienione i brakujące karty. Nic nie zostanie zapisane bez Twojej decyzji.",
@@ -193,7 +193,7 @@
       "not-preview": "Ten import został już zapisany albo anulowany.",
       "not-found": "Nie ma takiego importu.",
       "unknown-game": "W bazie nie ma gry EoA. Uruchom npm run db:seed.",
-      "access-denied": "Import kart działa na razie tylko w trybie deweloperskim.",
+      "access-denied": "Nie masz uprawnień do importu kart. Import robi admin główny.",
       "unexpected": "Coś poszło nie tak. Szczegóły są w terminalu, w którym działa npm run dev."
     },
     "previewTitle": {
@@ -374,7 +374,7 @@
       "in-use": "Tej karty nie da się usunąć, bo jest w kolekcji, talii albo boosterze. Możesz ją ukryć.",
       "confirm-mismatch": "Wpisana nazwa się nie zgadza.",
       "not-found": "Nie znaleziono.",
-      "access-denied": "Narzędzia admina działają na razie tylko w trybie deweloperskim.",
+      "access-denied": "Nie masz uprawnień do tej akcji.",
       "unexpected": "Coś poszło nie tak. Szczegóły są w terminalu."
     }
   },
@@ -382,7 +382,6 @@
     "title": "Poprawki kart",
     "lead": "Wszystkie obowiązujące reguły admina dla kart Echoes of Astra. Odwołana reguła przestaje działać, ale zostaje w historii.",
     "loading": "Wczytuję…",
-    "devOnly": "Narzędzia admina działają na razie tylko w trybie deweloperskim (npm run dev).",
     "empty": "Brak.",
     "revoke": "Odwołaj",
     "meta": "Powód: {reason} · {date}",
@@ -393,7 +392,7 @@
     },
     "errors": {
       "not-found": "Ta reguła jest już odwołana.",
-      "access-denied": "Tylko w trybie deweloperskim.",
+      "access-denied": "Brak uprawnień.",
       "unexpected": "Coś poszło nie tak.",
       "unknown-game": "Brak gry.",
       "unknown-card": "Brak karty.",
@@ -413,5 +412,30 @@
       "mismatch": "Wpisana nazwa się nie zgadza.",
       "failed": "Coś poszło nie tak. Szczegóły są w terminalu."
     }
+  },
+  "Access": {
+    "noAccess": "Nie masz dostępu do tej strony.",
+    "testHint": "Tryb testowy: wybierz w pasku na górze strony konto z odpowiednią rolą, np. „Test Admin”.",
+    "signInLater": "Logowanie pojawi się w kolejnej wersji aplikacji."
+  },
+  "TestAccounts": {
+    "mode": "Tryb testowy",
+    "account": "Konto",
+    "guest": "Gość (bez konta)",
+    "switch": "Przełącz",
+    "noAccounts": "Brak kont testowych. Uruchom npm run db:seed.",
+    "roles": {
+      "main_admin": "admin główny",
+      "organizer": "organizator",
+      "helper": "admin pomocniczy"
+    }
+  },
+  "AccountStatus": {
+    "guestTitle": "Nie jesteś zalogowany",
+    "guestTest": "Tryb testowy: wybierz konto w pasku na górze strony.",
+    "guestLater": "Logowanie pojawi się w kolejnej wersji aplikacji.",
+    "testAccount": "Konto testowe (tylko tryb deweloperski)",
+    "noRoles": "Brak ról admina.",
+    "until": "do {date}"
   }
 }

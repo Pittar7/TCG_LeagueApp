@@ -10,7 +10,8 @@ import { formatValue } from "@/components/CardImport/formatValue";
 import { PageHeader } from "@/components/PageHeader/PageHeader";
 import { getDb } from "@/db";
 import { getGame } from "@/games/registry";
-import { adminToolsAllowed } from "@/server/admin-access";
+import { NoAccess } from "@/components/NoAccess/NoAccess";
+import { isAllowed } from "@/server/admin-access";
 import { listActiveRulesDetailed } from "@/server/card-rules/service";
 import styles from "./page.module.css";
 
@@ -50,7 +51,7 @@ async function RulesContent() {
   const g = await getTranslations("Games");
   const i = await getTranslations("CardImport");
   const format = await getFormatter();
-  if (!adminToolsAllowed()) return <p className={styles.notice}>{t("devOnly")}</p>;
+  if (!(await isAllowed("cards.manage"))) return <NoAccess />;
 
   const rules = await listActiveRulesDetailed(getDb(), GAME_SLUG);
   const labels = { yes: i("yes"), no: i("no"), empty: i("empty") };

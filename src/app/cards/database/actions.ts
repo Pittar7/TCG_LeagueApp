@@ -7,7 +7,7 @@ import { redirect } from "next/navigation";
 
 import { getDb } from "@/db";
 import { getGame } from "@/games/registry";
-import { AdminAccessError, assertAdminToolsAllowed } from "@/server/admin-access";
+import { AdminAccessError, requirePermission } from "@/server/admin-access";
 import {
   CardRuleError,
   deleteCard,
@@ -50,7 +50,7 @@ export async function saveCorrectionsAction(
   formData: FormData,
 ): Promise<CardAdminState> {
   try {
-    assertAdminToolsAllowed();
+    const user = await requirePermission("cards.manage");
     const changes: FieldChange[] = [];
     for (const field of getGame(GAME_SLUG).editableCardFields) {
       const mode = text(formData, `mode:${field.key}`);
@@ -71,6 +71,7 @@ export async function saveCorrectionsAction(
         cardName: text(formData, "cardName"),
         changes,
         reason: text(formData, "reason"),
+        actorId: user.profileId,
       });
     }
     refresh();
@@ -85,13 +86,14 @@ export async function setHiddenAction(
   formData: FormData,
 ): Promise<CardAdminState> {
   try {
-    assertAdminToolsAllowed();
+    const user = await requirePermission("cards.manage");
     const hidden = text(formData, "hidden") === "true";
     await setCardHidden(getDb(), {
       gameSlug: GAME_SLUG,
       cardName: text(formData, "cardName"),
       hidden,
       reason: text(formData, "reason"),
+      actorId: user.profileId,
     });
     refresh();
     return { status: hidden ? "hidden" : "unhidden" };
@@ -105,8 +107,12 @@ export async function deleteCardAction(
   formData: FormData,
 ): Promise<CardAdminState> {
   try {
-    assertAdminToolsAllowed();
-    await deleteCard(getDb(), { gameSlug: GAME_SLUG, cardName: text(formData, "cardName") });
+    const user = await requirePermission("cards.delete");
+    await deleteCard(getDb(), {
+      gameSlug: GAME_SLUG,
+      cardName: text(formData, "cardName"),
+      actorId: user.profileId,
+    });
     refresh();
   } catch (error) {
     return failure(error);

@@ -7,13 +7,6 @@
   color: var(--color-text-muted);
 }
 
-.notice {
-  padding: var(--space-3) var(--space-4);
-  border-inline-start: var(--focus-width) solid var(--color-warning);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-}
-
 .group {
   display: grid;
   gap: var(--space-3);

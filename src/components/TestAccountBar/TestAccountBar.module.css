@@ -1,0 +1,77 @@
+/* Pasek widoczny tylko w trybie deweloperskim, żeby było jasne, na jakim koncie pracujemy. */
+.bar {
+  border-block-end: var(--border-width) solid var(--color-border);
+  border-inline-start: var(--focus-width) solid var(--color-warning);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+}
+
+.inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  width: min(100%, var(--content-max));
+  margin-inline: auto;
+  padding: var(--space-1) var(--space-3);
+}
+
+.label {
+  font-weight: 700;
+}
+
+.form {
+  display: flex;
+  flex: 1 1 16rem;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.field {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.select {
+  flex: 1;
+  min-width: 0;
+  max-width: 24rem;
+  min-height: var(--tap-min);
+  padding-inline: var(--space-2);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.submit {
+  min-height: var(--tap-min);
+  padding-inline: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+/* Z JavaScriptem wybór przełącza od razu, przycisk jest zbędny */
+:global(html[data-js]) .submit {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .inner {
+    padding-inline: var(--space-6);
+  }
+}
+
+/* Niski ekran (telefon poziomo): jak najmniej miejsca */
+@media (max-height: 30rem) {
+  .inner {
+    padding-block: 0;
+  }
+}

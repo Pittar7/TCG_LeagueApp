@@ -6,6 +6,8 @@ import { AppFooter } from "@/components/AppFooter/AppFooter";
 import { AppHeader } from "@/components/AppHeader/AppHeader";
 import { NoScriptNotice } from "@/components/NoScriptNotice/NoScriptNotice";
 import { SkipLink } from "@/components/SkipLink/SkipLink";
+import { TestAccountBar } from "@/components/TestAccountBar/TestAccountBar";
+import { Suspense } from "react";
 import "@/styles/tokens.css";
 import "@/styles/base.css";
 import styles from "./layout.module.css";
@@ -68,6 +70,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <NextIntlClientProvider>
           <SkipLink />
           <NoScriptNotice />
+          {/* Tylko w trybie deweloperskim: wybór konta testowego */}
+          <Suspense>
+            <TestAccountBar />
+          </Suspense>
           <AppHeader />
           {/* tabIndex -1: link „Przejdź do treści” przenosi tu fokus klawiatury */}
           <main id="main-content" tabIndex={-1} className={styles.main}>
