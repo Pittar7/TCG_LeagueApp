@@ -11,7 +11,8 @@ import { SkipSetsForm } from "@/components/CardImport/SkipSetsForm";
 import { listActiveRules } from "@/server/card-rules/service";
 import { PageHeader } from "@/components/PageHeader/PageHeader";
 import { getDb } from "@/db";
-import { adminToolsAllowed } from "@/server/admin-access";
+import { NoAccess } from "@/components/NoAccess/NoAccess";
+import { isAllowed } from "@/server/admin-access";
 import { getImport, listImports, type ImportRecord } from "@/server/card-import/service";
 import { defaultImagesByName, listSets } from "@/server/cards/queries";
 import { defaultPrinting } from "@/server/cards/printings";
@@ -48,9 +49,7 @@ async function ImportScreen({
   await connection();
   const t = await getTranslations("CardImport");
 
-  if (!adminToolsAllowed()) {
-    return <p className={styles.notice}>{t("devOnly")}</p>;
-  }
+  if (!(await isAllowed("cards.manage"))) return <NoAccess />;
 
   const params = await searchParams;
   const id = typeof params.id === "string" ? params.id : undefined;

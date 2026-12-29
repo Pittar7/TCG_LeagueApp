@@ -1,29 +1,48 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 import { LinkTiles } from "@/components/LinkTiles/LinkTiles";
+import { NoAccess } from "@/components/NoAccess/NoAccess";
 import { PageHeader } from "@/components/PageHeader/PageHeader";
+import { isAllowed } from "@/server/admin-access";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Pages.admin");
   return { title: t("title") };
 }
 
-/** Panel: kafelki narzędzi admina. Kolejne narzędzia dochodzą jako kolejne kafelki. */
+/**
+ * Panel: kafelki narzędzi admina. Każdy widzi tylko narzędzia, do których ma uprawnienie.
+ * Uprawnienia sprawdza każda strona Panelu w swojej części w Suspense (nagłówek strony jest stały),
+ * a każda akcja serwera osobno.
+ */
 export default async function AdminPage() {
   const t = await getTranslations("Pages.admin");
 
   return (
     <>
       <PageHeader title={t("title")} lead={t("lead")} />
-      <LinkTiles
-        items={[
-          {
-            href: "/admin/cards/import",
-            title: t("tools.cardImport"),
-            text: t("tools.cardImportText"),
-          },
-        ]}
-      />
+      <Suspense>
+        <AdminTools />
+      </Suspense>
     </>
   );
+}
+
+async function AdminTools() {
+  const t = await getTranslations("Pages.admin");
+  if (!(await isAllowed("admin.panel"))) return <NoAccess />;
+  const items = [];
+  if (await isAllowed("cards.manage")) {
+    items.push(
+      {
+        href: "/admin/cards/import",
+        title: t("tools.cardImport"),
+        text: t("tools.cardImportText"),
+      },
+      { href: "/admin/cards/rules", title: t("tools.cardRules"), text: t("tools.cardRulesText") },
+    );
+  }
+  if (items.length === 0) return <p>{t("noTools")}</p>;
+  return <LinkTiles items={items} />;
 }

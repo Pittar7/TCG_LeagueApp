@@ -39,6 +39,8 @@ This app replaces that with one place where:
 - Card corrections for admins: fix a wrong field (the import keeps the fix), hide a card from
   players, delete an unused card, or clear the card database after a bad import. Every change
   needs a reason and is logged.
+- Roles checked on the server: main admin, organizer and helper admin, per store and game, with
+  optional dates. Until real accounts arrive, a test account switcher is available in development only.
 - Echoes of Astra rules built into the app: card colors and types, special stat values,
   ability text symbols, and deck checks for Constructed and Sealed.
 - Database structure for games, stores, leagues, player profiles, roles, cards and a change log.
@@ -112,6 +114,8 @@ Aplikacja zastępuje to jednym miejscem, w którym:
 - Poprawki kart dla adminów: poprawienie błędnego pola (import nie nadpisuje poprawki), ukrycie
   karty przed graczami, usunięcie nieużywanej karty albo wyczyszczenie bazy kart po złym imporcie.
   Każda zmiana wymaga powodu i trafia do logu.
+- Role sprawdzane na serwerze: admin główny, organizator i admin pomocniczy, w sklepie i grze,
+  opcjonalnie z datami. Do czasu prawdziwych kont jest przełącznik kont testowych, tylko w trybie deweloperskim.
 - Zasady Echoes of Astra wbudowane w aplikację: kolory i typy kart, specjalne wartości statystyk,
   symbole w tekstach zdolności oraz sprawdzanie talii w formatach Constructed i Sealed.
 - Struktura bazy danych dla gier, sklepów, lig, profili graczy, ról, kart i logu zmian.

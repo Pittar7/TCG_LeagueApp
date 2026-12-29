@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { HOME_HREF, NAV_ITEMS } from "@/config/navigation";
+import { HOME_HREF, navItemsFor } from "@/config/navigation";
 import styles from "./AppFooter.module.css";
 
 /*
@@ -21,7 +21,7 @@ export async function AppFooter() {
                 {nav("home")}
               </Link>
             </li>
-            {NAV_ITEMS.map((item) => (
+            {navItemsFor(false).map((item) => (
               <li key={item.key}>
                 <Link href={item.href} className={styles.link}>
                   {nav(item.key)}

@@ -1,19 +1,30 @@
-// Dostęp do narzędzi admina.
-//
-// Do czasu przełącznika kont i ról (#12) narzędzia admina działają wyłącznie
-// w trybie deweloperskim (npm run dev). W wersji produkcyjnej serwer je odrzuca,
-// więc nikt z zewnątrz nie uruchomi importu. W #12 to sprawdzenie zastąpi rola admina.
+// Sprawdzanie uprawnień na serwerze. Każda akcja serwera i każda strona z narzędziami
+// admina pyta tutaj. Ukrycie przycisku w interfejsie to tylko wygoda, nie zabezpieczenie.
+
+import "server-only";
+
+import { getCurrentUser } from "./auth/current-user";
+import { can, warsawToday, type Action, type CurrentUser, type Scope } from "./auth/permissions";
 
 export class AdminAccessError extends Error {
   constructor() {
-    super("Narzędzia admina są na razie dostępne tylko w trybie deweloperskim.");
+    super("Brak uprawnień do tej akcji.");
   }
 }
 
-export function adminToolsAllowed(): boolean {
-  return process.env.NODE_ENV === "development";
+/** Czy aktualny użytkownik może wykonać akcję. Do pokazywania i ukrywania elementów. */
+export async function isAllowed(action: Action, scope?: Scope): Promise<boolean> {
+  const user = await getCurrentUser();
+  // Gość nie ma żadnych uprawnień: data nie jest potrzebna.
+  return user !== null && can(user, action, warsawToday(), scope);
 }
 
-export function assertAdminToolsAllowed(): void {
-  if (!adminToolsAllowed()) throw new AdminAccessError();
+/**
+ * Wymaga uprawnienia. Zwraca użytkownika (jego profileId trafia do logu zmian),
+ * a bez uprawnienia rzuca AdminAccessError.
+ */
+export async function requirePermission(action: Action, scope?: Scope): Promise<CurrentUser> {
+  const user = await getCurrentUser();
+  if (!user || !can(user, action, warsawToday(), scope)) throw new AdminAccessError();
+  return user;
 }

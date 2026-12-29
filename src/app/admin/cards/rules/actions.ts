@@ -5,7 +5,7 @@
 import { revalidatePath } from "next/cache";
 
 import { getDb } from "@/db";
-import { AdminAccessError, assertAdminToolsAllowed } from "@/server/admin-access";
+import { AdminAccessError, requirePermission } from "@/server/admin-access";
 import {
   CardRuleError,
   clearCardDatabase,
@@ -38,9 +38,12 @@ export async function revokeRuleAction(
   formData: FormData,
 ): Promise<RulesActionState> {
   try {
-    assertAdminToolsAllowed();
+    const user = await requirePermission("cards.manage");
     const ruleId = formData.get("ruleId");
-    await revokeRule(getDb(), { ruleId: typeof ruleId === "string" ? ruleId : "" });
+    await revokeRule(getDb(), {
+      ruleId: typeof ruleId === "string" ? ruleId : "",
+      actorId: user.profileId,
+    });
     refresh();
     return { status: "revoked" };
   } catch (error) {
@@ -53,11 +56,12 @@ export async function clearDatabaseAction(
   formData: FormData,
 ): Promise<RulesActionState> {
   try {
-    assertAdminToolsAllowed();
+    const user = await requirePermission("cards.delete");
     const confirmName = formData.get("confirmName");
     const counts = await clearCardDatabase(getDb(), {
       gameSlug: GAME_SLUG,
       confirmName: typeof confirmName === "string" ? confirmName : "",
+      actorId: user.profileId,
     });
     refresh();
     return { status: "cleared", counts };

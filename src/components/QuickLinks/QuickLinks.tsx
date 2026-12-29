@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { LinkTiles } from "@/components/LinkTiles/LinkTiles";
-import { NAV_ITEMS } from "@/config/navigation";
+import { navItemsFor } from "@/config/navigation";
 
 /** Kafelki szybkiego przejścia do sekcji, na stronie startowej. */
 export async function QuickLinks() {
@@ -9,7 +9,7 @@ export async function QuickLinks() {
 
   return (
     <LinkTiles
-      items={NAV_ITEMS.map((item) => ({
+      items={navItemsFor(false).map((item) => ({
         href: item.href,
         title: nav(item.key),
         text: t(item.key),

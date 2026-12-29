@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, type PointerEvent, type MouseEvent } from "react";
-import { HOME_HREF, NAV_ITEMS, isActivePath } from "@/config/navigation";
+import { HOME_HREF, isActivePath, navItemsFor } from "@/config/navigation";
 import styles from "./MobileMenu.module.css";
 
 // Ile pikseli w lewo trzeba przesunąć palcem, żeby zamknąć menu.
@@ -13,6 +13,8 @@ const SWIPE_CLOSE_DISTANCE = 60;
 type Props = {
   /** Liczba nieprzeczytanych wiadomości. Znaczek widać na przycisku menu, gdy menu jest schowane. */
   unreadCount?: number;
+  /** Pozycja Panel: tylko dla osób z rolą admina. */
+  showAdmin?: boolean;
 };
 
 /*
@@ -26,7 +28,11 @@ export function MobileMenu(props: Props) {
 }
 
 /** Wersja bez hooka: do Suspense, zanim adres strony jest znany (bez zaznaczonej zakładki). */
-export function MobileMenuView({ unreadCount = 0, pathname }: Props & { pathname: string | null }) {
+export function MobileMenuView({
+  unreadCount = 0,
+  showAdmin = false,
+  pathname,
+}: Props & { pathname: string | null }) {
   const t = useTranslations("Nav");
   const dialogRef = useRef<HTMLDialogElement>(null);
   const swipeStartX = useRef<number | null>(null);
@@ -119,7 +125,7 @@ export function MobileMenuView({ unreadCount = 0, pathname }: Props & { pathname
               </li>
             </ul>
             <ul className={styles.list}>
-              {NAV_ITEMS.map((item) => {
+              {navItemsFor(showAdmin).map((item) => {
                 const active = pathname !== null && isActivePath(pathname, item.href);
                 return (
                   <li key={item.key}>

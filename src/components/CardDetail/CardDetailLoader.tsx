@@ -6,7 +6,7 @@ import { formatValue } from "@/components/CardImport/formatValue";
 import { getDb } from "@/db";
 import { getGame } from "@/games/registry";
 import type { EditableField } from "@/games/types";
-import { adminToolsAllowed } from "@/server/admin-access";
+import { isAllowed } from "@/server/admin-access";
 import { readField } from "@/server/card-rules/apply";
 import { getCardBySlug, type CardPageData } from "@/server/cards/queries";
 import { CardDetail } from "./CardDetail";
@@ -14,7 +14,7 @@ import { CardDetail } from "./CardDetail";
 /**
  * Wczytuje kartę z bazy i pokazuje ją. Ten sam komponent jest na pełnej stronie karty
  * i w okienku nad Bazą kart. Musi być w Suspense.
- * Kartę ukrytą widzi tylko admin (na razie: tryb deweloperski).
+ * Kartę ukrytą i narzędzia admina widzi tylko osoba z uprawnieniem cards.manage.
  */
 export async function CardDetailLoader({
   gameSlug,
@@ -25,7 +25,7 @@ export async function CardDetailLoader({
 }) {
   await connection();
   const card = await getCardBySlug(getDb(), gameSlug, await slug);
-  const admin = adminToolsAllowed();
+  const admin = await isAllowed("cards.manage");
   if (!card || (card.hidden && !admin)) notFound();
 
   return (

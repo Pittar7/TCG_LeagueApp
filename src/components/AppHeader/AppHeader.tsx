@@ -5,6 +5,7 @@ import { MainNav, MainNavLinks } from "@/components/MainNav/MainNav";
 import { MobileMenu, MobileMenuView } from "@/components/MobileMenu/MobileMenu";
 import { Suspense } from "react";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher/ThemeSwitcher";
+import { isAllowed } from "@/server/admin-access";
 import styles from "./AppHeader.module.css";
 
 /*
@@ -22,14 +23,14 @@ export async function AppHeader() {
       <div className={styles.inner}>
         {/* Adres strony jest znany dopiero przy wyświetleniu: do tego czasu menu bez zaznaczenia */}
         <Suspense fallback={<MobileMenuView pathname={null} />}>
-          <MobileMenu />
+          <MobileMenuForUser />
         </Suspense>
         {/* Opis zaczyna się od widocznej nazwy, żeby sterowanie głosem działało po nazwie */}
         <Link href="/" className={styles.brand} aria-label={nav("brandLabel", { name: t("name") })}>
           {t("name")}
         </Link>
         <Suspense fallback={<MainNavLinks pathname={null} />}>
-          <MainNav />
+          <MainNavForUser />
         </Suspense>
         <div className={styles.end}>
           <ThemeSwitcher />
@@ -37,4 +38,13 @@ export async function AppHeader() {
       </div>
     </AutoHideHeader>
   );
+}
+
+// Panel w menu tylko dla osób z rolą admina. Do czasu sprawdzenia menu jest bez Panelu.
+async function MainNavForUser() {
+  return <MainNav showAdmin={await isAllowed("admin.panel")} />;
+}
+
+async function MobileMenuForUser() {
+  return <MobileMenu showAdmin={await isAllowed("admin.panel")} />;
 }

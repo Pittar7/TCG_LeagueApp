@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { getDb } from "@/db";
-import { AdminAccessError, assertAdminToolsAllowed } from "@/server/admin-access";
+import { AdminAccessError, requirePermission } from "@/server/admin-access";
 import { loadCatalog } from "@/server/card-import/load-catalog";
 import { CardRuleError, setSkippedSets, type CardRuleErrorCode } from "@/server/card-rules/service";
 import {
@@ -36,9 +36,10 @@ function failure(error: unknown): ImportActionState {
 export async function previewImportAction(): Promise<ImportActionState> {
   let importId: string | null;
   try {
-    assertAdminToolsAllowed();
+    const user = await requirePermission("cards.manage");
     const preview = await createImportPreview(getDb(), {
       gameSlug: GAME_SLUG,
+      actorId: user.profileId,
       result: await loadCatalog(GAME_SLUG),
     });
     if (preview.errors.length > 0) {
@@ -64,8 +65,8 @@ export async function applyImportAction(
 ): Promise<ImportActionState> {
   const importId = importIdFrom(formData);
   try {
-    assertAdminToolsAllowed();
-    await applyImport(getDb(), { importId });
+    const user = await requirePermission("cards.manage");
+    await applyImport(getDb(), { importId, actorId: user.profileId });
   } catch (error) {
     return failure(error);
   }
@@ -78,8 +79,8 @@ export async function cancelImportAction(
 ): Promise<ImportActionState> {
   const importId = importIdFrom(formData);
   try {
-    assertAdminToolsAllowed();
-    await cancelImport(getDb(), { importId });
+    const user = await requirePermission("cards.manage");
+    await cancelImport(getDb(), { importId, actorId: user.profileId });
   } catch (error) {
     return failure(error);
   }
@@ -97,7 +98,7 @@ export async function saveSkippedSetsAction(
   formData: FormData,
 ): Promise<SkipSetsState> {
   try {
-    assertAdminToolsAllowed();
+    const user = await requirePermission("cards.manage");
     const all = formData.getAll("known").filter((v): v is string => typeof v === "string");
     const imported = new Set(
       formData.getAll("import").filter((v): v is string => typeof v === "string"),
@@ -107,6 +108,7 @@ export async function saveSkippedSetsAction(
       gameSlug: GAME_SLUG,
       codes: all.filter((code) => !imported.has(code)),
       reason: typeof reason === "string" ? reason : "",
+      actorId: user.profileId,
     });
     revalidatePath(IMPORT_PATH);
     return { status: "saved" };
