@@ -13,7 +13,7 @@ function required(name: string): string {
   const value = process.env[name];
   if (!value) {
     throw new Error(
-      `Brak zmiennej ${name}. Skopiuj .env.example jako .env.local i uzupełnij wartości (docs/development.md, sekcja „Baza danych”).`,
+      `Brak zmiennej ${name}. Skopiuj .env.example jako .env.local i uzupełnij wartości (opis w .env.example).`,
     );
   }
   return value;

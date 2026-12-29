@@ -8,7 +8,7 @@ import postgres from "postgres";
 try {
   process.loadEnvFile(".env.local");
 } catch {
-  console.error("Brak pliku .env.local. Instrukcja: docs/development.md, sekcja „Baza danych”.");
+  console.error("Brak pliku .env.local. Opis w .env.example.");
   process.exit(1);
 }
 

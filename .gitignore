@@ -21,6 +21,8 @@
 /build
 
 # misc
+# Instrukcja pracy jest w dokumentach projektu, nie w repo
+/docs/development.md
 /tmp
 .DS_Store
 *.pem
