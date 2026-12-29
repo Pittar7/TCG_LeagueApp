@@ -3,6 +3,7 @@ import {
   activeGrants,
   can,
   isGrantActive,
+  shopsFor,
   warsawToday,
   type CurrentUser,
   type RoleGrant,
@@ -94,5 +95,31 @@ describe("can", () => {
   it("activeGrants pomija nieaktywne role", () => {
     const u = user([grant({}), grant({ validFrom: "2027-02-01" })]);
     expect(activeGrants(u, TODAY)).toHaveLength(1);
+  });
+});
+
+describe("talie startowe", () => {
+  it("oficjalne tylko admin główny, gotowe talie także organizator i pomocniczy w swoim sklepie", () => {
+    const admin = user([grant({ role: "main_admin", shopId: null })]);
+    const organizer = user([grant({ role: "organizer", shopId: "shop-1" })]);
+    expect(can(admin, "starters.official", TODAY)).toBe(true);
+    expect(can(organizer, "starters.official", TODAY)).toBe(false);
+    expect(can(organizer, "starters.custom", TODAY, { shopId: "shop-1" })).toBe(true);
+    expect(can(organizer, "starters.custom", TODAY, { shopId: "shop-2" })).toBe(false);
+    expect(can(user([]), "starters.custom", TODAY)).toBe(false);
+  });
+
+  it("shopsFor: wszystkie sklepy dla admina głównego, swoje dla pozostałych", () => {
+    expect(
+      shopsFor(user([grant({ role: "main_admin", shopId: null })]), "starters.custom", TODAY),
+    ).toBe("all");
+    expect(
+      shopsFor(
+        user([grant({ role: "helper", shopId: "a" }), grant({ role: "organizer", shopId: "a" })]),
+        "starters.custom",
+        TODAY,
+      ),
+    ).toEqual(["a"]);
+    expect(shopsFor(null, "starters.custom", TODAY)).toEqual([]);
   });
 });

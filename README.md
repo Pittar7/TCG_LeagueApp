@@ -41,6 +41,9 @@ This app replaces that with one place where:
   needs a reason and is logged.
 - Roles checked on the server: main admin, organizer and helper admin, per store and game, with
   optional dates. Until real accounts arrive, a test account switcher is available in development only.
+- Starter decks: official starters shared by all stores and unofficial ready decks of a store.
+  Paste a list from a deck builder or load a file: the app recognises the cards, suggests names
+  for typos and checks the card count.
 - Echoes of Astra rules built into the app: card colors and types, special stat values,
   ability text symbols, and deck checks for Constructed and Sealed.
 - Database structure for games, stores, leagues, player profiles, roles, cards and a change log.
@@ -116,6 +119,9 @@ Aplikacja zastępuje to jednym miejscem, w którym:
   Każda zmiana wymaga powodu i trafia do logu.
 - Role sprawdzane na serwerze: admin główny, organizator i admin pomocniczy, w sklepie i grze,
   opcjonalnie z datami. Do czasu prawdziwych kont jest przełącznik kont testowych, tylko w trybie deweloperskim.
+- Talie startowe: oficjalne startery wspólne dla wszystkich sklepów i nieoficjalne gotowe talie sklepu.
+  Wklejasz listę z deckbuildera albo wczytujesz plik: aplikacja rozpoznaje karty, podpowiada nazwy
+  przy literówkach i sprawdza liczbę kart.
 - Zasady Echoes of Astra wbudowane w aplikację: kolory i typy kart, specjalne wartości statystyk,
   symbole w tekstach zdolności oraz sprawdzanie talii w formatach Constructed i Sealed.
 - Struktura bazy danych dla gier, sklepów, lig, profili graczy, ról, kart i logu zmian.
