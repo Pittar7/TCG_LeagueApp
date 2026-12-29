@@ -1,12 +1,8 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { BackLink } from "@/components/BackLink/BackLink";
-import { CardDetail } from "@/components/CardDetail/CardDetail";
-import { getDb } from "@/db";
-import { getCardBySlug } from "@/server/cards/queries";
+import { CardDetailLoader } from "@/components/CardDetail/CardDetailLoader";
 import styles from "./page.module.css";
 
 const GAME_SLUG = "eoa";
@@ -31,16 +27,8 @@ export default async function CardPage({ params }: PageProps<"/cards/database/[s
     <div className={styles.page}>
       <BackLink href="/cards/database">{nav("database")}</BackLink>
       <Suspense fallback={<p className={styles.muted}>{t("loading")}</p>}>
-        <CardContent params={params} />
+        <CardDetailLoader gameSlug={GAME_SLUG} slug={params.then((p) => p.slug)} />
       </Suspense>
     </div>
   );
-}
-
-async function CardContent({ params }: Pick<PageProps<"/cards/database/[slug]">, "params">) {
-  await connection();
-  const { slug } = await params;
-  const card = await getCardBySlug(getDb(), GAME_SLUG, slug);
-  if (!card) notFound();
-  return <CardDetail card={card} gameSlug={GAME_SLUG} />;
 }

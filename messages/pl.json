@@ -66,10 +66,12 @@
     },
     "cards": {
       "title": "Karty",
-      "collectionLead": "Tu zobaczysz swoją kolekcję z sezonu i postęp zbierania.",
-      "decksLead": "Tu zbudujesz i zapiszesz talie.",
-      "boostersLead": "Tu dodasz otwarty booster i potwierdzisz booster innego gracza.",
-      "databaseLead": "Tu przejrzysz wszystkie karty gry."
+      "intro": {
+        "database": "Wszystkie karty z oficjalnych dodatków Echoes of Astra: {sets}. To nie jest Twoja kolekcja: ją znajdziesz w zakładce Kolekcja.",
+        "collection": "Twoje karty z bieżącego sezonu: starter i otwarte boostery.",
+        "decks": "Twoje zapisane talie. Możesz sprawdzić, czy da się je złożyć z Twojej kolekcji.",
+        "boosters": "Dodaj otwarty booster albo potwierdź booster innego gracza jako świadek."
+      }
     },
     "announcements": {
       "title": "Ogłoszenia",
@@ -162,7 +164,7 @@
     "devOnly": "Import kart działa na razie tylko w trybie deweloperskim (npm run dev). W wersji produkcyjnej włączy go rola admina.",
     "notFound": "Nie ma takiego importu.",
     "startTitle": "Nowy import",
-    "startText": "Aplikacja pobierze karty z API, porówna je z bazą i pokaże, co się zmieni. Nic nie zostanie zapisane bez Twojej decyzji.",
+    "startText": "Aplikacja pobierze karty z oficjalnego API, porówna je z bazą i pokaże, co się zmieni. Kolejny import pokazuje tylko zmiany: nowe, zmienione i brakujące karty. Nic nie zostanie zapisane bez Twojej decyzji.",
     "fetch": "Pobierz dane z API",
     "fetching": "Pobieram i porównuję…",
     "upToDate": "Baza jest aktualna. API nie podaje żadnych zmian.",
@@ -189,15 +191,9 @@
     },
     "meta": "Utworzony {date} · źródło: {source}",
     "kinds": {
-      "cards": "Karty",
-      "printings": "Wydania",
+      "cards": "Unikalne karty",
+      "printings": "Wszystkie wersje kart",
       "sets": "Dodatki"
-    },
-    "counts": {
-      "added": "Nowe",
-      "changed": "Zmienione",
-      "restored": "Wracają",
-      "missing": "Brakujące"
     },
     "lists": {
       "added": "Nowe ({count})",
@@ -205,9 +201,9 @@
       "restored": "Wracają ({count})",
       "missing": "Brakujące: źródło już ich nie podaje ({count})"
     },
-    "decisionText": "Zapisać te zmiany w bazie?",
-    "apply": "Zapisz zmiany",
-    "applying": "Zapisuję…",
+    "decisionText": "Zaimportować te zmiany do bazy?",
+    "apply": "Importuj do bazy",
+    "applying": "Importuję…",
     "cancel": "Anuluj",
     "cancelling": "Anuluję…",
     "becomes": "zmienia się na",
@@ -240,9 +236,19 @@
     },
     "historyTitle": "Ostatnie importy",
     "historyEmpty": "Jeszcze nie było żadnego importu.",
-    "historyCounts": "karty: nowe {added}, zmienione {changed}, brakujące {missing}",
+    "historyCounts": "unikalne karty: nowe {added}, zmienione {changed}, brakujące {missing}",
     "previewCard": "Podgląd karty: {name}",
-    "closePreview": "Zamknij podgląd"
+    "closePreview": "Zamknij podgląd",
+    "changeParts": {
+      "added": "nowe {count}",
+      "changed": "zmienione {count}",
+      "restored": "wracają {count}",
+      "missing": "brakujące {count}"
+    },
+    "noChanges": "bez zmian",
+    "newSets": "nowe: {sets}",
+    "missingSets": "brak w źródle: {sets}",
+    "versions": "{count, plural, one {# wersja} few {# wersje} many {# wersji} other {# wersji}}"
   },
   "CardDatabase": {
     "loading": "Wczytuję karty…",
@@ -293,7 +299,9 @@
       "renowned": "Renowned",
       "yes": "tak",
       "ability": "Zdolność",
-      "artist": "{count, plural, one {Ilustracja} other {Ilustracje}}"
+      "artist": "{count, plural, one {Ilustracja} other {Ilustracje}}",
+      "dialogLabel": "Karta",
+      "close": "Zamknij kartę"
     }
   }
 }

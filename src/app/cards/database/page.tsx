@@ -6,6 +6,7 @@ import { CardFilters } from "@/components/CardFilters/CardFilters";
 import { CardGrid } from "@/components/CardGrid/CardGrid";
 import { CardTable } from "@/components/CardTable/CardTable";
 import { ResultsBar } from "@/components/ResultsBar/ResultsBar";
+import { SectionIntro } from "@/components/SectionIntro/SectionIntro";
 import { getDb } from "@/db";
 import { getGame } from "@/games/registry";
 import {
@@ -45,6 +46,7 @@ async function CardDatabase({ searchParams }: Pick<PageProps<"/cards/database">,
   await connection();
   const t = await getTranslations("CardDatabase");
   const g = await getTranslations("Games");
+  const pages = await getTranslations("Pages.cards");
   const game = getGame(GAME_SLUG);
   const filters = parseFilters(await searchParams, game);
 
@@ -55,6 +57,8 @@ async function CardDatabase({ searchParams }: Pick<PageProps<"/cards/database">,
     return <p className={styles.empty}>{t("noCardsInDatabase")}</p>;
   }
 
+  const intro = pages("intro.database", { sets: sets.map((s) => s.name).join(", ") });
+
   const cards = sortCards(filterCards(items, filters), filters.sort, game);
   const label = (kind: string, value: string) =>
     g(`${GAME_SLUG}.${kind}.${value}` as "eoa.cardTypes.Unit");
@@ -64,6 +68,7 @@ async function CardDatabase({ searchParams }: Pick<PageProps<"/cards/database">,
 
   return (
     <div className={styles.database}>
+      <SectionIntro>{intro}</SectionIntro>
       <CardFilters
         values={filters}
         colors={game.colors.map((c) => ({ value: c.value, label: label("colors", c.value) }))}

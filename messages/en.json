@@ -66,10 +66,12 @@
     },
     "cards": {
       "title": "Cards",
-      "collectionLead": "Your season collection and collecting progress will be here.",
-      "decksLead": "Build and save your decks here.",
-      "boostersLead": "Add an opened booster and confirm other players' boosters here.",
-      "databaseLead": "Browse all cards of the game here."
+      "intro": {
+        "database": "All cards from the official Echoes of Astra sets: {sets}. This is not your collection: you will find it under Collection.",
+        "collection": "Your cards from the current season: your starter and opened boosters.",
+        "decks": "Your saved decks. You can check whether you can build them from your collection.",
+        "boosters": "Add an opened booster or confirm another player's booster as a witness."
+      }
     },
     "announcements": {
       "title": "Announcements",
@@ -162,7 +164,7 @@
     "devOnly": "Card import currently works only in development mode (npm run dev). In production it will be enabled by the admin role.",
     "notFound": "There is no such import.",
     "startTitle": "New import",
-    "startText": "The app will get cards from the API, compare them with the database and show what will change. Nothing is saved until you decide.",
+    "startText": "The app will get cards from the official API, compare them with the database and show what will change. Later imports show only changes: new, changed and missing cards. Nothing is saved until you decide.",
     "fetch": "Get data from API",
     "fetching": "Fetching and comparing…",
     "upToDate": "The database is up to date. The API reports no changes.",
@@ -189,15 +191,9 @@
     },
     "meta": "Created {date} · source: {source}",
     "kinds": {
-      "cards": "Cards",
-      "printings": "Printings",
+      "cards": "Unique cards",
+      "printings": "All card versions",
       "sets": "Sets"
-    },
-    "counts": {
-      "added": "New",
-      "changed": "Changed",
-      "restored": "Returning",
-      "missing": "Missing"
     },
     "lists": {
       "added": "New ({count})",
@@ -205,9 +201,9 @@
       "restored": "Returning ({count})",
       "missing": "Missing: no longer in the source ({count})"
     },
-    "decisionText": "Save these changes to the database?",
-    "apply": "Save changes",
-    "applying": "Saving…",
+    "decisionText": "Import these changes into the database?",
+    "apply": "Import into database",
+    "applying": "Importing…",
     "cancel": "Cancel",
     "cancelling": "Cancelling…",
     "becomes": "changes to",
@@ -240,9 +236,19 @@
     },
     "historyTitle": "Recent imports",
     "historyEmpty": "There have been no imports yet.",
-    "historyCounts": "cards: new {added}, changed {changed}, missing {missing}",
+    "historyCounts": "unique cards: new {added}, changed {changed}, missing {missing}",
     "previewCard": "Card preview: {name}",
-    "closePreview": "Close preview"
+    "closePreview": "Close preview",
+    "changeParts": {
+      "added": "new {count}",
+      "changed": "changed {count}",
+      "restored": "returning {count}",
+      "missing": "missing {count}"
+    },
+    "noChanges": "no changes",
+    "newSets": "new: {sets}",
+    "missingSets": "not in source: {sets}",
+    "versions": "{count, plural, one {# version} other {# versions}}"
   },
   "CardDatabase": {
     "loading": "Loading cards…",
@@ -293,7 +299,9 @@
       "renowned": "Renowned",
       "yes": "yes",
       "ability": "Ability",
-      "artist": "{count, plural, one {Illustration} other {Illustrations}}"
+      "artist": "{count, plural, one {Illustration} other {Illustrations}}",
+      "dialogLabel": "Card",
+      "close": "Close card"
     }
   }
 }

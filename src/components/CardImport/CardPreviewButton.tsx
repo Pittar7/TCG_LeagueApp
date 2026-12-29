@@ -11,12 +11,14 @@ type Props = {
   card: CatalogCard;
   imageUrl: string | null;
   gameSlug: string;
+  /** Opisy wersji karty z importu, np. „Imperion · IMP087 · Foil”. */
+  versions?: string[];
   /** Tekst przycisku, np. nazwa karty z typem. */
   children: string;
 };
 
 /** Nazwa karty jako przycisk, który otwiera okno z grafiką i danymi karty ze źródła. */
-export function CardPreviewButton({ card, imageUrl, gameSlug, children }: Props) {
+export function CardPreviewButton({ card, imageUrl, gameSlug, versions = [], children }: Props) {
   const t = useTranslations("CardImport");
   const g = useTranslations("Games");
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -61,6 +63,16 @@ export function CardPreviewButton({ card, imageUrl, gameSlug, children }: Props)
             </p>
             <CardStats cost={card.cost} attributes={card.attributes} />
             <AbilityText text={card.rulesText} />
+            {versions.length > 0 && (
+              <div>
+                <p className={styles.versionsTitle}>{t("versions", { count: versions.length })}</p>
+                <ul className={styles.versions}>
+                  {versions.map((v) => (
+                    <li key={v}>{v}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
           <button type="button" className={styles.close} onClick={() => dialogRef.current?.close()}>
             {t("closePreview")}

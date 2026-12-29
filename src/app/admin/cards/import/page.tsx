@@ -4,13 +4,14 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { BackLink } from "@/components/BackLink/BackLink";
 import { ImportHistory } from "@/components/CardImport/ImportHistory";
-import { ImportPreview } from "@/components/CardImport/ImportPreview";
-import { ImportStart } from "@/components/CardImport/ImportStart";
+import { ImportDetails } from "@/components/CardImport/ImportDetails";
+import { ImportFetch } from "@/components/CardImport/ImportFetch";
+import { ImportOverview } from "@/components/CardImport/ImportOverview";
 import { PageHeader } from "@/components/PageHeader/PageHeader";
 import { getDb } from "@/db";
 import { adminToolsAllowed } from "@/server/admin-access";
 import { getImport, listImports, type ImportRecord } from "@/server/card-import/service";
-import { defaultImagesByName } from "@/server/cards/queries";
+import { defaultImagesByName, listSets } from "@/server/cards/queries";
 import { defaultPrinting } from "@/server/cards/printings";
 import styles from "./page.module.css";
 
@@ -56,15 +57,33 @@ async function ImportScreen({
     listImports(getDb(), GAME_SLUG, 10),
   ]);
 
+  const setNames: Record<string, string> = {};
+  if (record) {
+    for (const set of await listSets(getDb(), GAME_SLUG)) setNames[set.code] = set.name;
+    for (const set of record.overview.sets ?? []) setNames[set.code] = set.name;
+    for (const set of record.changes.sets.added) setNames[set.code] = set.name;
+  }
+
   return (
     <div className={styles.screen}>
       {id && !record && <p className={styles.notice}>{t("notFound")}</p>}
-      {record ? (
-        <ImportPreview record={record} gameSlug={GAME_SLUG} images={await previewImages(record)} />
-      ) : (
-        <ImportStart />
+
+      <section className={styles.tile} aria-labelledby="import-new">
+        <h2 id="import-new">{t("startTitle")}</h2>
+        <p className={styles.text}>{t("startText")}</p>
+        <ImportFetch />
+        {record && <ImportOverview record={record} />}
+      </section>
+
+      {record && (
+        <ImportDetails
+          record={record}
+          gameSlug={GAME_SLUG}
+          images={await previewImages(record)}
+          setNames={setNames}
+        />
       )}
-      {record && record.status !== "preview" && <ImportStart />}
+
       <ImportHistory items={history} currentId={record?.id} />
     </div>
   );

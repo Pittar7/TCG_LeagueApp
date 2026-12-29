@@ -29,6 +29,9 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 - Opcjonalna zmienna `CARD_IMPORT_FROM_DIR`: import w Panelu z plików zapisanych przez `eoa:check`.
 - Baza kart (`/cards/database`): siatka grafik albo tabela (na telefonie karteczki), wyszukiwanie po nazwie i tekście, filtry frakcji, typu, rzadkości, kosztu, dodatku i podtypu, sortowanie (rzadkość według ważności). Filtry, sortowanie i widok są w adresie strony.
 - Strona karty (`/cards/database/<nazwa>`): duża grafika z miniaturami wszystkich wydań, statystyki, tekst zdolności z symbolami `{1}` i `{Exhaust}`, tekst fabularny, ilustratorzy, oznaczenie karty, której źródło już nie podaje.
+- Karta w okienku nad Bazą kart (przechwytywana ścieżka `@modal`): lista z filtrami zostaje pod spodem, „wstecz” i Escape zamykają okno, odświeżenie pokazuje pełną stronę karty.
+- Opis pod każdą podzakładką Kart, w Bazie kart z listą dodatków z bazy.
+- Ekran importu: jeden kafelek „Nowy import” z podsumowaniem (unikalne karty, wszystkie wersje kart, dodatki z pełnymi nazwami) i przyciskiem „Importuj do bazy”. Szczegóły w dwóch kolumnach od 64rem, wersje kart pogrupowane pod kartą i opisane czytelnie (dodatek, numer, wykończenie). W oknie podglądu karty lista jej wersji.
 - Podgląd karty z grafiką w ekranie importu: kliknięcie nazwy nowej albo zmienionej karty.
 - Kolumna `cards.slug` liczona przez bazę z nazwy (migracja `0002_card-slug`).
 - Polecenie `cards:import` (podgląd, `--apply` zapis, `--from` dane z plików).

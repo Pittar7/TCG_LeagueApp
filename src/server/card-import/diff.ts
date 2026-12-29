@@ -135,3 +135,33 @@ export function fingerprint(state: CatalogState): string {
 function cmp(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
+
+/** Podsumowanie zapisywane w card_imports.summary: liczby zmian i stan źródła. */
+export type ImportOverview = {
+  counts: ImportSummary;
+  /** Ile było w źródle przy imporcie. Brak w importach sprzed 29.12.2026. */
+  totals?: { sets: number; cards: number; printings: number };
+  /** Dodatki ze źródła (kod i nazwa). Brak w importach sprzed 29.12.2026. */
+  sets?: { code: string; name: string }[];
+};
+
+export function overviewOf(changes: ImportChanges, catalog: CardCatalog): ImportOverview {
+  return {
+    counts: summarize(changes),
+    totals: {
+      sets: catalog.sets.length,
+      cards: catalog.cards.length,
+      printings: catalog.printings.length,
+    },
+    sets: catalog.sets.map((s) => ({ code: s.code, name: s.name })),
+  };
+}
+
+/** Odczyt podsumowania z bazy, także w starym formacie (same liczby zmian). */
+export function readOverview(raw: unknown): ImportOverview {
+  const value = raw as Partial<ImportOverview> & Partial<ImportSummary>;
+  if (value && typeof value === "object" && "counts" in value && value.counts) {
+    return value as ImportOverview;
+  }
+  return { counts: value as ImportSummary };
+}

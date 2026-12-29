@@ -13,7 +13,10 @@ import {
   computeChanges,
   fingerprint,
   hasChanges,
+  overviewOf,
+  readOverview,
   summarize,
+  type ImportOverview,
   type ImportChanges,
   type ImportSummary,
 } from "./diff";
@@ -28,6 +31,7 @@ export type ImportPreview = {
   errors: string[];
   warnings: string[];
   summary: ImportSummary | null;
+  overview: ImportOverview | null;
   changes: ImportChanges | null;
 };
 
@@ -62,15 +66,16 @@ export async function createImportPreview(
   const empty = { source: result.source, errors: result.errors, warnings: result.warnings };
 
   if (result.errors.length > 0 || !result.catalog) {
-    return { ...empty, importId: null, summary: null, changes: null };
+    return { ...empty, importId: null, summary: null, overview: null, changes: null };
   }
 
   const gameId = await gameIdFor(db, gameSlug);
   const state = await loadCatalogState(db, gameId);
   const changes = computeChanges(state, result.catalog);
   const summary = summarize(changes);
+  const overview = overviewOf(changes, result.catalog);
 
-  if (!hasChanges(summary)) return { ...empty, importId: null, summary, changes };
+  if (!hasChanges(summary)) return { ...empty, importId: null, summary, overview, changes };
 
   const [row] = await db
     .insert(cardImports)
@@ -78,14 +83,14 @@ export async function createImportPreview(
       gameId,
       source: result.source,
       baseFingerprint: fingerprint(state),
-      summary,
+      summary: overview,
       changes,
       warnings: result.warnings,
       createdBy: actorId,
     })
     .returning({ id: cardImports.id });
 
-  return { ...empty, importId: row.id, summary, changes };
+  return { ...empty, importId: row.id, summary, overview, changes };
 }
 
 /** Zapisuje zmiany z podglądu. Odrzuca podgląd zapisany lub anulowany wcześniej i podgląd nieaktualny. */
@@ -132,7 +137,7 @@ export async function applyImport(
       after: { source: preview.source, summary: preview.summary },
     });
 
-    return preview.summary as ImportSummary;
+    return readOverview(preview.summary).counts;
   });
 }
 
@@ -189,7 +194,7 @@ export async function getImport(db: Db, importId: string) {
   if (!row) return null;
   return {
     ...row,
-    summary: row.summary as ImportSummary,
+    overview: readOverview(row.summary),
     changes: row.changes as ImportChanges,
     warnings: row.warnings as string[],
   };
