@@ -141,3 +141,15 @@ describe("sezony", () => {
     ).toBe(false);
   });
 });
+
+describe("zgłoszenia", () => {
+  it("graczy zatwierdza admin główny i organizator, talie także pomocniczy", () => {
+    const helper = user([grant({ role: "helper", shopId: "a" })]);
+    const organizer = user([grant({ role: "organizer", shopId: "a" })]);
+    expect(can(helper, "entries.approve", TODAY, { shopId: "a" })).toBe(false);
+    expect(can(helper, "entries.starter", TODAY, { shopId: "a" })).toBe(true);
+    expect(can(organizer, "entries.approve", TODAY, { shopId: "a" })).toBe(true);
+    expect(can(organizer, "shop.manage", TODAY, { shopId: "a" })).toBe(true);
+    expect(can(helper, "shop.manage", TODAY, { shopId: "a" })).toBe(false);
+  });
+});

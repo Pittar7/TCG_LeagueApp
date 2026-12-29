@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { BackLink } from "@/components/BackLink/BackLink";
+import { MyEntry } from "@/components/Entry/MyEntry";
 import { Markdown } from "@/components/Markdown/Markdown";
 import { SeasonStatusBadge } from "@/components/SeasonStatusBadge/SeasonStatusBadge";
 import { getDb } from "@/db";
@@ -90,6 +91,14 @@ async function LeagueContent({ params }: Pick<PageProps<"/leagues/[shop]/[league
               </div>
             </dl>
           </section>
+
+          <Suspense>
+            <MyEntry
+              season={season}
+              joinHref={`/leagues/${shop}/${leagueSlug}/join`}
+              starters={starters.map((x) => ({ id: x.id, name: x.name }))}
+            />
+          </Suspense>
 
           <section className={styles.card} aria-labelledby="starters-title">
             <h2 id="starters-title" className={styles.sectionTitle}>

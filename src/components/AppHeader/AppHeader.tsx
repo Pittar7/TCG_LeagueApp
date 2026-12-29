@@ -3,9 +3,12 @@ import { getTranslations } from "next-intl/server";
 import { AutoHideHeader } from "@/components/AutoHideHeader/AutoHideHeader";
 import { MainNav, MainNavLinks } from "@/components/MainNav/MainNav";
 import { MobileMenu, MobileMenuView } from "@/components/MobileMenu/MobileMenu";
-import { Suspense } from "react";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher/ThemeSwitcher";
-import { isAllowed } from "@/server/admin-access";
+import { Suspense, cache } from "react";
+import { getDb } from "@/db";
+import { allowedShops, isAllowed } from "@/server/admin-access";
+import { getCurrentUser } from "@/server/auth/current-user";
+import { pendingCounts } from "@/server/entries/service";
 import styles from "./AppHeader.module.css";
 
 /*
@@ -40,11 +43,25 @@ export async function AppHeader() {
   );
 }
 
-// Panel w menu tylko dla osób z rolą admina. Do czasu sprawdzenia menu jest bez Panelu.
+// Panel w menu tylko dla osób z rolą admina, z liczbą spraw do załatwienia.
+// Do czasu sprawdzenia menu jest bez Panelu. Wynik liczony raz na żądanie.
+const adminInfo = cache(async () => {
+  if (!(await isAllowed("admin.panel"))) return { show: false, count: 0 };
+  const user = await getCurrentUser();
+  const counts = await pendingCounts(
+    getDb(),
+    await allowedShops("entries.starter"),
+    user!.profileId,
+  );
+  return { show: true, count: counts.entries + counts.starters + counts.spectators };
+});
+
 async function MainNavForUser() {
-  return <MainNav showAdmin={await isAllowed("admin.panel")} />;
+  const { show, count } = await adminInfo();
+  return <MainNav showAdmin={show} adminCount={count} />;
 }
 
 async function MobileMenuForUser() {
-  return <MobileMenu showAdmin={await isAllowed("admin.panel")} />;
+  const { show, count } = await adminInfo();
+  return <MobileMenu showAdmin={show} adminCount={count} />;
 }

@@ -166,3 +166,16 @@
     display: none;
   }
 }
+
+/* Liczba spraw do załatwienia przy pozycji Panel */
+.count {
+  min-width: 1.5em;
+  margin-inline-start: var(--space-2);
+  padding: 0 0.35em;
+  border-radius: 999px;
+  background: var(--color-danger);
+  color: var(--color-on-danger);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  text-align: center;
+}

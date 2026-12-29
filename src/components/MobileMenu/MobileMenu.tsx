@@ -15,6 +15,8 @@ type Props = {
   unreadCount?: number;
   /** Pozycja Panel: tylko dla osób z rolą admina. */
   showAdmin?: boolean;
+  /** Liczba spraw do załatwienia w Panelu (znaczek przy pozycji Panel). */
+  adminCount?: number;
 };
 
 /*
@@ -31,6 +33,7 @@ export function MobileMenu(props: Props) {
 export function MobileMenuView({
   unreadCount = 0,
   showAdmin = false,
+  adminCount = 0,
   pathname,
 }: Props & { pathname: string | null }) {
   const t = useTranslations("Nav");
@@ -136,6 +139,14 @@ export function MobileMenuView({
                       onClick={close}
                     >
                       {t(item.key)}
+                      {item.key === "admin" && adminCount > 0 && (
+                        <span
+                          className={styles.count}
+                          aria-label={t("adminTasks", { count: adminCount })}
+                        >
+                          {adminCount > 99 ? "99+" : adminCount}
+                        </span>
+                      )}
                     </Link>
                   </li>
                 );

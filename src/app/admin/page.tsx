@@ -4,7 +4,10 @@ import { Suspense } from "react";
 import { LinkTiles } from "@/components/LinkTiles/LinkTiles";
 import { NoAccess } from "@/components/NoAccess/NoAccess";
 import { PageHeader } from "@/components/PageHeader/PageHeader";
+import { getDb } from "@/db";
 import { allowedShops, isAllowed } from "@/server/admin-access";
+import { getCurrentUser } from "@/server/auth/current-user";
+import { pendingCounts } from "@/server/entries/service";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Pages.admin");
@@ -58,6 +61,21 @@ async function AdminTools() {
       title: t("tools.seasons"),
       text: t("tools.seasonsText"),
     });
+  }
+  const entryShops = await allowedShops("entries.starter");
+  if (entryShops === "all" || entryShops.length > 0) {
+    const user = await getCurrentUser();
+    const counts = await pendingCounts(getDb(), entryShops, user!.profileId);
+    const total = counts.entries + counts.starters + counts.spectators;
+    items.unshift({
+      href: "/admin/entries",
+      title: total > 0 ? t("tools.entriesCount", { count: total }) : t("tools.entries"),
+      text: t("tools.entriesText"),
+    });
+  }
+  const shopShops = await allowedShops("shop.manage");
+  if (shopShops === "all" || shopShops.length > 0) {
+    items.push({ href: "/admin/shop", title: t("tools.shop"), text: t("tools.shopText") });
   }
   if (items.length === 0) return <p>{t("noTools")}</p>;
   return <LinkTiles items={items} />;
