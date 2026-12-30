@@ -77,6 +77,11 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 - „Dodaj do sezonu” dla gracza bez konta: sezon w zapisach albo trwający, obowiązkowa talia startowa, od razu zatwierdzony gracz i kolekcja. Zgłoszenie ma znacznik „dodany przez admina”, widoczny też w Panelu → Zgłoszenia.
 - Uprawnienie `players.manage`.
 - Migracja `0010_players-without-account`: `profiles.managed_by_shop_id` i `season_entries.added_by`.
+- Boostery (`/cards/boosters`): dodawanie otwartego boostera (dodatek z dozwolonych w sezonie, liczba boosterów, do 6 zdjęć, karty z wyszukiwarki, w której Enter dodaje kartę, albo z siatki), licznik kart z ostrzeżeniem (EoA: 12 kart na booster), poprawka i wycofanie przed potwierdzeniem.
+- Świadek: inny zatwierdzony gracz sezonu albo admin sklepu (`boosters.witness`) potwierdza booster (karty trafiają do kolekcji w tej samej transakcji) albo odsyła go z komentarzem. Nikt nie poświadcza własnego boostera. Listy „Do poświadczenia” i „Moje boostery”, historia boostera z logu zmian.
+- Zdjęcia: zmniejszane w przeglądarce do 1600 px (WebP, w Safari JPEG), sprawdzane na serwerze po bajtach, zapisywane bez nadpisywania. Magazyn: folder `tmp/uploads` albo prywatny bucket Supabase Storage (zmienne `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_PHOTO_BUCKET`). Zdjęcie widzi tylko właściciel, gracze sezonu i admini sklepu; powiększenie na cały ekran.
+- Migracja `0011_boosters`: `booster_openings`, `booster_cards`, `booster_photos`.
+- Limit akcji serwera podniesiony do 10 MB (zdjęcia).
 
 ### Zmienione
 

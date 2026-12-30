@@ -1,0 +1,170 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { getFormatter, getTranslations } from "next-intl/server";
+import { Suspense } from "react";
+import { BackLink } from "@/components/BackLink/BackLink";
+import { WitnessBar, WithdrawButton } from "@/components/Booster/BoosterDecision";
+import { PhotoGallery } from "@/components/Booster/PhotoGallery";
+import { getDb } from "@/db";
+import { getGame } from "@/games/registry";
+import { isAllowed } from "@/server/admin-access";
+import { getCurrentUser } from "@/server/auth/current-user";
+import { awaitsWitness, canEdit, checkCount } from "@/server/boosters/rules";
+import { boosterHistory, canView, canWitness, getBooster } from "@/server/boosters/service";
+import styles from "./page.module.css";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Boosters");
+  return { title: t("detailTitle") };
+}
+
+export default async function BoosterPage({
+  params,
+  searchParams,
+}: PageProps<"/cards/boosters/[id]">) {
+  const t = await getTranslations("Boosters");
+  return (
+    <>
+      <BackLink href="/cards/boosters">{t("back")}</BackLink>
+      <Suspense fallback={<p>{t("loading")}</p>}>
+        <BoosterDetail
+          id={params.then((p) => p.id)}
+          sent={searchParams.then((p) => p.sent === "1")}
+          done={searchParams.then((p) => (typeof p.done === "string" ? p.done : null))}
+        />
+      </Suspense>
+    </>
+  );
+}
+
+const DONE = ["confirmed", "returned", "withdrawn"] as const;
+
+async function BoosterDetail({
+  id,
+  sent,
+  done,
+}: {
+  id: Promise<string>;
+  sent: Promise<boolean>;
+  done: Promise<string | null>;
+}) {
+  await connection();
+  const t = await getTranslations("Boosters");
+  const format = await getFormatter();
+  const user = await getCurrentUser();
+  if (!user) notFound();
+  const db = getDb();
+  const booster = await getBooster(db, await id);
+  if (!booster) notFound();
+  const isShopAdmin = await isAllowed("boosters.witness", { shopId: booster.shopId });
+  if (!(await canView(db, booster, user.profileId, isShopAdmin))) notFound();
+
+  const own = booster.ownerId === user.profileId;
+  const witness =
+    awaitsWitness(booster.status) && (await canWitness(db, booster, user.profileId, isShopAdmin));
+  const size = getGame(booster.gameSlug)?.boosterSize ?? { min: 1, max: 99 };
+  const countState = checkCount(booster.totalCards, booster.packCount, size);
+  const history = await boosterHistory(db, booster.id);
+  const doneValue = await done;
+  const doneKey = DONE.find((d) => d === doneValue);
+
+  return (
+    <article className={`${styles.page} ${witness ? styles.withBar : ""}`}>
+      {(await sent) && own && (
+        <p role="status" className={styles.sent}>
+          {t("sentInfo")}
+        </p>
+      )}
+      {doneKey && (
+        <p role="status" className={styles.sent}>
+          {t(`done.${doneKey}`)}
+        </p>
+      )}
+      <header className={styles.head}>
+        <h1 className={styles.title}>
+          {t("detailHeading", { set: booster.setCode, owner: booster.ownerNickname })}
+        </h1>
+        <p className={styles.meta}>
+          <span className={`${styles.status} ${styles[`status-${booster.status}`]}`}>
+            {t(`statuses.${booster.status}`)}
+          </span>
+          <span>
+            {booster.leagueName}: {booster.seasonName} · {t("packs", { count: booster.packCount })}{" "}
+            · {format.dateTime(booster.submittedAt, { dateStyle: "medium", timeStyle: "short" })}
+          </span>
+        </p>
+        {booster.status === "returned" && booster.returnNote && (
+          <p className={styles.returnNote}>
+            <strong>{t("returnedWith")}</strong> {booster.returnNote}
+          </p>
+        )}
+        {booster.status === "approved" && booster.witnessNickname && (
+          <p className={styles.muted}>
+            {t("confirmedBy", {
+              nick: booster.witnessNickname,
+              date: booster.witnessedAt
+                ? format.dateTime(booster.witnessedAt, { dateStyle: "medium" })
+                : "",
+            })}
+          </p>
+        )}
+      </header>
+
+      <div className={styles.columns}>
+        <section aria-labelledby="photos" className={styles.section}>
+          <h2 id="photos" className={styles.heading}>
+            {t("photosTitle", { count: booster.photos.length })}
+          </h2>
+          <PhotoGallery photoIds={booster.photos.map((p) => p.id)} />
+        </section>
+
+        <section aria-labelledby="cards" className={styles.section}>
+          <h2 id="cards" className={styles.heading}>
+            {t("cardsTitle", { total: booster.totalCards, expected: size.max * booster.packCount })}
+          </h2>
+          {countState !== "ok" && (
+            <p className={styles.warning}>
+              {countState === "too-few" ? t("tooFewWitness") : t("tooMany")}
+            </p>
+          )}
+          <ul className={styles.cards}>
+            {booster.cards.map((c) => (
+              <li key={c.cardId} className={styles.card}>
+                <span className={styles.count}>{c.count}×</span> {c.name}
+              </li>
+            ))}
+          </ul>
+          {witness && <WitnessBar id={booster.id} />}
+        </section>
+      </div>
+
+      {own && canEdit(booster.status) && (
+        <div className={styles.ownerActions}>
+          <Link href={`/cards/boosters/${booster.id}/edit`} className={styles.editLink}>
+            {t("edit")}
+          </Link>
+          <WithdrawButton id={booster.id} />
+        </div>
+      )}
+
+      <section aria-labelledby="history" className={styles.section}>
+        <h2 id="history" className={styles.heading}>
+          {t("historyTitle")}
+        </h2>
+        <ol className={styles.history}>
+          {history.map((h, i) => (
+            <li key={i}>
+              <time>
+                {format.dateTime(h.createdAt, { dateStyle: "short", timeStyle: "short" })}
+              </time>{" "}
+              {t(`events.${h.action.replace("boosters.", "")}`, { nick: h.actorNickname ?? "?" })}
+              {h.note && <span className={styles.muted}> „{h.note}”</span>}
+            </li>
+          ))}
+        </ol>
+      </section>
+    </article>
+  );
+}

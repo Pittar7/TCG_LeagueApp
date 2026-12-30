@@ -1,0 +1,380 @@
+/*
+ * Telefon: sekcje jedna pod drugą, pasek wysyłania przyklejony do dołu ekranu.
+ * Komputer (64rem): lewa kolumna ustawienia, zdjęcia, wyszukiwarka i siatka,
+ * prawa kolumna (przyklejona) lista kart i wysyłanie.
+ */
+.editor {
+  display: grid;
+  gap: var(--space-5);
+  /* miejsce na przyklejony pasek u dołu ekranu */
+  padding-bottom: 9rem;
+}
+
+.heading {
+  font-size: var(--text-lg);
+}
+
+.note {
+  padding: var(--space-3);
+  border-left: 4px solid var(--color-primary);
+  background: var(--color-surface);
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+.warning {
+  color: var(--color-warning);
+  font-weight: 700;
+}
+
+.error {
+  color: var(--color-danger);
+  font-weight: 700;
+}
+
+.settings,
+.photos,
+.search,
+.side {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.fields {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  font-weight: 700;
+}
+
+.input {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-weight: 400;
+  font-size: var(--text-md);
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.stepButton {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.stepButton:disabled {
+  opacity: 0.5;
+}
+
+.stepValue {
+  min-width: 2ch;
+  font-size: var(--text-lg);
+  font-weight: 700;
+  text-align: center;
+}
+
+.photoButtons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.fileButton {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-min);
+  padding: var(--space-2);
+  border: var(--border-width) solid var(--color-primary);
+  border-radius: var(--radius-md);
+  color: var(--color-primary);
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+
+.fileButton:focus-within {
+  outline: 3px solid var(--color-focus, var(--color-primary));
+  outline-offset: 2px;
+}
+
+/* Pole pliku zostaje dostępne z klawiatury, ale niewidoczne: klikamy etykietę */
+.fileInput {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.thumb {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.removePhoto {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-text);
+  color: var(--color-bg);
+  font-size: var(--text-lg);
+  line-height: 1;
+}
+
+.results {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.result {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-align: left;
+}
+
+.resultActive {
+  border-color: var(--color-primary);
+  box-shadow: inset 4px 0 0 var(--color-primary);
+}
+
+.add {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.gridToggle {
+  justify-self: start;
+  min-height: var(--tap-min);
+  padding: 0 var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(30%, 7rem), 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gridCard {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.badge {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  min-width: 1.75rem;
+  padding: 0 var(--space-1);
+  border: 2px solid var(--color-bg);
+  border-radius: var(--radius-lg);
+  background: var(--color-primary);
+  color: var(--color-bg);
+  font-weight: 700;
+  text-align: center;
+}
+
+.lines {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.lineName {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.lineControls {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex: none;
+}
+
+.lineCount {
+  min-width: 2ch;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Pasek wysyłania: na telefonie zawsze widoczny u dołu ekranu */
+.bar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 5;
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom));
+  border-top: var(--border-width) solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.total {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  align-items: baseline;
+}
+
+/* Niski ekran (telefon poziomo): cieńszy pasek */
+@media (max-height: 30rem) {
+  .bar {
+    padding-block: var(--space-2);
+  }
+}
+
+@media (min-width: 40rem) {
+  .fields {
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    align-items: end;
+  }
+
+  .photoButtons {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .fileButton {
+    padding: var(--space-2) var(--space-4);
+  }
+}
+
+@media (min-width: 64rem) {
+  .editor {
+    grid-template-columns: minmax(0, 3fr) minmax(18rem, 2fr);
+    grid-template-areas:
+      "note side"
+      "settings side"
+      "photos side"
+      "search side"
+      "grid side";
+    align-items: start;
+    column-gap: var(--space-6);
+    padding-bottom: 0;
+  }
+
+  .note {
+    grid-area: note;
+  }
+
+  .settings {
+    grid-area: settings;
+  }
+
+  .photos {
+    grid-area: photos;
+  }
+
+  .search {
+    grid-area: search;
+  }
+
+  .gridSection {
+    grid-area: grid;
+  }
+
+  .side {
+    grid-area: side;
+    grid-row: 1 / span 5;
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-4));
+    max-height: calc(100dvh - var(--header-height) - var(--space-6));
+    overflow-y: auto;
+    padding: var(--space-4);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+  }
+
+  .bar {
+    position: static;
+    padding: var(--space-3) 0 0;
+    border-top: var(--border-width) solid var(--color-border);
+    background: none;
+  }
+}
