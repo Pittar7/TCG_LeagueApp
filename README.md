@@ -53,6 +53,8 @@ This app replaces that with one place where:
 - Collection: progress towards unique cards and playsets (also for the player's chosen colours, which
   can change during the season), a card grid with “2/3” counters, owned and missing filters, and
   export to a deck builder list or a spreadsheet.
+- Decks: save your decks (main deck and sideboard) by pasting a list or a file from a deck builder,
+  and compare any deck with your collection to see which cards you are missing.
 - Echoes of Astra rules built into the app: card colors and types, special stat values,
   ability text symbols, and deck checks for Constructed and Sealed.
 - Database structure for games, stores, leagues, player profiles, roles, cards and a change log.
@@ -140,6 +142,8 @@ Aplikacja zastępuje to jednym miejscem, w którym:
 - Kolekcja: postęp w unikalnych kartach i pełnych zestawach (także dla wybranych kolorów gracza, które
   można zmienić w trakcie sezonu), siatka kart z licznikiem „2/3”, filtry posiadanych i brakujących
   kart oraz eksport do listy dla deckbuildera albo arkusza.
+- Talie: zapisujesz swoje talie (talia główna i sideboard), wklejając listę albo plik z deckbuildera,
+  i porównujesz dowolną talię z kolekcją, żeby zobaczyć, których kart brakuje.
 - Zasady Echoes of Astra wbudowane w aplikację: kolory i typy kart, specjalne wartości statystyk,
   symbole w tekstach zdolności oraz sprawdzanie talii w formatach Constructed i Sealed.
 - Struktura bazy danych dla gier, sklepów, lig, profili graczy, ról, kart i logu zmian.

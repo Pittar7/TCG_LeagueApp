@@ -34,7 +34,7 @@ export function MyColorsForm({
     <form onSubmit={keepFormValues(action)} className={styles.colorsForm}>
       <input type="hidden" name="entryId" value={entryId} />
       <fieldset className={styles.colorsField}>
-        <legend>{t("myColors")}</legend>
+        <legend className="sr-only">{t("myColors")}</legend>
         <div className={styles.chips}>
           {options.map((o) => (
             <label key={o.value} className={styles.chip}>

@@ -7,11 +7,15 @@ import { CardFilters } from "@/components/CardFilters/CardFilters";
 import { CardGrid } from "@/components/CardGrid/CardGrid";
 import { CountBadge } from "@/components/Collection/CountBadge";
 import { MyColorsForm } from "@/components/Collection/MyColorsForm";
+import { DeckPicker } from "@/components/Collection/DeckPicker";
 import { ProgressPanel } from "@/components/Collection/ProgressPanel";
 import { SectionIntro } from "@/components/SectionIntro/SectionIntro";
 import { getDb } from "@/db";
 import { getGame } from "@/games/registry";
 import { getCurrentUser, testAccountsEnabled } from "@/server/auth/current-user";
+import { listCardItems } from "@/server/cards/queries";
+import { compareDeck } from "@/server/decks/compare";
+import { getDeck, listDecks } from "@/server/decks/service";
 import {
   HIGH_COST,
   SORTS,
@@ -35,6 +39,9 @@ import {
 } from "@/server/collection/service";
 import sectionStyles from "../section.module.css";
 import styles from "./page.module.css";
+
+// Kolejność w filtrze posiadania: domyślne „Posiadane” na górze, „Wszystkie” na końcu.
+const OWN_ORDER: OwnFilter[] = ["owned", "full", "partial", "missing", "all"];
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("CardsNav");
@@ -90,11 +97,14 @@ async function Collection({ searchParams }: Pick<PageProps<"/cards/collection">,
   const label = (kind: string, value: string) =>
     g(`${entry.gameSlug}.${kind}.${value}` as "eoa.cardTypes.Unit");
 
-  const [{ items, setCodes, setNames }, owned, myColors] = await Promise.all([
+  const [{ items, setCodes, setNames }, owned, myColors, decks] = await Promise.all([
     seasonCards(db, entry),
     ownedCounts(db, entry.entryId),
     effectiveMyColors(db, entry),
+    listDecks(db, user.profileId, entry.gameSlug),
   ]);
+  const deckParam = typeof params.deck === "string" ? params.deck : null;
+  const deck = deckParam ? await getDeck(db, deckParam, user.profileId) : null;
   const countOf = (name: string) => owned.get(name) ?? 0;
   const playset = game.playsetSize;
 
@@ -105,9 +115,10 @@ async function Collection({ searchParams }: Pick<PageProps<"/cards/collection">,
   );
 
   const filters = parseFilters(params, game);
+  // Domyślnie tylko posiadane karty. „Wszystkie” trzeba wybrać (own=all).
   const own = (OWN_FILTERS as readonly string[]).includes(String(params.own))
     ? (params.own as OwnFilter)
-    : "all";
+    : "owned";
   const visible = sortCards(
     filterCards(items, filters).filter((c) => matchesOwn(countOf(c.name), own, playset)),
     filters.sort,
@@ -159,57 +170,148 @@ async function Collection({ searchParams }: Pick<PageProps<"/cards/collection">,
         />
       </ProgressPanel>
 
-      <div className={styles.export}>
-        <span>{t("export")}</span>
-        <a href={exportHref("txt")} download>
-          {t("exportTxt")}
-        </a>
-        <a href={exportHref("csv")} download>
-          {t("exportCsv")}
-        </a>
-      </div>
-
-      <CardFilters
-        values={filters}
-        colors={game.colors.map((c) => ({ value: c.value, label: label("colors", c.value) }))}
-        types={game.cardTypes.map((v) => ({ value: v, label: label("cardTypes", v) }))}
-        rarities={game.rarities.map((v) => ({ value: v, label: label("rarities", v) }))}
-        costs={[
-          ...Array.from({ length: HIGH_COST }, (_, i) => ({ value: String(i), label: String(i) })),
-          { value: `${HIGH_COST}+`, label: `${HIGH_COST}+` },
-        ]}
-        sets={setCodes.map((code) => ({ value: code, label: `${setNames.get(code)} (${code})` }))}
-        subtypes={subtypes}
-        sorts={SORTS.map((s) => ({ value: s, label: t(`sort.${s}`) }))}
-        activeCount={activeFilterCount(filters) + (own === "all" ? 0 : 1)}
-        keep={keep}
-        extra={
-          <label className={styles.ownField}>
-            <span>{t("own")}</span>
-            <select name="own" defaultValue={own === "all" ? "" : own} className={styles.select}>
-              {OWN_FILTERS.map((o) => (
-                <option key={o} value={o === "all" ? "" : o}>
-                  {t(`owns.${o}`)}
-                </option>
-              ))}
-            </select>
-          </label>
-        }
-      />
-
-      <p className={styles.muted} aria-live="polite">
-        {t("count", { count: visible.length })}
-      </p>
-      {visible.length === 0 ? (
-        <p className={styles.muted}>{t("noResults")}</p>
-      ) : (
-        <CardGrid
-          cards={visible}
-          gameSlug={entry.gameSlug}
-          badge={(c) => <CountBadge count={countOf(c.name)} playset={playset} />}
-          dimmed={(c) => countOf(c.name) === 0}
+      {decks.length > 0 ? (
+        <DeckPicker
+          decks={decks.map((d) => ({ id: d.id, name: d.name }))}
+          current={deck?.id ?? null}
+          entryId={entry.entryId}
         />
+      ) : (
+        <p className={styles.muted}>
+          {t("noDecks")} <Link href="/cards/decks/new">{t("createDeck")}</Link>
+        </p>
+      )}
+
+      {deck ? (
+        <DeckComparison deck={deck} owned={owned} gameSlug={entry.gameSlug} />
+      ) : (
+        <>
+          <div className={styles.export}>
+            <span>{t("export")}</span>
+            <a href={exportHref("txt")} download>
+              {t("exportTxt")}
+            </a>
+            <a href={exportHref("csv")} download>
+              {t("exportCsv")}
+            </a>
+          </div>
+
+          <CardFilters
+            values={filters}
+            colors={game.colors.map((c) => ({ value: c.value, label: label("colors", c.value) }))}
+            types={game.cardTypes.map((v) => ({ value: v, label: label("cardTypes", v) }))}
+            rarities={game.rarities.map((v) => ({ value: v, label: label("rarities", v) }))}
+            costs={[
+              ...Array.from({ length: HIGH_COST }, (_, i) => ({
+                value: String(i),
+                label: String(i),
+              })),
+              { value: `${HIGH_COST}+`, label: `${HIGH_COST}+` },
+            ]}
+            sets={setCodes.map((code) => ({
+              value: code,
+              label: `${setNames.get(code)} (${code})`,
+            }))}
+            subtypes={subtypes}
+            sorts={SORTS.map((s) => ({ value: s, label: t(`sort.${s}`) }))}
+            activeCount={activeFilterCount(filters) + (own === "owned" ? 0 : 1)}
+            keep={keep}
+            extra={
+              <label className={styles.ownField}>
+                <span className="sr-only">{t("own")}</span>
+                <select
+                  name="own"
+                  defaultValue={own === "owned" ? "" : own}
+                  className={styles.select}
+                >
+                  {OWN_ORDER.map((o) => (
+                    <option key={o} value={o === "owned" ? "" : o}>
+                      {t(`owns.${o}`)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            }
+          />
+
+          <p className={styles.muted} aria-live="polite">
+            {t("count", { count: visible.length })}
+          </p>
+          {visible.length === 0 ? (
+            <p className={styles.muted}>{t("noResults")}</p>
+          ) : (
+            <CardGrid
+              cards={visible}
+              gameSlug={entry.gameSlug}
+              badge={(c) => <CountBadge count={countOf(c.name)} playset={playset} />}
+              dimmed={(c) => countOf(c.name) === 0}
+            />
+          )}
+        </>
       )}
     </div>
+  );
+}
+
+/** Porównanie zapisanej talii z kolekcją: „mam / w talii”, sideboard liczony razem. */
+async function DeckComparison({
+  deck,
+  owned,
+  gameSlug,
+}: {
+  deck: NonNullable<Awaited<ReturnType<typeof getDeck>>>;
+  owned: Map<string, number>;
+  gameSlug: string;
+}) {
+  const t = await getTranslations("Collection");
+  const comparison = compareDeck(deck.lines, owned);
+  const rowByName = new Map(comparison.rows.map((r) => [r.name, r]));
+  const cards = (await listCardItems(getDb(), gameSlug))
+    .filter((c) => rowByName.has(c.name))
+    .sort((a, b) => a.name.localeCompare(b.name, "en"));
+
+  return (
+    <section className={styles.compare} aria-labelledby="compare-title">
+      <h2 id="compare-title" className={styles.compareTitle}>
+        {t("compareTitle", { name: deck.name })}
+      </h2>
+      {comparison.missingTotal === 0 ? (
+        <p className={styles.ok}>{t("deckComplete")}</p>
+      ) : (
+        <div className={styles.missingBox}>
+          <p className={styles.missingTitle}>
+            {t("deckMissing", { count: comparison.missingTotal })}
+          </p>
+          <ul className={styles.missingList}>
+            {comparison.missingRows.map((r) => (
+              <li key={r.name}>
+                {t("missingRow", {
+                  name: r.name,
+                  owned: r.owned,
+                  needed: r.needed,
+                  missing: r.missing,
+                })}
+                {r.inSideboard && " (SB)"}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <p className={styles.muted}>{t("sideboardNote")}</p>
+      <CardGrid
+        cards={cards}
+        gameSlug={gameSlug}
+        badge={(c) => {
+          const row = rowByName.get(c.name)!;
+          return (
+            <CountBadge count={row.owned} playset={row.needed} sideboard={row.inSideboard} deck />
+          );
+        }}
+        dimmed={(c) => (owned.get(c.name) ?? 0) === 0}
+      />
+      <Link href="/cards/collection" className={styles.endCompare}>
+        {t("endCompare")}
+      </Link>
+    </section>
   );
 }

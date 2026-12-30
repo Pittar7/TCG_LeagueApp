@@ -64,6 +64,8 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 - Kolekcja (`/cards/collection`): postęp (unikalne karty, pełne zestawy, moje kolory, szczegóły według dodatków i rzadkości), siatka kart z licznikiem „2/3”, filtry jak w Bazie kart oraz posiadanie (posiadane, pełne, niepełne, brakujące), wybór sezonu, eksport TXT i CSV.
 - „Moje kolory” zapisywane w zgłoszeniu (migracja `0007_my-colors`). Gracz zmienia je w każdej chwili, domyślnie to frakcje talii startowej.
 - Moduł gry podaje rozmiar pełnego zestawu (`playsetSize`, EoA: 3).
+- Talie gracza (migracja `0008_decks`): talia główna i sideboard, dodawanie przez wklejenie listy, plik albo wyszukiwarkę, kopia i usunięcie.
+- „Porównaj z talią” w Kolekcji: karty talii z licznikiem „mam / w talii” i listą braków, sideboard liczony razem z talią główną.
 
 ### Zmienione
 
@@ -88,6 +90,9 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 - Kafelek „Poprawki kart” w Panelu (strona istniała, ale nie prowadził do niej żaden link).
 - Formularze admina nie czyszczą wpisanych danych, gdy zapis się nie uda (np. zajęta nazwa).
 - Pasek „Zapisz” w edytorze talii startowej przyklejony do dołu ekranu.
+- Postęp kolekcji w małych kafelkach obok siebie, wybór kolorów i szczegóły zwinięte.
+- Filtry w Kolekcji i Bazie kart w jednym rzędzie: rozwijane listy z wyszukiwaniem i checkboxami (frakcja, typ, rzadkość, podtyp, także kilka podtypów naraz).
+- Kolekcja domyślnie pokazuje tylko posiadane karty.
 
 ## [0.1.0] - 2026-12-28
 

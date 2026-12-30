@@ -107,6 +107,7 @@ describe("filterCards", () => {
   it("dodatek, podtyp i kilka filtrów naraz", () => {
     expect(run({ set: "IMPU" })).toEqual(["Abandon the Lab", "Akeno"]);
     expect(run({ subtype: "fenrir" })).toEqual(["Aegis Defender"]);
+    expect(run({ subtype: ["fenrir", "nieznany"] })).toEqual(["Aegis Defender"]);
     expect(run({ set: "IMPU", rarity: "Legendary" })).toEqual(["Akeno"]);
   });
 });
