@@ -50,6 +50,13 @@
       "when": 1798585515424,
       "tag": "0006_entries",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798586759012,
+      "tag": "0007_my-colors",
+      "breakpoints": true
     }
   ]
 }

@@ -50,13 +50,16 @@ This app replaces that with one place where:
 - Season entries: players sign up with their official app ID, pick a starter deck and accept the
   store terms; spectators join right away. Organisers approve players, helper admins can approve
   decks, and nobody approves their own entry. An approved deck becomes the player's collection.
+- Collection: progress towards unique cards and playsets (also for the player's chosen colours, which
+  can change during the season), a card grid with “2/3” counters, owned and missing filters, and
+  export to a deck builder list or a spreadsheet.
 - Echoes of Astra rules built into the app: card colors and types, special stat values,
   ability text symbols, and deck checks for Constructed and Sealed.
 - Database structure for games, stores, leagues, player profiles, roles, cards and a change log.
 
 ## Planned
 
-In order of work: the collection view,
+In order of work: profiles created by admins,
 boosters with photos and witnesses, player accounts, the online version installable on a phone,
 then tournaments, standings and the season table. Trading cards between players,
 announcements and a deck builder come later.
@@ -134,13 +137,16 @@ Aplikacja zastępuje to jednym miejscem, w którym:
 - Zgłoszenia do sezonu: gracz podaje ID z oficjalnej aplikacji, wybiera talię startową i akceptuje
   regulamin sklepu, a widz dołącza od razu. Graczy zatwierdza organizator, talie także admin pomocniczy,
   a nikt nie zatwierdza własnego zgłoszenia. Zatwierdzona talia staje się kolekcją gracza.
+- Kolekcja: postęp w unikalnych kartach i pełnych zestawach (także dla wybranych kolorów gracza, które
+  można zmienić w trakcie sezonu), siatka kart z licznikiem „2/3”, filtry posiadanych i brakujących
+  kart oraz eksport do listy dla deckbuildera albo arkusza.
 - Zasady Echoes of Astra wbudowane w aplikację: kolory i typy kart, specjalne wartości statystyk,
   symbole w tekstach zdolności oraz sprawdzanie talii w formatach Constructed i Sealed.
 - Struktura bazy danych dla gier, sklepów, lig, profili graczy, ról, kart i logu zmian.
 
 ## Plany
 
-W kolejności prac: widok kolekcji,
+W kolejności prac: profile zakładane przez admina,
 boostery ze zdjęciami i świadkami, konta graczy, wersja w internecie do zainstalowania na telefonie,
 a potem turnieje, standingi i tabela sezonu. Wymiany kart między graczami,
 ogłoszenia i kreator talii przyjdą później.

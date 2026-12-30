@@ -46,3 +46,15 @@
     grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
   }
 }
+
+/* Miejsce na znaczek w rogu grafiki (Kolekcja) */
+.imageWrap {
+  position: relative;
+  display: block;
+}
+
+/* Karta, której gracz nie ma: wyszarzona, ale czytelna */
+.dimmed .imageWrap {
+  opacity: 0.45;
+  filter: grayscale(1);
+}

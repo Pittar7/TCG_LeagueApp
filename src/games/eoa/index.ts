@@ -17,6 +17,7 @@ export const eoa = {
   variants: VARIANTS,
   boosterSize: { min: 12, max: 12 },
   starterSize: 50,
+  playsetSize: 3,
   formats: FORMATS,
   validateDeck,
   editableCardFields: [

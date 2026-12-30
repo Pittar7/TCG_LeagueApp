@@ -1,0 +1,1 @@
+ALTER TABLE "season_entries" ADD COLUMN "my_colors" text[];

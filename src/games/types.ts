@@ -129,6 +129,8 @@ export type GameModule = {
   variants: readonly string[];
   boosterSize: { min: number; max: number };
   starterSize: number;
+  /** Ile kopii jednej karty to pełny zestaw (playset) w kolekcji. */
+  playsetSize: number;
   formats: readonly DeckFormat[];
   /**
    * Sprawdza talię w formacie. colorOf zwraca kolor karty po nazwie
