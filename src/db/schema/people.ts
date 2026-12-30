@@ -41,6 +41,11 @@ export const profiles = pgTable(
     createdBy: uuid("created_by").references((): AnyPgColumn => profiles.id, {
       onDelete: "restrict",
     }),
+    // Sklep, który założył profil gracza bez konta (12.9) i nim zarządza.
+    // Taki profil widzi i zmienia tylko ten sklep. Puste przy zwykłym koncie.
+    managedByShopId: uuid("managed_by_shop_id").references(() => shops.id, {
+      onDelete: "restrict",
+    }),
     createdAt: createdAt(),
   },
   (t) => [

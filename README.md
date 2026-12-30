@@ -58,6 +58,9 @@ This app replaces that with one place where:
 - Leagues, stores and roles in the admin panel: organisers create and rename leagues of their
   store and archive old ones; the main admin adds stores (with a colour checked for readability in
   both themes) and grants or revokes organiser and helper admin roles. Every change is logged.
+- Players in the admin panel: a list of a store's players, candidates and spectators with level tabs,
+  search and a season filter. Organisers can add players who don't use the app (nickname and official
+  app ID only) and add them to a season with a starter deck, which creates their collection.
 - Echoes of Astra rules built into the app: card colors and types, special stat values,
   ability text symbols, and deck checks for Constructed and Sealed.
 - Database structure for games, stores, leagues, player profiles, roles, cards and a change log.
@@ -150,6 +153,9 @@ Aplikacja zastępuje to jednym miejscem, w którym:
 - Ligi, sklepy i role w Panelu: organizator zakłada ligi swojego sklepu, zmienia ich nazwy i przenosi
   stare do archiwum, a admin główny dodaje sklepy (z kolorem sprawdzanym pod kątem czytelności w obu
   motywach) oraz nadaje i odbiera role organizatora i admina pomocniczego. Każda zmiana trafia do logu.
+- Gracze w Panelu: lista graczy, kandydatów i widzów sklepu z zakładkami poziomów, wyszukiwaniem
+  i filtrem sezonu. Organizator dodaje graczy, którzy nie korzystają z aplikacji (tylko nick i ID
+  z oficjalnej aplikacji), i zapisuje ich do sezonu z talią startową, co od razu tworzy ich kolekcję.
 - Zasady Echoes of Astra wbudowane w aplikację: kolory i typy kart, specjalne wartości statystyk,
   symbole w tekstach zdolności oraz sprawdzanie talii w formatach Constructed i Sealed.
 - Struktura bazy danych dla gier, sklepów, lig, profili graczy, ról, kart i logu zmian.

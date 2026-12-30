@@ -90,6 +90,8 @@ export const seasonEntries = pgTable(
     myColors: text("my_colors").array(),
     // Kiedy admin oznaczył nowego widza jako „widziany” (powiadomienie w Panelu).
     seenAt: timestamp("seen_at", { withTimezone: true }),
+    // Kto dodał zgłoszenie za gracza (Panel → Gracze → „Dodaj do sezonu”). Puste, gdy zgłosił się sam.
+    addedBy: uuid("added_by").references(() => profiles.id, { onDelete: "restrict" }),
     createdAt: createdAt(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

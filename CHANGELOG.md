@@ -72,6 +72,11 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 - Uprawnienia `leagues.manage`, `shops.create`, `roles.manage`.
 - Wspólny formularz Panelu `AdminForm` i pole koloru `ColorField`.
 - Migracja `0009_league-archive`: archiwum lig oraz sprawdzanie adresu i długości nazwy ligi w bazie.
+- Panel → Gracze (`/admin/players`, admin główny i organizator w swoim sklepie): lista graczy sklepu z zakładkami (wszyscy, gracze, kandydaci, widzowie, bez konta) i liczbami, wyszukiwanie po nicku i ID, filtr sezonu, poziom opisany słowem i obramowaniem.
+- Gracz bez konta: nick i ID z oficjalnej aplikacji, widoczny i edytowany tylko przez sklep, który go założył.
+- „Dodaj do sezonu” dla gracza bez konta: sezon w zapisach albo trwający, obowiązkowa talia startowa, od razu zatwierdzony gracz i kolekcja. Zgłoszenie ma znacznik „dodany przez admina”, widoczny też w Panelu → Zgłoszenia.
+- Uprawnienie `players.manage`.
+- Migracja `0010_players-without-account`: `profiles.managed_by_shop_id` i `season_entries.added_by`.
 
 ### Zmienione
 

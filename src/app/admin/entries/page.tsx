@@ -172,6 +172,7 @@ async function EntriesContent() {
                     <span className={styles.muted}>
                       {t(`levels.${e.level}`)}
                       {e.starterName && e.starterStatus === "approved" && ` · ${e.starterName}`}
+                      {e.addedBy && ` · ${t("addedByAdmin")}`}
                     </span>
                   </li>
                 ))}

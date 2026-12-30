@@ -104,7 +104,9 @@
         "shops": "Shops",
         "shopsText": "New shops, name and color.",
         "roles": "Roles",
-        "rolesText": "Organizers and helper admins."
+        "rolesText": "Organizers and helper admins.",
+        "players": "Players",
+        "playersText": "Shop players and players without an account."
       },
       "noTools": "There are no tools for your role yet. They will come with seasons and boosters."
     },
@@ -759,7 +761,8 @@
       "sign-in": "Choose an account first.",
       "access-denied": "You don't have permission for this decision.",
       "unexpected": "Something went wrong. Details are in the terminal."
-    }
+    },
+    "addedByAdmin": "added by an admin"
   },
   "ShopAdmin": {
     "title": "Store",
@@ -1024,6 +1027,74 @@
       "shop-required": "Pick a shop.",
       "invalid-dates": "Check the dates: “from” can't be after “to”.",
       "already-granted": "This person already has this role in this shop."
+    }
+  },
+  "PlayersAdmin": {
+    "title": "Players",
+    "lead": "Players, spectators and candidates of your shops' leagues, and players without an account.",
+    "loading": "Loading players…",
+    "newTitle": "New player without an account",
+    "newHint": "For someone who doesn't use the app: we keep only a nickname and the official app ID. Only this shop sees and changes the profile.",
+    "nickname": "Nickname in the app",
+    "shop": "Shop",
+    "game": "Game",
+    "officialId": "Official app ID",
+    "officialNick": "Official app nickname (optional)",
+    "create": "Add player",
+    "tabsLabel": "Level in season",
+    "tabs": {
+      "all": "All",
+      "player": "Players",
+      "candidate": "Candidates",
+      "spectator": "Spectators",
+      "no-account": "No account"
+    },
+    "search": "Search",
+    "searchPlaceholder": "nickname or ID",
+    "seasonFilter": "Season",
+    "allSeasons": "all seasons",
+    "filter": "Show",
+    "none": "No players yet.",
+    "noMatches": "Nobody matches the search.",
+    "noAccount": "no account",
+    "noOfficialId": "no official app ID",
+    "noEntries": "No season entries.",
+    "levels": {
+      "player": "player",
+      "candidate": "candidate",
+      "spectator": "spectator"
+    },
+    "statuses": {
+      "pending": "waiting for approval",
+      "rejected": "rejected",
+      "withdrawn": "withdrawn",
+      "approved": "approved"
+    },
+    "addedBy": "added by {nick}",
+    "addToSeason": "Add to season",
+    "season": "Season",
+    "starter": "Starter deck",
+    "noStarters": "This season has no starter decks available. Choose them in the season settings.",
+    "add": "Add to season",
+    "addHint": "The player is approved right away together with the deck, and the deck's cards go to their collection.",
+    "noOpenSeasons": "There is no season in registration or running that this player can be added to.",
+    "edit": "Edit details",
+    "save": "Save",
+    "done": "Saved.",
+    "errors": {
+      "access-denied": "You don't have permission for this.",
+      "unexpected": "Something went wrong. Try again.",
+      "not-found": "This item no longer exists. Refresh the page.",
+      "nickname-length": "The nickname must be 2 to 32 characters.",
+      "nickname-taken": "This nickname is already taken.",
+      "official-id-required": "Enter the official app ID.",
+      "official-id-taken": "Another player already has this ID in this game.",
+      "not-managed": "You can't change this profile: it has an account or belongs to another shop.",
+      "closed": "This season no longer accepts players.",
+      "already-entered": "This player is already in this season.",
+      "invalid-starter": "This deck isn't available in this season.",
+      "starter-required": "Pick a starter deck.",
+      "own-entry": "You can't add yourself."
     }
   }
 }

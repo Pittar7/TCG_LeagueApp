@@ -104,7 +104,9 @@
         "shops": "Sklepy",
         "shopsText": "Nowe sklepy, nazwa i kolor.",
         "roles": "Role",
-        "rolesText": "Organizatorzy i admini pomocniczy."
+        "rolesText": "Organizatorzy i admini pomocniczy.",
+        "players": "Gracze",
+        "playersText": "Lista graczy sklepu i gracze bez konta."
       },
       "noTools": "Na razie nie ma tu narzędzi dla Twojej roli. Dojdą razem z sezonami i boosterami."
     },
@@ -759,7 +761,8 @@
       "sign-in": "Najpierw wybierz konto.",
       "access-denied": "Nie masz uprawnień do tej decyzji.",
       "unexpected": "Coś poszło nie tak. Szczegóły są w terminalu."
-    }
+    },
+    "addedByAdmin": "dodany przez admina"
   },
   "ShopAdmin": {
     "title": "Sklep",
@@ -1024,6 +1027,74 @@
       "shop-required": "Wybierz sklep.",
       "invalid-dates": "Sprawdź daty: „od” nie może być po „do”.",
       "already-granted": "Ta osoba ma już tę rolę w tym sklepie."
+    }
+  },
+  "PlayersAdmin": {
+    "title": "Gracze",
+    "lead": "Gracze, widzowie i kandydaci lig Twoich sklepów oraz gracze bez konta.",
+    "loading": "Wczytuję graczy…",
+    "newTitle": "Nowy gracz bez konta",
+    "newHint": "Dla osoby, która nie korzysta z aplikacji: zapisujemy tylko nick i ID z oficjalnej aplikacji. Profil widzi i zmienia tylko ten sklep.",
+    "nickname": "Nick w aplikacji",
+    "shop": "Sklep",
+    "game": "Gra",
+    "officialId": "ID z oficjalnej aplikacji",
+    "officialNick": "Nick z oficjalnej aplikacji (opcjonalnie)",
+    "create": "Dodaj gracza",
+    "tabsLabel": "Poziom w sezonie",
+    "tabs": {
+      "all": "Wszyscy",
+      "player": "Gracze",
+      "candidate": "Kandydaci",
+      "spectator": "Widzowie",
+      "no-account": "Bez konta"
+    },
+    "search": "Szukaj",
+    "searchPlaceholder": "nick albo ID",
+    "seasonFilter": "Sezon",
+    "allSeasons": "wszystkie sezony",
+    "filter": "Pokaż",
+    "none": "Nie ma jeszcze graczy.",
+    "noMatches": "Nikt nie pasuje do wyszukiwania.",
+    "noAccount": "bez konta",
+    "noOfficialId": "bez ID z oficjalnej aplikacji",
+    "noEntries": "Nie ma zgłoszeń do sezonów.",
+    "levels": {
+      "player": "gracz",
+      "candidate": "kandydat",
+      "spectator": "widz"
+    },
+    "statuses": {
+      "pending": "czeka na zatwierdzenie",
+      "rejected": "odrzucone",
+      "withdrawn": "wycofane",
+      "approved": "zatwierdzone"
+    },
+    "addedBy": "dodał(a) {nick}",
+    "addToSeason": "Dodaj do sezonu",
+    "season": "Sezon",
+    "starter": "Talia startowa",
+    "noStarters": "Ten sezon nie ma dostępnych talii startowych. Wybierz je w ustawieniach sezonu.",
+    "add": "Dodaj do sezonu",
+    "addHint": "Gracz od razu jest zatwierdzony razem z talią, a karty talii trafiają do jego kolekcji.",
+    "noOpenSeasons": "Nie ma sezonu w zapisach ani trwającego, do którego można dodać tego gracza.",
+    "edit": "Zmień dane",
+    "save": "Zapisz",
+    "done": "Zapisane.",
+    "errors": {
+      "access-denied": "Nie masz do tego uprawnień.",
+      "unexpected": "Coś poszło nie tak. Spróbuj jeszcze raz.",
+      "not-found": "Nie ma już tego elementu. Odśwież stronę.",
+      "nickname-length": "Nick musi mieć od 2 do 32 znaków.",
+      "nickname-taken": "Ten nick jest już zajęty.",
+      "official-id-required": "Podaj ID z oficjalnej aplikacji.",
+      "official-id-taken": "To ID ma już inny gracz w tej grze.",
+      "not-managed": "Tego profilu nie możesz zmieniać: ma konto albo należy do innego sklepu.",
+      "closed": "Ten sezon nie przyjmuje już graczy.",
+      "already-entered": "Ten gracz jest już w tym sezonie.",
+      "invalid-starter": "Ta talia nie jest dostępna w tym sezonie.",
+      "starter-required": "Wybierz talię startową.",
+      "own-entry": "Nie możesz dodać samego siebie."
     }
   }
 }
