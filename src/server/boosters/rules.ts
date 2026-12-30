@@ -87,3 +87,17 @@ export function scaledSize(width: number, height: number, maxSide = PHOTO_MAX_SI
   const scale = Math.min(1, maxSide / Math.max(width, height));
   return { width: Math.round(width * scale), height: Math.round(height * scale) };
 }
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Data otwarcia boostera wpisywanego przez admina: poprawny dzień, nie przed startem sezonu
+ * i nie w przyszłości (np. otwarty w poniedziałek, wpisany w czwartek).
+ */
+export function validOpenedOn(day: string, seasonStart: string, today: string): boolean {
+  if (!DAY.test(day)) return false;
+  // Sprawdzenie w obie strony: 30 lutego przeglądarka zamieniłaby na 2 marca
+  const parsed = new Date(`${day}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== day) return false;
+  return day >= seasonStart && day <= today;
+}

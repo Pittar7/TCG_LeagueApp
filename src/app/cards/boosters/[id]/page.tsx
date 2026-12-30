@@ -46,7 +46,7 @@ export default async function BoosterPage({
   );
 }
 
-const DONE = ["confirmed", "to-admin", "approved", "returned", "withdrawn"] as const;
+const DONE = ["confirmed", "to-admin", "approved", "returned", "withdrawn", "added"] as const;
 
 async function BoosterDetail({
   id,
@@ -114,6 +114,14 @@ async function BoosterDetail({
         {booster.status === "returned" && booster.returnNote && (
           <p className={styles.returnNote}>
             <strong>{t("returnedWith")}</strong> {booster.returnNote}
+          </p>
+        )}
+        {booster.addedByNickname && (
+          <p className={styles.addedByAdmin}>
+            <strong>
+              {t("addedByAdmin", { nick: booster.addedByNickname, date: booster.openedOn })}
+            </strong>
+            {booster.adminNote && <> „{booster.adminNote}”</>}
           </p>
         )}
         {booster.needsAdmin && (

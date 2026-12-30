@@ -32,7 +32,7 @@ export async function BoosterEditorLoader(
         const state = await limitState(db, {
           entryId: s.entryId,
           seasonId: s.seasonId,
-          day: booster?.createdDay,
+          day: booster?.openedOn,
           exclude: booster ? { id: booster.id, createdAt: booster.createdAt } : undefined,
         });
         return [s.entryId, state] as const;

@@ -108,7 +108,9 @@
         "players": "Gracze",
         "playersText": "Lista graczy sklepu i gracze bez konta.",
         "tournaments": "Turnieje",
-        "tournamentsText": "Terminy turniejów i okresy boosterów."
+        "tournamentsText": "Terminy turniejów i okresy boosterów.",
+        "adminBoosters": "Boostery wpisane przez admina",
+        "adminBoostersText": "Zaległe boostery i gracze bez konta."
       },
       "noTools": "Na razie nie ma tu narzędzi dla Twojej roli. Dojdą razem z sezonami i boosterami."
     },
@@ -1107,7 +1109,8 @@
       "invalid-starter": "Ta talia nie jest dostępna w tym sezonie.",
       "starter-required": "Wybierz talię startową.",
       "own-entry": "Nie możesz dodać samego siebie."
-    }
+    },
+    "addBooster": "Dodaj booster"
   },
   "Boosters": {
     "loading": "Wczytuję boostery…",
@@ -1196,7 +1199,8 @@
       "returned": "Odesłane do poprawy. Gracz zobaczy Twój komentarz.",
       "withdrawn": "Booster wycofany.",
       "to-admin": "Potwierdzone. Booster jest ponad limitem, więc czeka jeszcze na zgodę admina.",
-      "approved": "Zatwierdzone. Karty trafiły do kolekcji gracza."
+      "approved": "Zatwierdzone. Karty trafiły do kolekcji gracza.",
+      "added": "Dodane. Karty są już w kolekcji gracza."
     },
     "historyTitle": "Historia",
     "events": {
@@ -1206,7 +1210,8 @@
       "confirm": "{nick} potwierdził(a) booster jako świadek",
       "return": "{nick} odesłał(a) booster do poprawy",
       "approve": "{nick} zatwierdził(a) booster ponad limit",
-      "admin-return": "{nick} (admin) odesłał(a) booster do poprawy"
+      "admin-return": "{nick} (admin) odesłał(a) booster do poprawy",
+      "admin-add": "{nick} wpisał(a) booster za gracza (od razu w kolekcji)"
     },
     "toWitnessTitle": "Do poświadczenia ({count})",
     "toWitnessEmpty": "Nikt nie czeka teraz na świadka.",
@@ -1230,7 +1235,8 @@
       "not-witness": "Nie możesz być świadkiem tego boostera.",
       "note-required": "Napisz, co trzeba poprawić (co najmniej 3 znaki).",
       "not-approver": "Nie możesz zatwierdzać boosterów w tym sklepie.",
-      "reason-required": "Ten booster jest ponad limitem: wybierz typ powodu i opisz go."
+      "reason-required": "Ten booster jest ponad limitem: wybierz typ powodu i opisz go.",
+      "invalid-opened-on": "Data otwarcia musi być od startu sezonu do dziś."
     },
     "counter": "Kupione {bought} / {entitled} · możesz dokupić {available}",
     "counterDetails": "Rozpoczęte okresy: {periods}.",
@@ -1256,7 +1262,19 @@
     "adminQuestion": "Booster ponad limit. Zgadzasz się dodać karty do kolekcji?",
     "approve": "Zatwierdź",
     "toApproveTitle": "Do zatwierdzenia przez admina ({count})",
-    "toApproveEmpty": "Żaden booster nie czeka na zgodę admina."
+    "toApproveEmpty": "Żaden booster nie czeka na zgodę admina.",
+    "openedOn": "Data otwarcia",
+    "adminNote": "Notatka (obowiązkowa)",
+    "adminNotePlaceholder": "np. zaległy booster z arkusza, tydzień 1",
+    "addToCollection": "Dodaj do kolekcji",
+    "adminAddNote": "Wpisujesz booster za gracza {nick}. Trafi od razu do jego kolekcji, bez świadka, z oznaczeniem „dodane przez admina”.",
+    "adminAddTitle": "Booster za gracza",
+    "backToPlayers": "Gracze",
+    "adminNoTarget": "Tego gracza nie ma w otwartym sezonie jako zatwierdzonego gracza.",
+    "addedByAdmin": "Dodane przez admina {nick}, otwarty {date}.",
+    "addedByAdminShort": "dodane przez admina",
+    "openedOnShort": "otwarty {date}",
+    "openedOnRange": "Od startu sezonu ({min}) do dziś ({max})."
   },
   "TournamentsAdmin": {
     "title": "Turnieje",
@@ -1290,5 +1308,17 @@
       "season-finished": "Do zakończonego sezonu nie dodaje się turniejów.",
       "confirm-needed": "W sezonie są już boostery dodane od tego dnia, a ta zmiana przeliczy ich okresy. Zaznacz „Rozumiem” i zapisz jeszcze raz."
     }
+  },
+  "AdminBoosters": {
+    "title": "Boostery wpisane przez admina",
+    "lead": "Zaległe boostery i boostery graczy bez konta, wpisane od razu do kolekcji. Lista do przejrzenia.",
+    "loading": "Wczytuję boostery…",
+    "howToAdd": "Nowy booster za gracza dodajesz w Panelu → Gracze, przyciskiem „Dodaj booster” przy sezonie gracza.",
+    "search": "Gracz",
+    "season": "Sezon",
+    "allSeasons": "wszystkie sezony",
+    "filter": "Pokaż",
+    "none": "Nie ma boosterów wpisanych przez admina.",
+    "meta": "otwarty {opened} · wpisał(a) {by}, {added} · {season}"
   }
 }

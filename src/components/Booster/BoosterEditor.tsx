@@ -12,7 +12,11 @@ import {
   type ChangeEvent,
   type KeyboardEvent,
 } from "react";
-import { saveBoosterAction, type BoosterActionState } from "@/app/cards/boosters/actions";
+import {
+  addBoosterByAdminAction,
+  saveBoosterAction,
+  type BoosterActionState,
+} from "@/app/cards/boosters/actions";
 import { Button } from "@/components/Button/Button";
 import { CardImage } from "@/components/CardImage/CardImage";
 import { compressPhoto } from "@/lib/compress-photo";
@@ -52,6 +56,11 @@ type Props = {
     reasonType: ReasonType | null;
     reasonNote: string | null;
   };
+  /**
+   * Admin wpisuje booster za gracza (zaległy albo gracza bez konta): data otwarcia i notatka,
+   * bez limitu i powodu, od razu do kolekcji.
+   */
+  admin?: { playerNickname: string; minDate: string; today: string };
 };
 
 type NewPhoto = { blob: Blob; url: string };
@@ -61,13 +70,15 @@ type NewPhoto = { blob: Blob; url: string };
  * wyszukiwarka (Enter dodaje kartę), lista dodanych kart i pasek wysyłania przyklejony u dołu.
  * Na komputerze lista kart i wysyłanie są w prawej kolumnie.
  */
-export function BoosterEditor({ seasons, cards, initial }: Props) {
+export function BoosterEditor({ seasons, cards, initial, admin }: Props) {
   const t = useTranslations("Boosters");
   const ids = useId();
   const [state, dispatch, pending] = useActionState<BoosterActionState, FormData>(
-    saveBoosterAction,
+    admin ? addBoosterByAdminAction : saveBoosterAction,
     null,
   );
+  const [openedOn, setOpenedOn] = useState(admin?.today ?? "");
+  const [adminNote, setAdminNote] = useState("");
 
   const [entryId, setEntryId] = useState(initial?.entryId ?? seasons[0]?.entryId ?? "");
   const season = seasons.find((s) => s.entryId === entryId) ?? seasons[0];
@@ -112,13 +123,15 @@ export function BoosterEditor({ seasons, cards, initial }: Props) {
   const photoCount = (initial?.photoIds.length ?? 0) + photos.length;
   const offSet = lines.filter((l) => !byId.get(l.cardId)?.setIds.includes(setId));
   // Ponad limit: powód i zgoda admina (serwer sprawdza to jeszcze raz przy wysyłce)
-  const check = season
-    ? adminCheck({
-        period: season.limit.period,
-        packsInPeriod: season.limit.packsInPeriod,
-        packCount,
-      })
-    : { needsAdmin: false, suggestedReason: null };
+  const check = admin
+    ? { needsAdmin: false, suggestedReason: null }
+    : season
+      ? adminCheck({
+          period: season.limit.period,
+          packsInPeriod: season.limit.packsInPeriod,
+          packCount,
+        })
+      : { needsAdmin: false, suggestedReason: null };
   const chosenReason = reasonType ?? check.suggestedReason;
   const reasonOk = !check.needsAdmin || (chosenReason !== null && reasonNote.trim().length >= 3);
   const canSend =
@@ -128,7 +141,9 @@ export function BoosterEditor({ seasons, cards, initial }: Props) {
     photoCount > 0 &&
     countState !== "too-many" &&
     offSet.length === 0 &&
-    reasonOk;
+    reasonOk &&
+    (!admin ||
+      (openedOn >= admin.minDate && openedOn <= admin.today && adminNote.trim().length >= 3));
 
   function change(cardId: string, delta: number) {
     setLines((current) => {
@@ -204,6 +219,10 @@ export function BoosterEditor({ seasons, cards, initial }: Props) {
     data.set("setId", setId);
     data.set("packCount", String(packCount));
     data.set("cards", JSON.stringify(lines));
+    if (admin) {
+      data.set("openedOn", openedOn);
+      data.set("adminNote", adminNote);
+    }
     if (check.needsAdmin && chosenReason) {
       data.set("reasonType", chosenReason);
       data.set("reasonNote", reasonNote);
@@ -220,6 +239,7 @@ export function BoosterEditor({ seasons, cards, initial }: Props) {
   return (
     <div className={styles.editor}>
       {initial && <p className={styles.note}>{t("editNote")}</p>}
+      {admin && <p className={styles.note}>{t("adminAddNote", { nick: admin.playerNickname })}</p>}
 
       <section className={styles.settings} aria-labelledby={`${ids}-settings`}>
         <h2 id={`${ids}-settings`} className={styles.heading}>
@@ -299,6 +319,35 @@ export function BoosterEditor({ seasons, cards, initial }: Props) {
             </span>
           )}
         </p>
+        {admin && (
+          <div className={styles.fields}>
+            <label className={styles.field}>
+              <span>{t("openedOn")}</span>
+              <input
+                type="date"
+                className={styles.input}
+                value={openedOn}
+                min={admin.minDate}
+                max={admin.today}
+                onChange={(e) => setOpenedOn(e.target.value)}
+              />
+              <span className={styles.muted}>
+                {t("openedOnRange", { min: admin.minDate, max: admin.today })}
+              </span>
+            </label>
+            <label className={styles.field}>
+              <span>{t("adminNote")}</span>
+              <textarea
+                className={styles.input}
+                rows={2}
+                maxLength={500}
+                value={adminNote}
+                onChange={(e) => setAdminNote(e.target.value)}
+                placeholder={t("adminNotePlaceholder")}
+              />
+            </label>
+          </div>
+        )}
         {check.needsAdmin && (
           <fieldset className={styles.reason}>
             <legend className={styles.reasonLegend}>
@@ -543,7 +592,13 @@ export function BoosterEditor({ seasons, cards, initial }: Props) {
             </p>
           )}
           <Button type="button" onClick={send} disabled={!canSend}>
-            {pending ? t("sending") : initial ? t("resend") : t("send")}
+            {pending
+              ? t("sending")
+              : admin
+                ? t("addToCollection")
+                : initial
+                  ? t("resend")
+                  : t("send")}
           </Button>
         </div>
       </aside>

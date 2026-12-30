@@ -82,7 +82,13 @@ export async function seasonShop(db: Db, seasonId: string) {
 }
 
 function startsAtSql(day: string, time: string) {
-  if (!DATE.test(day) || !TIME.test(time) || Number.isNaN(Date.parse(`${day}T${time}:00Z`))) {
+  const parsed = new Date(`${day}T${time}:00Z`);
+  if (
+    !DATE.test(day) ||
+    !TIME.test(time) ||
+    Number.isNaN(parsed.getTime()) ||
+    parsed.toISOString().slice(0, 16) !== `${day}T${time}`
+  ) {
     throw new TournamentError("invalid-date");
   }
   return sql`(${`${day} ${time}`}::timestamp at time zone 'Europe/Warsaw')`;
@@ -98,10 +104,7 @@ async function boostersSince(db: Db, seasonId: string, day: string): Promise<num
       and(
         eq(seasonEntries.seasonId, seasonId),
         ne(boosterOpenings.status, "withdrawn"),
-        gte(
-          sql`(${boosterOpenings.createdAt} at time zone 'Europe/Warsaw')::date`,
-          sql`${day}::date`,
-        ),
+        gte(boosterOpenings.openedOn, sql`${day}::date`),
       ),
     );
   return row.n;

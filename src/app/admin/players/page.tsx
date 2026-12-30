@@ -54,6 +54,7 @@ const one = (value: string | string[] | undefined) => (Array.isArray(value) ? va
 async function PlayersContent({ searchParams }: Pick<PageProps<"/admin/players">, "searchParams">) {
   const t = await getTranslations("PlayersAdmin");
   const shops = await allowedShops("players.manage");
+  const enterShops = await allowedShops("boosters.enter");
   if (shops !== "all" && shops.length === 0) return <NoAccess />;
 
   const params = await searchParams;
@@ -250,6 +251,17 @@ async function PlayersContent({ searchParams }: Pick<PageProps<"/admin/players">
                   <ul className={styles.entries}>
                     {entries.map((e) => (
                       <li key={e.id} className={styles.entry}>
+                        {e.level === "player" &&
+                          e.status === "approved" &&
+                          (e.seasonStatus === "registration" || e.seasonStatus === "active") &&
+                          (enterShops === "all" || enterShops.includes(e.shopId)) && (
+                            <Link
+                              href={`/admin/boosters/new?entry=${e.id}`}
+                              className={styles.addBooster}
+                            >
+                              {t("addBooster")}
+                            </Link>
+                          )}
                         <span className={`${styles.level} ${styles[`level-${e.level}`]}`}>
                           {t(`levels.${e.level}`)}
                         </span>

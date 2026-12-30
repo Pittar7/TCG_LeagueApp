@@ -200,3 +200,8 @@ details[open] > .actionSummary::before {
     align-items: start;
   }
 }
+
+.addBooster {
+  order: 1;
+  font-weight: 700;
+}

@@ -58,6 +58,7 @@ export type PlayerListEntry = {
   seasonName: string;
   seasonStatus: SeasonStatus;
   leagueName: string;
+  shopId: string;
   level: EntryLevel;
   status: EntryStatus;
   starterName: string | null;
@@ -94,6 +95,7 @@ export async function listPlayers(db: Db, shopIds: "all" | string[]): Promise<Pl
       seasonName: seasons.name,
       seasonStatus: seasons.status,
       leagueName: leagues.name,
+      shopId: leagues.shopId,
       level: seasonEntries.level,
       status: seasonEntries.status,
       starterName: starters.name,
@@ -174,6 +176,7 @@ export async function listPlayers(db: Db, shopIds: "all" | string[]): Promise<Pl
         seasonName: e.seasonName,
         seasonStatus: e.seasonStatus,
         leagueName: e.leagueName,
+        shopId: e.shopId,
         level: e.level,
         status: e.status,
         starterName: e.starterName,

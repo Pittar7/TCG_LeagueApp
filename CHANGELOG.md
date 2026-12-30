@@ -88,6 +88,10 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 - Booster ponad limit (kolejny w okresie, kilka naraz, zaległy): powód (Zaległe / Dodatkowe / Inne) z notatką, po świadku zgoda admina (`boosters.approve`: admin główny, organizator, pomocniczy). Admin w roli świadka zamyka oba kroki. Admin widzi licznik gracza i jego inne boostery z okresu. Liczone przy wysyłce z blokadą na gracza.
 - Boostery do zatwierdzenia w Panelu → Zgłoszenia, w Kartach → Boostery i w liczniku przy zakładce Panel.
 - Migracja `0012_booster-limits`: tabela `tournaments`, zasady boosterów w `seasons`, powód i decyzja admina w `booster_openings`, status „czeka na admina”.
+- Boostery wpisane przez admina (`boosters.enter`: admin główny, organizator): w Panelu → Gracze przy sezonie gracza „Dodaj booster”, ten sam formularz co u gracza z datą otwarcia (od startu sezonu do dziś) i obowiązkową notatką, zdjęcie obowiązkowe. Booster od razu potwierdzony i w kolekcji, bez świadka, ze znaczkiem „dodane przez admina”. Nikt nie wpisuje boostera sobie.
+- Panel → Boostery wpisane przez admina (`/admin/boosters`): lista do przejrzenia z filtrem gracza i sezonu.
+- Data otwarcia boostera (`opened_on`): według niej booster należy do okresu (u gracza dzień wysłania). Data otwarcia widoczna na stronie boostera.
+- Migracja `0013_booster-opened-on`: `opened_on` i `admin_note` w `booster_openings` (istniejące wpisy dostają dzień dodania).
 
 ### Zmienione
 

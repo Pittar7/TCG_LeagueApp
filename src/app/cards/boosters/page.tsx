@@ -162,6 +162,9 @@ async function BoosterList({
               <span className={`${styles.status} ${styles[`status-${b.status}`]}`}>
                 {t(`statuses.${b.status}`)}
               </span>
+              {b.addedByAdmin && (
+                <span className={styles.adminBadge}>{t("addedByAdminShort")}</span>
+              )}
             </span>
             <span className={styles.muted}>
               {showOwner && `${b.setCode} · ${t("packs", { count: b.packCount })} · `}
