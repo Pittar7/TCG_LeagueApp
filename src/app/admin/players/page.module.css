@@ -1,0 +1,202 @@
+.screen {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.card {
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.card[open] > * + * {
+  margin-top: var(--space-3);
+}
+
+/* Rozwijane sekcje: strzałka pokazuje, czy są otwarte */
+.summary,
+.actionSummary {
+  min-height: var(--tap-min);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.summary::-webkit-details-marker,
+.actionSummary::-webkit-details-marker {
+  display: none;
+}
+
+.summary::before,
+.actionSummary::before {
+  content: "▸";
+}
+
+details[open] > .summary::before,
+details[open] > .actionSummary::before {
+  content: "▾";
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+/* Zakładki poziomów: na wąskim ekranie zawijają się do drugiego wiersza */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--tap-min);
+  padding: 0 var(--space-3);
+  border-bottom: 3px solid transparent;
+  color: var(--color-text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.tabActive {
+  border-bottom-color: var(--color-primary);
+  font-weight: 700;
+}
+
+.count {
+  min-width: 1.5em;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.filters {
+  display: grid;
+  gap: var(--space-2);
+  align-items: end;
+}
+
+.filterButton {
+  min-height: var(--tap-min);
+  padding: 0 var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  min-width: 0;
+}
+
+.who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+}
+
+.name {
+  font-size: var(--text-lg);
+}
+
+.noAccount {
+  padding: 0 var(--space-2);
+  border: var(--border-width) dashed var(--color-text-muted);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+}
+
+.entries {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+/* Poziom w sezonie: napis i obramowanie, nie tylko kolor */
+.level {
+  flex: none;
+  padding: 0 var(--space-2);
+  border: 2px solid currentColor;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.level-player {
+  color: var(--color-success);
+}
+
+.level-candidate {
+  color: var(--color-warning);
+}
+
+.level-spectator {
+  color: var(--color-text-muted);
+  border-style: dashed;
+}
+
+.actions {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.action[open] > * + * {
+  margin-top: var(--space-2);
+}
+
+@media (min-width: 40rem) {
+  .filters {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) auto;
+  }
+}
+
+/* Komputer: wiersz gracza w kolumnach (kto, sezony, akcje) */
+@media (min-width: 64rem) {
+  .item {
+    grid-template-columns: minmax(12rem, 1fr) minmax(0, 2fr);
+    column-gap: var(--space-4);
+  }
+
+  .actions {
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}

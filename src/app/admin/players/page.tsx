@@ -1,0 +1,343 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
+import { AdminForm } from "@/components/AdminForm/AdminForm";
+import f from "@/components/AdminForm/AdminForm.module.css";
+import { BackLink } from "@/components/BackLink/BackLink";
+import { NoAccess } from "@/components/NoAccess/NoAccess";
+import { PageHeader } from "@/components/PageHeader/PageHeader";
+import { AddToSeasonFields, type SeasonOption } from "@/components/Players/AddToSeasonFields";
+import { getDb } from "@/db";
+import { allowedShops } from "@/server/admin-access";
+import { seasonStarterOptions } from "@/server/entries/service";
+import {
+  PLAYER_TABS,
+  activeEntries,
+  matchesPlayer,
+  parseTab,
+  type PlayerTab,
+} from "@/server/players/rules";
+import {
+  listPlayers,
+  openSeasons,
+  shopSeasons,
+  type PlayerListItem,
+} from "@/server/players/service";
+import { listGames, listShopsAdmin } from "@/server/structure/service";
+import { addToSeasonAction, createPlayerAction, updatePlayerAction } from "./actions";
+import styles from "./page.module.css";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("PlayersAdmin");
+  return { title: t("title") };
+}
+
+export default async function PlayersAdminPage({ searchParams }: PageProps<"/admin/players">) {
+  const t = await getTranslations("PlayersAdmin");
+  const nav = await getTranslations("Nav");
+  return (
+    <>
+      <BackLink href="/admin" overHeader>
+        {nav("admin")}
+      </BackLink>
+      <PageHeader title={t("title")} lead={t("lead")} />
+      <Suspense fallback={<p>{t("loading")}</p>}>
+        <PlayersContent searchParams={searchParams} />
+      </Suspense>
+    </>
+  );
+}
+
+const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
+
+async function PlayersContent({ searchParams }: Pick<PageProps<"/admin/players">, "searchParams">) {
+  const t = await getTranslations("PlayersAdmin");
+  const shops = await allowedShops("players.manage");
+  if (shops !== "all" && shops.length === 0) return <NoAccess />;
+
+  const params = await searchParams;
+  const tab = parseTab(one(params.tab));
+  const query = (one(params.q) ?? "").slice(0, 60);
+  const db = getDb();
+  const [players, seasonsForFilter, open, allShops, games] = await Promise.all([
+    listPlayers(db, shops),
+    shopSeasons(db, shops),
+    openSeasons(db, shops),
+    listShopsAdmin(db),
+    listGames(db),
+  ]);
+  const seasonParam = one(params.season) ?? "";
+  const seasonId = seasonsForFilter.some((s) => s.id === seasonParam) ? seasonParam : null;
+  const myShops = allShops.filter((s) => shops === "all" || shops.includes(s.id));
+
+  // Talie startowe sezonów otwartych na dodawanie graczy
+  const startersBySeason = new Map(
+    await Promise.all(open.map(async (s) => [s.id, await seasonStarterOptions(db, s.id)] as const)),
+  );
+
+  const summary = (p: PlayerListItem) => ({
+    nickname: p.nickname,
+    noAccount: p.noAccount,
+    officialIds: p.officialIds.map((o) => o.officialId),
+    entries: p.entries,
+  });
+  const counts = Object.fromEntries(
+    PLAYER_TABS.map((key) => [
+      key,
+      players.filter((p) => matchesPlayer(summary(p), { tab: key, query, seasonId })).length,
+    ]),
+  ) as Record<PlayerTab, number>;
+  const visible = players.filter((p) => matchesPlayer(summary(p), { tab, query, seasonId }));
+
+  const href = (next: PlayerTab) => {
+    const sp = new URLSearchParams();
+    if (next !== "all") sp.set("tab", next);
+    if (query) sp.set("q", query);
+    if (seasonId) sp.set("season", seasonId);
+    const qs = sp.toString();
+    return qs ? `/admin/players?${qs}` : "/admin/players";
+  };
+
+  return (
+    <div className={styles.screen}>
+      <details className={styles.card}>
+        <summary className={styles.summary}>{t("newTitle")}</summary>
+        <p className={f.hint}>{t("newHint")}</p>
+        <AdminForm
+          action={createPlayerAction}
+          messages="PlayersAdmin"
+          submit={t("create")}
+          resetOnDone
+        >
+          <div className={f.grid}>
+            <label className={f.field}>
+              <span>{t("nickname")}</span>
+              <input
+                name="nickname"
+                required
+                minLength={2}
+                maxLength={32}
+                className={f.input}
+                autoComplete="off"
+              />
+            </label>
+            <label className={f.field}>
+              <span>{t("shop")}</span>
+              <select name="shopId" required className={f.input}>
+                {myShops.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className={f.field}>
+              <span>{t("game")}</span>
+              <select name="gameId" required className={f.input}>
+                {games.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className={f.field}>
+              <span>{t("officialId")}</span>
+              <input
+                name="officialId"
+                required
+                maxLength={40}
+                className={f.input}
+                autoComplete="off"
+              />
+            </label>
+            <label className={f.field}>
+              <span>{t("officialNick")}</span>
+              <input name="officialNick" maxLength={40} className={f.input} autoComplete="off" />
+            </label>
+          </div>
+        </AdminForm>
+      </details>
+
+      <nav aria-label={t("tabsLabel")} className={styles.tabs}>
+        {PLAYER_TABS.map((key) => (
+          <Link
+            key={key}
+            href={href(key)}
+            className={`${styles.tab} ${key === tab ? styles.tabActive : ""}`}
+            aria-current={key === tab ? "page" : undefined}
+          >
+            {t(`tabs.${key}`)} <span className={styles.count}>{counts[key]}</span>
+          </Link>
+        ))}
+      </nav>
+
+      <form method="get" action="/admin/players" className={styles.filters}>
+        {tab !== "all" && <input type="hidden" name="tab" value={tab} />}
+        <label className={f.field}>
+          <span>{t("search")}</span>
+          <input
+            type="search"
+            name="q"
+            defaultValue={query}
+            className={f.input}
+            placeholder={t("searchPlaceholder")}
+          />
+        </label>
+        <label className={f.field}>
+          <span>{t("seasonFilter")}</span>
+          <select name="season" defaultValue={seasonId ?? ""} className={f.input}>
+            <option value="">{t("allSeasons")}</option>
+            {seasonsForFilter.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.leagueName}: {s.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button type="submit" className={styles.filterButton}>
+          {t("filter")}
+        </button>
+      </form>
+
+      {visible.length === 0 ? (
+        <p className={styles.muted}>{players.length === 0 ? t("none") : t("noMatches")}</p>
+      ) : (
+        <ul className={styles.list}>
+          {visible.map((p) => {
+            const entries = seasonId ? activeEntries(p.entries, seasonId) : p.entries;
+            const canManage =
+              p.noAccount &&
+              p.managedByShopId !== null &&
+              (shops === "all" || shops.includes(p.managedByShopId));
+            const addOptions: SeasonOption[] = open
+              .filter((s) => s.shopId === p.managedByShopId)
+              .filter(
+                (s) =>
+                  !p.entries.some(
+                    (e) =>
+                      e.seasonId === s.id && (e.status === "approved" || e.status === "pending"),
+                  ),
+              )
+              .map((s) => ({
+                id: s.id,
+                label: `${s.leagueName}: ${s.name}`,
+                starters: startersBySeason.get(s.id) ?? [],
+                needsOfficialId: !p.officialIds.some((o) => o.gameId === s.gameId),
+              }));
+            const firstId = p.officialIds[0];
+            return (
+              <li key={p.id} className={styles.item}>
+                <div className={styles.who}>
+                  <strong className={styles.name}>{p.nickname}</strong>
+                  {p.noAccount && <span className={styles.noAccount}>{t("noAccount")}</span>}
+                  <span className={styles.muted}>
+                    {p.officialIds.length === 0
+                      ? t("noOfficialId")
+                      : p.officialIds
+                          .map(
+                            (o) =>
+                              `${o.gameName}: ${o.officialId}${o.officialNick ? ` (${o.officialNick})` : ""}`,
+                          )
+                          .join(" · ")}
+                  </span>
+                </div>
+
+                {entries.length === 0 ? (
+                  <p className={styles.muted}>{t("noEntries")}</p>
+                ) : (
+                  <ul className={styles.entries}>
+                    {entries.map((e) => (
+                      <li key={e.id} className={styles.entry}>
+                        <span className={`${styles.level} ${styles[`level-${e.level}`]}`}>
+                          {t(`levels.${e.level}`)}
+                        </span>
+                        <span>
+                          {e.leagueName}: {e.seasonName}
+                          {e.starterName && ` · ${e.starterName}`}
+                          {e.status !== "approved" && ` · ${t(`statuses.${e.status}`)}`}
+                          {e.addedBy && ` · ${t("addedBy", { nick: e.addedBy })}`}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                {canManage && (
+                  <div className={styles.actions}>
+                    <details className={styles.action}>
+                      <summary className={styles.actionSummary}>{t("addToSeason")}</summary>
+                      {addOptions.length === 0 ? (
+                        <p className={styles.muted}>{t("noOpenSeasons")}</p>
+                      ) : (
+                        <AdminForm
+                          action={addToSeasonAction}
+                          messages="PlayersAdmin"
+                          submit={t("add")}
+                        >
+                          <AddToSeasonFields profileId={p.id} seasons={addOptions} />
+                          <p className={f.hint}>{t("addHint")}</p>
+                        </AdminForm>
+                      )}
+                    </details>
+                    <details className={styles.action}>
+                      <summary className={styles.actionSummary}>{t("edit")}</summary>
+                      <AdminForm
+                        action={updatePlayerAction}
+                        messages="PlayersAdmin"
+                        submit={t("save")}
+                        variant="secondary"
+                      >
+                        <input type="hidden" name="profileId" value={p.id} />
+                        <div className={f.grid}>
+                          <label className={f.field}>
+                            <span>{t("nickname")}</span>
+                            <input
+                              name="nickname"
+                              defaultValue={p.nickname}
+                              required
+                              minLength={2}
+                              maxLength={32}
+                              className={f.input}
+                            />
+                          </label>
+                          {firstId && (
+                            <>
+                              <input type="hidden" name="gameId" value={firstId.gameId} />
+                              <label className={f.field}>
+                                <span>
+                                  {t("officialId")} ({firstId.gameName})
+                                </span>
+                                <input
+                                  name="officialId"
+                                  defaultValue={firstId.officialId}
+                                  required
+                                  maxLength={40}
+                                  className={f.input}
+                                />
+                              </label>
+                              <label className={f.field}>
+                                <span>{t("officialNick")}</span>
+                                <input
+                                  name="officialNick"
+                                  defaultValue={firstId.officialNick ?? ""}
+                                  maxLength={40}
+                                  className={f.input}
+                                />
+                              </label>
+                            </>
+                          )}
+                        </div>
+                      </AdminForm>
+                    </details>
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}

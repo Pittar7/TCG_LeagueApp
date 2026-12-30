@@ -33,7 +33,8 @@ export type CurrentUser = {
  * - shop.manage: ustawienia sklepu, np. regulamin (admin główny, organizator),
  * - leagues.manage: zakładanie i zmiana lig sklepu (admin główny, organizator),
  * - shops.create: zakładanie sklepów i ich nazwa i kolor (tylko admin główny),
- * - roles.manage: nadawanie i odbieranie ról organizatora i pomocniczego (tylko admin główny).
+ * - roles.manage: nadawanie i odbieranie ról organizatora i pomocniczego (tylko admin główny),
+ * - players.manage: Panel → Gracze, profile bez konta i dodawanie ich do sezonu (admin główny, organizator).
  */
 export type Action =
   | "admin.panel"
@@ -47,7 +48,8 @@ export type Action =
   | "shop.manage"
   | "leagues.manage"
   | "shops.create"
-  | "roles.manage";
+  | "roles.manage"
+  | "players.manage";
 
 /** Dzisiejsza data w strefie Europe/Warsaw, w formacie RRRR-MM-DD. */
 export function warsawToday(now: Date = new Date()): string {
@@ -96,6 +98,7 @@ const ROLES_FOR: Record<Action, readonly Role[]> = {
   "leagues.manage": ["main_admin", "organizer"],
   "shops.create": ["main_admin"],
   "roles.manage": ["main_admin"],
+  "players.manage": ["main_admin", "organizer"],
 };
 
 /** Czy użytkownik może wykonać akcję. Gość (null) nie może nic z listy. */

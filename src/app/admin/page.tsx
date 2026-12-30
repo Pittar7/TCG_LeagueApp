@@ -81,6 +81,10 @@ async function AdminTools() {
   if (leagueShops === "all" || leagueShops.length > 0) {
     items.push({ href: "/admin/leagues", title: t("tools.leagues"), text: t("tools.leaguesText") });
   }
+  const playerShops = await allowedShops("players.manage");
+  if (playerShops === "all" || playerShops.length > 0) {
+    items.push({ href: "/admin/players", title: t("tools.players"), text: t("tools.playersText") });
+  }
   if (await isAllowed("shops.create")) {
     items.push({ href: "/admin/shops", title: t("tools.shops"), text: t("tools.shopsText") });
   }

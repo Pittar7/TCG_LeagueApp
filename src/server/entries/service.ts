@@ -41,7 +41,9 @@ export type EntryErrorCode =
   | "spectator-confirm"
   | "own-entry"
   | "wrong-state"
-  | "note-required";
+  | "note-required"
+  | "starter-required"
+  | "not-managed";
 
 export class EntryError extends Error {
   constructor(readonly code: EntryErrorCode) {
@@ -66,6 +68,7 @@ export type EntryRow = {
   officialId: string | null;
   officialNick: string | null;
   seenAt: Date | null;
+  addedBy: string | null;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -87,6 +90,7 @@ function entryQuery(db: Db) {
       officialId: playerGameIds.officialId,
       officialNick: playerGameIds.officialNick,
       seenAt: seasonEntries.seenAt,
+      addedBy: seasonEntries.addedBy,
       createdAt: seasonEntries.createdAt,
       updatedAt: seasonEntries.updatedAt,
     })
@@ -159,7 +163,19 @@ export async function shopTermsFor(db: Db, shopId: string, profileId: string | n
   return { termsMd, version: shop.termsUpdatedAt, accepted: Boolean(acceptance) };
 }
 
-/** Talie dostępne w sezonie (wybrane, zgodne z zasadą, niezarchiwizowane). */
+/** Talie dostępne w sezonie (wybrane, zgodne z zasadą, niezarchiwizowane), z nazwami. */
+export async function seasonStarterOptions(db: Db, seasonId: string) {
+  const season = await getSeason(db, seasonId);
+  if (!season) return [];
+  const league = await getLeague(db, season.leagueId);
+  if (!league) return [];
+  const options = await startersForLeague(db, league);
+  return availableStarters(options, new Set(season.starterIds), season.starterPolicy).map((s) => ({
+    id: s.id,
+    name: s.name,
+  }));
+}
+
 async function seasonStarterIds(db: Db, seasonId: string, league: LeagueInfo) {
   const season = await getSeason(db, seasonId);
   if (!season) return new Set<string>();
@@ -289,6 +305,102 @@ export async function submitEntry(db: Db, input: SubmitEntryInput): Promise<stri
   }
 }
 
+export type AddEntryInput = {
+  seasonId: string;
+  profileId: string;
+  starterId: string;
+  officialId: string;
+  actorId: string;
+};
+
+/**
+ * Admin dodaje gracza bez konta do sezonu (Panel → Gracze). Gracz jest od razu zatwierdzony
+ * razem z talią startową, a kolekcja powstaje w tej samej transakcji. Profil musi należeć
+ * do sklepu ligi. Regulaminu nie akceptuje się za gracza: informuje go sklep (12.9).
+ */
+export async function addEntryByAdmin(db: Db, input: AddEntryInput): Promise<string> {
+  const { season, league } = await seasonWithLeague(db, input.seasonId);
+  if (!entriesOpen(season.status)) throw new EntryError("closed");
+  if (input.profileId === input.actorId) throw new EntryError("own-entry");
+
+  const [profile] = await db
+    .select({ managedByShopId: profiles.managedByShopId, authUserId: profiles.authUserId })
+    .from(profiles)
+    .where(eq(profiles.id, input.profileId));
+  if (!profile) throw new EntryError("not-found");
+  if (profile.authUserId || profile.managedByShopId !== league.shopId) {
+    throw new EntryError("not-managed");
+  }
+
+  const existing = await getMyEntry(db, season.id, input.profileId);
+  if (!canSubmit(existing)) throw new EntryError("already-entered");
+  if (!input.starterId) throw new EntryError("starter-required");
+  if (!(await seasonStarterIds(db, season.id, league)).has(input.starterId)) {
+    throw new EntryError("invalid-starter");
+  }
+  const officialId =
+    normalizeOfficialId(input.officialId) ??
+    (await getOfficialId(db, input.profileId, league.gameId))?.officialId ??
+    null;
+  if (!officialId) throw new EntryError("official-id-required");
+
+  try {
+    return await db.transaction(async (tx) => {
+      await tx
+        .insert(playerGameIds)
+        .values({ profileId: input.profileId, gameId: league.gameId, officialId })
+        .onConflictDoUpdate({
+          target: [playerGameIds.profileId, playerGameIds.gameId],
+          set: { officialId, updatedAt: new Date() },
+        });
+      const now = new Date();
+      const values = {
+        level: "candidate" as EntryLevel,
+        status: "approved" as EntryStatus,
+        decidedBy: input.actorId,
+        decidedAt: now,
+        decisionNote: null,
+        starterId: input.starterId,
+        starterStatus: "pending" as StarterChoiceStatus,
+        starterDecidedBy: null,
+        starterDecidedAt: null,
+        starterNote: null,
+        seenAt: now,
+        addedBy: input.actorId,
+        updatedAt: now,
+      };
+      let entryId: string;
+      if (existing) {
+        await tx.update(seasonEntries).set(values).where(eq(seasonEntries.id, existing.id));
+        entryId = existing.id;
+      } else {
+        const [row] = await tx
+          .insert(seasonEntries)
+          .values({ ...values, seasonId: season.id, profileId: input.profileId })
+          .returning({ id: seasonEntries.id });
+        entryId = row.id;
+      }
+      await tx.insert(auditLog).values({
+        actorId: input.actorId,
+        action: "entries.add-by-admin",
+        targetType: "season_entry",
+        targetId: entryId,
+        after: {
+          seasonId: season.id,
+          profileId: input.profileId,
+          starterId: input.starterId,
+          officialId,
+        },
+      });
+      await approveStarterTx(tx, { id: entryId, starterId: input.starterId }, input.actorId);
+      return entryId;
+    });
+  } catch (error) {
+    if (isUnique(error, "player_game_ids_official_key")) throw new EntryError("official-id-taken");
+    throw error;
+  }
+}
+
 /** Gracz wycofuje zgłoszenie, póki czeka na zatwierdzenie. */
 export async function withdrawEntry(db: Db, params: { entryId: string; profileId: string }) {
   const entry = await getEntry(db, params.entryId);
@@ -367,7 +479,11 @@ async function loadForDecision(db: Db, entryId: string, actorId: string) {
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
 /** Zatwierdza talię: kopia składu trafia do kolekcji, kandydat staje się graczem. */
-async function approveStarterTx(tx: Tx, entry: EntryRow, actorId: string) {
+async function approveStarterTx(
+  tx: Tx,
+  entry: Pick<EntryRow, "id" | "starterId">,
+  actorId: string,
+) {
   if (!entry.starterId) throw new EntryError("wrong-state");
   const cardsOfStarter = await tx
     .select({ cardId: starterCards.cardId, count: starterCards.count })

@@ -71,6 +71,13 @@
       "when": 1798615568233,
       "tag": "0009_league-archive",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798616489549,
+      "tag": "0010_players-without-account",
+      "breakpoints": true
     }
   ]
 }
