@@ -3,6 +3,8 @@
 import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 import {
+  adminReturnBoosterAction,
+  approveBoosterAction,
   confirmBoosterAction,
   returnBoosterAction,
   withdrawBoosterAction,
@@ -24,17 +26,27 @@ function Message({ state }: { state: BoosterActionState }) {
   return null;
 }
 
-/** Pasek świadka: przyklejony u dołu ekranu na telefonie. „Odeślij” wymaga komentarza. */
-export function WitnessBar({ id }: { id: string }) {
+/**
+ * Pasek decyzji: świadka („Potwierdź”) albo admina przy boosterze ponad limit („Zatwierdź”).
+ * Na telefonie przyklejony u dołu ekranu. „Odeślij” wymaga komentarza.
+ */
+export function WitnessBar({ id, mode = "witness" }: { id: string; mode?: "witness" | "admin" }) {
   const t = useTranslations("Boosters");
-  const [confirmState, confirm, confirming] = useActionState(confirmBoosterAction, null);
-  const [returnState, sendBack, returning] = useActionState(returnBoosterAction, null);
+  const admin = mode === "admin";
+  const [confirmState, confirm, confirming] = useActionState(
+    admin ? approveBoosterAction : confirmBoosterAction,
+    null,
+  );
+  const [returnState, sendBack, returning] = useActionState(
+    admin ? adminReturnBoosterAction : returnBoosterAction,
+    null,
+  );
   const [showReturn, setShowReturn] = useState(false);
   const state = returnState ?? confirmState;
 
   return (
     <div className={styles.bar}>
-      <p className={styles.question}>{t("witnessQuestion")}</p>
+      <p className={styles.question}>{admin ? t("adminQuestion") : t("witnessQuestion")}</p>
       {showReturn ? (
         <form onSubmit={keepFormValues(sendBack)} className={styles.returnForm}>
           <input type="hidden" name="id" value={id} />
@@ -63,7 +75,7 @@ export function WitnessBar({ id }: { id: string }) {
           <form onSubmit={keepFormValues(confirm)}>
             <input type="hidden" name="id" value={id} />
             <Button type="submit" disabled={confirming}>
-              {t("confirm")}
+              {admin ? t("approve") : t("confirm")}
             </Button>
           </form>
           <Button type="button" variant="secondary" onClick={() => setShowReturn(true)}>

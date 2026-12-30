@@ -3,7 +3,7 @@
 // Uprawnienia: właściciel zmienia swój wpis, świadkiem jest inny zatwierdzony gracz sezonu
 // albo admin sklepu (boosters.witness, sprawdza akcja serwera). Nikt nie poświadcza siebie.
 
-import { and, asc, desc, eq, inArray, ne, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, ne, or, sql } from "drizzle-orm";
 
 import {
   auditLog,
@@ -20,13 +20,28 @@ import {
   seasonEntries,
   seasonSets,
   seasons,
+  tournaments,
 } from "@/db/schema";
 import type { Db } from "@/server/card-import/repository";
 import { getGame } from "@/games/registry";
+import { warsawToday } from "@/server/auth/permissions";
 import type { SeasonStatus } from "@/server/seasons/rules";
+import {
+  REASON_TYPES,
+  adminCheck,
+  boosterCounter,
+  boosterPeriods,
+  periodOn,
+  type BoosterRules,
+  type Counter,
+  type Period,
+  type ReasonType,
+} from "./periods";
 import {
   MAX_PACKS,
   MAX_PHOTOS,
+  afterWitness,
+  awaitsAdmin,
   awaitsWitness,
   canEdit,
   checkCount,
@@ -49,7 +64,9 @@ export type BoosterErrorCode =
   | "wrong-state"
   | "own-booster"
   | "not-witness"
-  | "note-required";
+  | "not-approver"
+  | "note-required"
+  | "reason-required";
 
 export class BoosterError extends Error {
   constructor(readonly code: BoosterErrorCode) {
@@ -139,6 +156,115 @@ export async function cardsInSets(db: Db, setIds: string[]) {
   return [...result.values()];
 }
 
+// ── Limit i licznik (5.3, 12.57) ──────────────────────────────────────────────
+
+const createdDay = sql<string>`to_char(${boosterOpenings.createdAt} at time zone 'Europe/Warsaw', 'YYYY-MM-DD')`;
+
+async function seasonRules(db: Db | Tx, seasonId: string): Promise<BoosterRules | null> {
+  const [row] = await db
+    .select({
+      mode: seasons.boosterMode,
+      qty: seasons.boosterQty,
+      everyWeeks: seasons.boosterEveryWeeks,
+      startsOn: seasons.startsOn,
+      endsOn: seasons.endsOn,
+      createdDay: sql<string>`to_char(${seasons.createdAt} at time zone 'Europe/Warsaw', 'YYYY-MM-DD')`,
+    })
+    .from(seasons)
+    .where(eq(seasons.id, seasonId));
+  if (!row) return null;
+  return {
+    mode: row.mode,
+    qty: row.qty,
+    everyWeeks: row.everyWeeks,
+    seasonStart: row.startsOn ?? row.createdDay,
+    seasonEnd: row.endsOn,
+  };
+}
+
+/** Okresy sezonu wyliczone z zasad i terminów turniejów. */
+export async function seasonPeriods(db: Db | Tx, seasonId: string, today = warsawToday()) {
+  const rules = await seasonRules(db, seasonId);
+  if (!rules) return [];
+  const days = await db
+    .select({
+      date: sql<string>`to_char(${tournaments.startsAt} at time zone 'Europe/Warsaw', 'YYYY-MM-DD')`,
+      opensPeriod: tournaments.opensBoosterPeriod,
+    })
+    .from(tournaments)
+    .where(eq(tournaments.seasonId, seasonId));
+  return boosterPeriods(rules, days, today);
+}
+
+/** Niewycofane boostery zgłoszenia: dzień dodania i liczba boosterów, od najstarszych. */
+async function entryOpenings(db: Db | Tx, entryId: string) {
+  return db
+    .select({
+      id: boosterOpenings.id,
+      day: createdDay,
+      packs: boosterOpenings.packCount,
+      createdAt: boosterOpenings.createdAt,
+    })
+    .from(boosterOpenings)
+    .where(and(eq(boosterOpenings.entryId, entryId), ne(boosterOpenings.status, "withdrawn")))
+    .orderBy(asc(boosterOpenings.createdAt));
+}
+
+export type LimitState = {
+  counter: Counter;
+  /** Okres w dniu dodania (dla nowego boostera: dziś). */
+  period: Period | null;
+  /** Boostery gracza z tego okresu dodane wcześniej. */
+  packsInPeriod: number;
+};
+
+/**
+ * Licznik gracza i stan okresu dla boostera dodanego w podanym dniu.
+ * `exclude`: poprawiany booster (liczą się tylko boostery dodane przed nim).
+ */
+export async function limitState(
+  db: Db | Tx,
+  params: {
+    entryId: string;
+    seasonId: string;
+    day?: string;
+    exclude?: { id: string; createdAt: Date };
+  },
+): Promise<LimitState> {
+  const today = warsawToday();
+  const [periods, openings] = await Promise.all([
+    seasonPeriods(db, params.seasonId, today),
+    entryOpenings(db, params.entryId),
+  ]);
+  const day = params.day ?? today;
+  const period = periodOn(periods, day);
+  const earlier = params.exclude
+    ? openings.filter((o) => o.id !== params.exclude!.id && o.createdAt < params.exclude!.createdAt)
+    : openings;
+  const packsInPeriod = period
+    ? earlier
+        .filter((o) => o.day >= period.start && o.day <= period.end)
+        .reduce((sum, o) => sum + o.packs, 0)
+    : 0;
+  return {
+    counter: boosterCounter({ periods, today, openings }),
+    period,
+    packsInPeriod,
+  };
+}
+
+function cleanReason(
+  needsAdmin: boolean,
+  type: string | null | undefined,
+  note: string | null | undefined,
+) {
+  if (!needsAdmin) return { reasonType: null, reasonNote: null };
+  const reasonType = REASON_TYPES.find((r) => r === type);
+  const reasonNote = (note ?? "").trim().slice(0, 500);
+  if (!reasonType || reasonNote.length < 3) throw new BoosterError("reason-required");
+  return { reasonType: reasonType as ReasonType, reasonNote };
+}
+
 async function ownEntry(db: Db | Tx, entryId: string, profileId: string) {
   const [season] = (await boosterSeasons(db as Db, profileId)).filter((s) => s.entryId === entryId);
   if (!season) throw new BoosterError("no-season");
@@ -164,6 +290,8 @@ export type SaveBoosterInput = {
   packCount: number;
   cards: BoosterCardLine[];
   photos: NewPhoto[];
+  reasonType?: string | null;
+  reasonNote?: string | null;
   actorId: string;
 };
 
@@ -181,15 +309,33 @@ function validateShape(input: SaveBoosterInput, season: BoosterSeason, existingP
   return lines;
 }
 
-/** Nowy booster gracza: czeka na świadka. Zdjęcia są już zapisane w magazynie. */
+/**
+ * Nowy booster gracza: czeka na świadka. Zdjęcia są już zapisane w magazynie.
+ * Czy wymaga admina, liczymy w transakcji z blokadą na zgłoszenie gracza: dwa wpisy wysłane
+ * naraz nie przejdą oba jako „pierwsze w okresie”.
+ */
 export async function createBooster(db: Db, input: SaveBoosterInput): Promise<string> {
   const season = await ownEntry(db, input.entryId, input.actorId);
   const lines = validateShape(input, season, 0);
   await checkCards(db, input.setId, lines);
   return db.transaction(async (tx) => {
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${input.entryId}))`);
+    const limit = await limitState(tx, { entryId: input.entryId, seasonId: season.seasonId });
+    const check = adminCheck({
+      period: limit.period,
+      packsInPeriod: limit.packsInPeriod,
+      packCount: input.packCount,
+    });
+    const reason = cleanReason(check.needsAdmin, input.reasonType, input.reasonNote);
     const [row] = await tx
       .insert(boosterOpenings)
-      .values({ entryId: input.entryId, setId: input.setId, packCount: input.packCount })
+      .values({
+        entryId: input.entryId,
+        setId: input.setId,
+        packCount: input.packCount,
+        needsAdmin: check.needsAdmin,
+        ...reason,
+      })
       .returning({ id: boosterOpenings.id });
     await tx.insert(boosterCards).values(lines.map((l) => ({ openingId: row.id, ...l })));
     await tx
@@ -205,6 +351,8 @@ export async function createBooster(db: Db, input: SaveBoosterInput): Promise<st
         packCount: input.packCount,
         cards: totalCards(lines),
         photos: input.photos.length,
+        needsAdmin: check.needsAdmin,
+        ...reason,
       },
     });
     return row.id;
@@ -224,11 +372,27 @@ export async function updateBooster(db: Db, input: SaveBoosterInput & { id: stri
   );
   await checkCards(db, input.setId, lines);
   await db.transaction(async (tx) => {
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${opening.entryId}))`);
+    // Okres liczymy według dnia dodania wpisu, bez niego samego i bez boosterów dodanych po nim.
+    const limit = await limitState(tx, {
+      entryId: opening.entryId,
+      seasonId: opening.seasonId,
+      day: opening.createdDay,
+      exclude: { id: opening.id, createdAt: opening.createdAt },
+    });
+    const check = adminCheck({
+      period: limit.period,
+      packsInPeriod: limit.packsInPeriod,
+      packCount: input.packCount,
+    });
+    const reason = cleanReason(check.needsAdmin, input.reasonType, input.reasonNote);
     const [updated] = await tx
       .update(boosterOpenings)
       .set({
         setId: input.setId,
         packCount: input.packCount,
+        needsAdmin: check.needsAdmin,
+        ...reason,
         status: "pending_witness",
         returnNote: null,
         submittedAt: new Date(),
@@ -311,6 +475,13 @@ export type BoosterDetail = {
   witnessedAt: Date | null;
   returnNote: string | null;
   submittedAt: Date;
+  createdAt: Date;
+  createdDay: string;
+  needsAdmin: boolean;
+  reasonType: ReasonType | null;
+  reasonNote: string | null;
+  adminNickname: string | null;
+  adminAt: Date | null;
   cards: { cardId: string; name: string; count: number }[];
   totalCards: number;
   photos: { id: string; createdAt: Date }[];
@@ -339,6 +510,13 @@ export async function getBooster(db: Db | Tx, id: string): Promise<BoosterDetail
       witnessedAt: boosterOpenings.witnessedAt,
       returnNote: boosterOpenings.returnNote,
       submittedAt: boosterOpenings.submittedAt,
+      createdAt: boosterOpenings.createdAt,
+      createdDay,
+      needsAdmin: boosterOpenings.needsAdmin,
+      reasonType: boosterOpenings.reasonType,
+      reasonNote: boosterOpenings.reasonNote,
+      adminId: boosterOpenings.adminId,
+      adminAt: boosterOpenings.adminAt,
     })
     .from(boosterOpenings)
     .innerJoin(seasonEntries, eq(seasonEntries.id, boosterOpenings.entryId))
@@ -349,7 +527,11 @@ export async function getBooster(db: Db | Tx, id: string): Promise<BoosterDetail
     .innerJoin(cardSets, eq(cardSets.id, boosterOpenings.setId))
     .where(eq(boosterOpenings.id, id));
   if (!row) return null;
-  const [cardRows, photoRows, witness] = await Promise.all([
+  const nickOf = (profileId: string | null) =>
+    profileId
+      ? db.select({ nickname: profiles.nickname }).from(profiles).where(eq(profiles.id, profileId))
+      : Promise.resolve([]);
+  const [cardRows, photoRows, witness, admin] = await Promise.all([
     db
       .select({ cardId: boosterCards.cardId, name: cards.name, count: boosterCards.count })
       .from(boosterCards)
@@ -361,12 +543,8 @@ export async function getBooster(db: Db | Tx, id: string): Promise<BoosterDetail
       .from(boosterPhotos)
       .where(eq(boosterPhotos.openingId, id))
       .orderBy(asc(boosterPhotos.createdAt)),
-    row.witnessId
-      ? db
-          .select({ nickname: profiles.nickname })
-          .from(profiles)
-          .where(eq(profiles.id, row.witnessId))
-      : Promise.resolve([]),
+    nickOf(row.witnessId),
+    nickOf(row.adminId),
   ]);
   return {
     id: row.id,
@@ -387,6 +565,13 @@ export async function getBooster(db: Db | Tx, id: string): Promise<BoosterDetail
     witnessedAt: row.witnessedAt,
     returnNote: row.returnNote,
     submittedAt: row.submittedAt,
+    createdAt: row.createdAt,
+    createdDay: row.createdDay,
+    needsAdmin: row.needsAdmin,
+    reasonType: row.reasonType,
+    reasonNote: row.reasonNote,
+    adminNickname: admin[0]?.nickname ?? null,
+    adminAt: row.adminAt,
     witnessNickname: witness[0]?.nickname ?? null,
     cards: cardRows,
     totalCards: cardRows.reduce((s, c) => s + c.count, 0),
@@ -510,44 +695,163 @@ async function decisionChecks(db: Db, id: string, actorId: string, isShopAdmin: 
   return booster;
 }
 
-/** Świadek potwierdza: karty trafiają do kolekcji w tej samej transakcji. */
+type BoosterForGrants = Pick<BoosterDetail, "id" | "entryId" | "cards">;
+
+async function grantCards(tx: Tx, booster: BoosterForGrants, actorId: string) {
+  await tx.insert(collectionGrants).values(
+    booster.cards.map((c) => ({
+      entryId: booster.entryId,
+      cardId: c.cardId,
+      count: c.count,
+      source: "booster" as const,
+      sourceId: booster.id,
+      createdBy: actorId,
+    })),
+  );
+}
+
+/**
+ * Świadek potwierdza. Booster w limicie: karty trafiają do kolekcji w tej samej transakcji.
+ * Ponad limit: czeka na admina, chyba że świadek sam może zatwierdzać (zamyka oba kroki).
+ */
 export async function confirmBooster(
   db: Db,
-  params: { id: string; actorId: string; isShopAdmin: boolean },
-) {
+  params: { id: string; actorId: string; isShopAdmin: boolean; isApprover: boolean },
+): Promise<"approved" | "pending_admin"> {
   const booster = await decisionChecks(db, params.id, params.actorId, params.isShopAdmin);
+  const next = afterWitness(booster.needsAdmin, params.isApprover);
   await db.transaction(async (tx) => {
     // Warunek na status: druga decyzja w tej samej sprawie nic nie zmieni.
+    const now = new Date();
     const [row] = await tx
       .update(boosterOpenings)
       .set({
-        status: "approved",
+        status: next,
         witnessId: params.actorId,
-        witnessedAt: new Date(),
+        witnessedAt: now,
         returnNote: null,
-        updatedAt: new Date(),
+        ...(next === "approved" && booster.needsAdmin
+          ? { adminId: params.actorId, adminAt: now }
+          : {}),
+        updatedAt: now,
       })
       .where(and(eq(boosterOpenings.id, params.id), eq(boosterOpenings.status, "pending_witness")))
       .returning({ id: boosterOpenings.id });
     if (!row) throw new BoosterError("wrong-state");
-    await tx.insert(collectionGrants).values(
-      booster.cards.map((c) => ({
-        entryId: booster.entryId,
-        cardId: c.cardId,
-        count: c.count,
-        source: "booster" as const,
-        sourceId: booster.id,
-        createdBy: params.actorId,
-      })),
-    );
+    if (next === "approved") await grantCards(tx, booster, params.actorId);
     await tx.insert(auditLog).values({
       actorId: params.actorId,
       action: "boosters.confirm",
       targetType: "booster_opening",
       targetId: params.id,
-      after: { cards: booster.totalCards, asAdmin: params.isShopAdmin },
+      after: { cards: booster.totalCards, asAdmin: params.isShopAdmin, next },
     });
   });
+  return next;
+}
+
+async function adminChecks(db: Db, id: string, actorId: string) {
+  const booster = await getBooster(db, id);
+  if (!booster) throw new BoosterError("not-found");
+  if (booster.ownerId === actorId) throw new BoosterError("own-booster");
+  if (!awaitsAdmin(booster.status)) throw new BoosterError("wrong-state");
+  return booster;
+}
+
+/** Admin zatwierdza booster ponad limit (po świadku): karty trafiają do kolekcji. */
+export async function approveBooster(db: Db, params: { id: string; actorId: string }) {
+  const booster = await adminChecks(db, params.id, params.actorId);
+  await db.transaction(async (tx) => {
+    const now = new Date();
+    const [row] = await tx
+      .update(boosterOpenings)
+      .set({ status: "approved", adminId: params.actorId, adminAt: now, updatedAt: now })
+      .where(and(eq(boosterOpenings.id, params.id), eq(boosterOpenings.status, "pending_admin")))
+      .returning({ id: boosterOpenings.id });
+    if (!row) throw new BoosterError("wrong-state");
+    await grantCards(tx, booster, params.actorId);
+    await tx.insert(auditLog).values({
+      actorId: params.actorId,
+      action: "boosters.approve",
+      targetType: "booster_opening",
+      targetId: params.id,
+      after: { cards: booster.totalCards, packCount: booster.packCount },
+    });
+  });
+}
+
+/** Admin odsyła booster ponad limit do poprawy, z komentarzem. Gracz wysyła go od nowa. */
+export async function adminReturnBooster(
+  db: Db,
+  params: { id: string; actorId: string; note: string },
+) {
+  const note = params.note.trim();
+  if (note.length < 3) throw new BoosterError("note-required");
+  await adminChecks(db, params.id, params.actorId);
+  await db.transaction(async (tx) => {
+    const [row] = await tx
+      .update(boosterOpenings)
+      .set({ status: "returned", returnNote: note.slice(0, 500), updatedAt: new Date() })
+      .where(and(eq(boosterOpenings.id, params.id), eq(boosterOpenings.status, "pending_admin")))
+      .returning({ id: boosterOpenings.id });
+    if (!row) throw new BoosterError("wrong-state");
+    await tx.insert(auditLog).values({
+      actorId: params.actorId,
+      action: "boosters.admin-return",
+      targetType: "booster_opening",
+      targetId: params.id,
+      after: { note },
+    });
+  });
+}
+
+/** Boostery czekające na admina w sklepach użytkownika (bez jego własnych). */
+export async function boostersToApprove(
+  db: Db,
+  profileId: string,
+  shops: "all" | string[],
+): Promise<BoosterListItem[]> {
+  if (shops !== "all" && shops.length === 0) return [];
+  return listQuery(db)
+    .where(
+      and(
+        eq(boosterOpenings.status, "pending_admin"),
+        ne(seasonEntries.profileId, profileId),
+        shops === "all" ? undefined : inArray(leagues.shopId, shops),
+      ),
+    )
+    .orderBy(asc(boosterOpenings.submittedAt));
+}
+
+export async function approvalCount(db: Db, profileId: string, shops: "all" | string[]) {
+  if (shops !== "all" && shops.length === 0) return 0;
+  const [row] = await db
+    .select({ n: count() })
+    .from(boosterOpenings)
+    .innerJoin(seasonEntries, eq(seasonEntries.id, boosterOpenings.entryId))
+    .innerJoin(seasons, eq(seasons.id, seasonEntries.seasonId))
+    .innerJoin(leagues, eq(leagues.id, seasons.leagueId))
+    .where(
+      and(
+        eq(boosterOpenings.status, "pending_admin"),
+        ne(seasonEntries.profileId, profileId),
+        shops === "all" ? undefined : inArray(leagues.shopId, shops),
+      ),
+    );
+  return row.n;
+}
+
+/** Inne boostery gracza z okresu tego boostera (dla admina przy decyzji). */
+export async function boostersInSamePeriod(db: Db, booster: BoosterDetail) {
+  const periods = await seasonPeriods(db, booster.seasonId);
+  const period = periodOn(periods, booster.createdDay);
+  const openings = await entryOpenings(db, booster.entryId);
+  return {
+    period,
+    others: openings.filter(
+      (o) => o.id !== booster.id && period && o.day >= period.start && o.day <= period.end,
+    ),
+  };
 }
 
 /** Świadek odsyła do poprawy z komentarzem widocznym dla gracza. */

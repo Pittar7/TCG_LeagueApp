@@ -106,7 +106,9 @@
         "roles": "Roles",
         "rolesText": "Organizers and helper admins.",
         "players": "Players",
-        "playersText": "Shop players and players without an account."
+        "playersText": "Shop players and players without an account.",
+        "tournaments": "Tournaments",
+        "tournamentsText": "Tournament dates and booster periods."
       },
       "noTools": "There are no tools for your role yet. They will come with seasons and boosters."
     },
@@ -618,8 +620,17 @@
       "invalid-sets": "A set outside this league's game was selected.",
       "invalid-starters": "A deck this league can't use was selected.",
       "access-denied": "You don't have permission for this league's seasons.",
-      "unexpected": "Something went wrong. Details are in the terminal."
-    }
+      "unexpected": "Something went wrong. Details are in the terminal.",
+      "invalid-booster-rules": "Boosters per period: 1–10, period length: 1–12 weeks."
+    },
+    "boosterRules": "Boosters",
+    "boosterRulesHint": "How many boosters a player is entitled to. A change recalculates the counter for past periods too.",
+    "boosterModes": {
+      "per_tournament": "Per tournament: period from a tournament to the day before the next one",
+      "every_weeks": "Every few weeks from the season start"
+    },
+    "boosterQty": "Boosters per period",
+    "boosterEveryWeeks": "Period length in weeks (“every few weeks” mode)"
   },
   "Leagues": {
     "loading": "Loading…",
@@ -762,7 +773,8 @@
       "access-denied": "You don't have permission for this decision.",
       "unexpected": "Something went wrong. Details are in the terminal."
     },
-    "addedByAdmin": "added by an admin"
+    "addedByAdmin": "added by an admin",
+    "boostersTitle": "Boosters to approve ({count})"
   },
   "ShopAdmin": {
     "title": "Store",
@@ -1156,7 +1168,8 @@
       "pending_witness": "waiting for witness",
       "returned": "sent back",
       "approved": "confirmed",
-      "withdrawn": "withdrawn"
+      "withdrawn": "withdrawn",
+      "pending_admin": "waiting for admin"
     },
     "returnedWith": "Sent back with a comment:",
     "confirmedBy": "Confirmed by {nick}, {date}. The cards are in the collection.",
@@ -1181,7 +1194,9 @@
     "done": {
       "confirmed": "Confirmed. The cards went to the player's collection.",
       "returned": "Sent back. The player will see your comment.",
-      "withdrawn": "Booster withdrawn."
+      "withdrawn": "Booster withdrawn.",
+      "to-admin": "Confirmed. The booster is over the limit, so it still waits for an admin's approval.",
+      "approved": "Approved. The cards went to the player's collection."
     },
     "historyTitle": "History",
     "events": {
@@ -1189,7 +1204,9 @@
       "update": "{nick} fixed the booster",
       "withdraw": "{nick} withdrew the booster",
       "confirm": "{nick} confirmed the booster as witness",
-      "return": "{nick} sent the booster back"
+      "return": "{nick} sent the booster back",
+      "approve": "{nick} approved the booster over the limit",
+      "admin-return": "{nick} (admin) sent the booster back"
     },
     "toWitnessTitle": "To witness ({count})",
     "toWitnessEmpty": "Nobody is waiting for a witness right now.",
@@ -1211,7 +1228,67 @@
       "wrong-state": "This booster was already decided. Refresh the page.",
       "own-booster": "You can't witness your own booster.",
       "not-witness": "You can't be a witness for this booster.",
-      "note-required": "Write what needs fixing (at least 3 characters)."
+      "note-required": "Write what needs fixing (at least 3 characters).",
+      "not-approver": "You can't approve boosters in this shop.",
+      "reason-required": "This booster is over the limit: pick a reason type and describe it."
+    },
+    "counter": "Bought {bought} / {entitled} · you can buy {available} more",
+    "counterDetails": "Started periods: {periods}.",
+    "currentPeriod": "Current period {start} – {end} ({qty, plural, one {# booster} other {# boosters}}).",
+    "noCurrentPeriod": "No period is running now: a booster will be a backlog one and go to an admin.",
+    "nextPeriod": "Next period from {date}.",
+    "needsAdminBacklog": "No period is running now. This booster needs a reason and an admin's approval.",
+    "needsAdminExtra": "This is another booster in this period or several at once. It needs a reason and an admin's approval.",
+    "reasons": {
+      "backlog": "Backlog",
+      "extra": "Extra",
+      "other": "Other"
+    },
+    "reasonNote": "Reason (required)",
+    "reasonPlaceholder": "e.g. backlog boosters from previous weeks",
+    "needReason": "Pick a reason type and describe it (at least 3 characters).",
+    "overLimit": "Over the limit",
+    "witnessedWaitingAdmin": "Witness {nick} confirmed the photos. The booster waits for an admin's approval.",
+    "ownerCounter": "Player's counter: bought {bought} / {entitled}.",
+    "samePeriod": "Period {start} – {end}: the player's other boosters in this period: {count}.",
+    "noPeriod": "Booster added outside a period (backlog).",
+    "approvedBy": "Approved by admin {nick}.",
+    "adminQuestion": "Booster over the limit. Do you agree to add the cards to the collection?",
+    "approve": "Approve",
+    "toApproveTitle": "Waiting for an admin ({count})",
+    "toApproveEmpty": "No booster waits for an admin's approval."
+  },
+  "TournamentsAdmin": {
+    "title": "Tournaments",
+    "lead": "Season tournament dates. A tournament with “New booster” opens a new booster period until the day before the next such tournament.",
+    "loading": "Loading tournaments…",
+    "noSeasons": "There are no seasons to add tournaments to.",
+    "newTitle": "New tournament",
+    "season": "Season",
+    "day": "Date",
+    "time": "Time",
+    "name": "Name (optional)",
+    "namePlaceholder": "e.g. Thursday tournament",
+    "opensPeriod": "New booster",
+    "confirm": "I understand: this change recalculates booster periods, and the season already has boosters added from that day",
+    "create": "Add tournament",
+    "none": "This season has no tournaments yet.",
+    "modeTournament": "Rule: {qty, plural, one {# booster} other {# boosters}} per period between tournaments.",
+    "modeWeeks": "Rule: {qty, plural, one {# booster} other {# boosters}} every {weeks, plural, one {week} other {# weeks}}.",
+    "periodsCount": "Started periods: {count}.",
+    "opensYes": "new booster",
+    "opensNo": "no new booster",
+    "edit": "Change or delete",
+    "save": "Save",
+    "delete": "Delete tournament",
+    "done": "Saved.",
+    "errors": {
+      "access-denied": "You don't have permission for this.",
+      "unexpected": "Something went wrong. Try again.",
+      "not-found": "This tournament no longer exists. Refresh the page.",
+      "invalid-date": "Enter a valid date and time.",
+      "season-finished": "You can't add tournaments to a finished season.",
+      "confirm-needed": "The season already has boosters added from that day, and this change recalculates their periods. Tick “I understand” and save again."
     }
   }
 }

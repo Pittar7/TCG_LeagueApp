@@ -11,8 +11,15 @@ import { getDb } from "@/db";
 import { getGame } from "@/games/registry";
 import { isAllowed } from "@/server/admin-access";
 import { getCurrentUser } from "@/server/auth/current-user";
-import { awaitsWitness, canEdit, checkCount } from "@/server/boosters/rules";
-import { boosterHistory, canView, canWitness, getBooster } from "@/server/boosters/service";
+import { awaitsAdmin, awaitsWitness, canEdit, checkCount } from "@/server/boosters/rules";
+import {
+  boosterHistory,
+  boostersInSamePeriod,
+  canView,
+  canWitness,
+  getBooster,
+  limitState,
+} from "@/server/boosters/service";
 import styles from "./page.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -39,7 +46,7 @@ export default async function BoosterPage({
   );
 }
 
-const DONE = ["confirmed", "returned", "withdrawn"] as const;
+const DONE = ["confirmed", "to-admin", "approved", "returned", "withdrawn"] as const;
 
 async function BoosterDetail({
   id,
@@ -64,6 +71,15 @@ async function BoosterDetail({
   const own = booster.ownerId === user.profileId;
   const witness =
     awaitsWitness(booster.status) && (await canWitness(db, booster, user.profileId, isShopAdmin));
+  const isApprover = await isAllowed("boosters.approve", { shopId: booster.shopId });
+  const adminDecides = awaitsAdmin(booster.status) && isApprover && !own;
+  // Przy decyzji admina: licznik gracza i jego inne boostery z tego samego okresu
+  const adminContext = adminDecides
+    ? {
+        limit: await limitState(db, { entryId: booster.entryId, seasonId: booster.seasonId }),
+        same: await boostersInSamePeriod(db, booster),
+      }
+    : null;
   const size = getGame(booster.gameSlug)?.boosterSize ?? { min: 1, max: 99 };
   const countState = checkCount(booster.totalCards, booster.packCount, size);
   const history = await boosterHistory(db, booster.id);
@@ -71,7 +87,7 @@ async function BoosterDetail({
   const doneKey = DONE.find((d) => d === doneValue);
 
   return (
-    <article className={`${styles.page} ${witness ? styles.withBar : ""}`}>
+    <article className={`${styles.page} ${witness || adminDecides ? styles.withBar : ""}`}>
       {(await sent) && own && (
         <p role="status" className={styles.sent}>
           {t("sentInfo")}
@@ -99,6 +115,53 @@ async function BoosterDetail({
           <p className={styles.returnNote}>
             <strong>{t("returnedWith")}</strong> {booster.returnNote}
           </p>
+        )}
+        {booster.needsAdmin && (
+          <p className={styles.reason}>
+            <strong>
+              {t("overLimit")}
+              {booster.reasonType && `: ${t(`reasons.${booster.reasonType}`)}`}
+            </strong>
+            {booster.reasonNote && <> „{booster.reasonNote}”</>}
+          </p>
+        )}
+        {booster.status === "pending_admin" && booster.witnessNickname && (
+          <p className={styles.muted}>
+            {t("witnessedWaitingAdmin", { nick: booster.witnessNickname })}
+          </p>
+        )}
+        {adminContext && (
+          <div className={styles.adminContext}>
+            <p>
+              {t("ownerCounter", {
+                bought: adminContext.limit.counter.bought,
+                entitled: adminContext.limit.counter.entitled,
+              })}
+            </p>
+            <p className={styles.muted}>
+              {adminContext.same.period
+                ? t("samePeriod", {
+                    start: adminContext.same.period.start,
+                    end: adminContext.same.period.end,
+                    count: adminContext.same.others.length,
+                  })
+                : t("noPeriod")}
+            </p>
+            {adminContext.same.others.length > 0 && (
+              <ul className={styles.sameList}>
+                {adminContext.same.others.map((o) => (
+                  <li key={o.id}>
+                    <Link href={`/cards/boosters/${o.id}`}>
+                      {o.day} · {t("packs", { count: o.packs })}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+        {booster.status === "approved" && booster.adminNickname && booster.needsAdmin && (
+          <p className={styles.muted}>{t("approvedBy", { nick: booster.adminNickname })}</p>
         )}
         {booster.status === "approved" && booster.witnessNickname && (
           <p className={styles.muted}>
@@ -137,6 +200,7 @@ async function BoosterDetail({
             ))}
           </ul>
           {witness && <WitnessBar id={booster.id} />}
+          {adminDecides && <WitnessBar id={booster.id} mode="admin" />}
         </section>
       </div>
 

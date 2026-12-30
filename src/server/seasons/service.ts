@@ -1,6 +1,7 @@
 // Sezony lig: odczyt dla wszystkich i zapis dla adminów. Każdy zapis trafia do logu zmian.
 // Uprawnienia sprawdzają akcje serwera (seasons.manage w sklepie ligi).
 
+import type { BoosterMode } from "@/server/boosters/periods";
 import { and, asc, desc, eq, inArray, or, isNull } from "drizzle-orm";
 
 import {
@@ -35,7 +36,8 @@ export type SeasonErrorCode =
   | "open-season-exists"
   | "reason-required"
   | "invalid-sets"
-  | "invalid-starters";
+  | "invalid-starters"
+  | "invalid-booster-rules";
 
 export class SeasonError extends Error {
   constructor(readonly code: SeasonErrorCode) {
@@ -118,6 +120,9 @@ export type SeasonRow = {
   endsOn: string | null;
   starterPolicy: StarterPolicy;
   requireOfficialDeckRules: boolean;
+  boosterMode: BoosterMode;
+  boosterQty: number;
+  boosterEveryWeeks: number;
   rulesMd: string;
   createdAt: Date;
   updatedAt: Date;
@@ -133,6 +138,9 @@ const seasonColumns = {
   endsOn: seasons.endsOn,
   starterPolicy: seasons.starterPolicy,
   requireOfficialDeckRules: seasons.requireOfficialDeckRules,
+  boosterMode: seasons.boosterMode,
+  boosterQty: seasons.boosterQty,
+  boosterEveryWeeks: seasons.boosterEveryWeeks,
   rulesMd: seasons.rulesMd,
   createdAt: seasons.createdAt,
   updatedAt: seasons.updatedAt,
@@ -220,6 +228,9 @@ export type SaveSeasonInput = {
   endsOn: string;
   starterPolicy: StarterPolicy;
   requireOfficialDeckRules: boolean;
+  boosterMode: BoosterMode;
+  boosterQty: number;
+  boosterEveryWeeks: number;
   rulesMd: string;
   setIds: string[];
   starterIds: string[];
@@ -246,6 +257,16 @@ export async function saveSeason(db: Db, input: SaveSeasonInput): Promise<string
   if (startsOn === undefined || endsOn === undefined) throw new SeasonError("invalid-dates");
   if (startsOn && endsOn && startsOn > endsOn) throw new SeasonError("invalid-dates");
   if (!SUPPORTED_FORMATS.includes(input.format)) throw new SeasonError("format-unsupported");
+  if (
+    !Number.isInteger(input.boosterQty) ||
+    input.boosterQty < 1 ||
+    input.boosterQty > 10 ||
+    !Number.isInteger(input.boosterEveryWeeks) ||
+    input.boosterEveryWeeks < 1 ||
+    input.boosterEveryWeeks > 12
+  ) {
+    throw new SeasonError("invalid-booster-rules");
+  }
 
   const league = await getLeague(db, input.leagueId);
   if (!league) throw new SeasonError("not-found");
@@ -272,6 +293,9 @@ export async function saveSeason(db: Db, input: SaveSeasonInput): Promise<string
     endsOn,
     starterPolicy: input.starterPolicy,
     requireOfficialDeckRules: input.requireOfficialDeckRules,
+    boosterMode: input.boosterMode,
+    boosterQty: input.boosterQty,
+    boosterEveryWeeks: input.boosterEveryWeeks,
     rulesMd: input.rulesMd.slice(0, 20000),
   };
 

@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/PageHeader/PageHeader";
 import { getDb } from "@/db";
 import { allowedShops, isAllowed } from "@/server/admin-access";
 import { getCurrentUser } from "@/server/auth/current-user";
+import { approvalCount } from "@/server/boosters/service";
 import { pendingCounts } from "@/server/entries/service";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -66,11 +67,24 @@ async function AdminTools() {
   if (entryShops === "all" || entryShops.length > 0) {
     const user = await getCurrentUser();
     const counts = await pendingCounts(getDb(), entryShops, user!.profileId);
-    const total = counts.entries + counts.starters + counts.spectators;
+    const boosters = await approvalCount(
+      getDb(),
+      user!.profileId,
+      await allowedShops("boosters.approve"),
+    );
+    const total = counts.entries + counts.starters + counts.spectators + boosters;
     items.unshift({
       href: "/admin/entries",
       title: total > 0 ? t("tools.entriesCount", { count: total }) : t("tools.entries"),
       text: t("tools.entriesText"),
+    });
+  }
+  const tournamentShops = await allowedShops("tournaments.manage");
+  if (tournamentShops === "all" || tournamentShops.length > 0) {
+    items.push({
+      href: "/admin/tournaments",
+      title: t("tools.tournaments"),
+      text: t("tools.tournamentsText"),
     });
   }
   const shopShops = await allowedShops("shop.manage");

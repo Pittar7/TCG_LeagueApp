@@ -19,6 +19,8 @@ import {
 } from "@/server/boosters/rules";
 import {
   BoosterError,
+  adminReturnBooster,
+  approveBooster,
   confirmBooster,
   createBooster,
   getBooster,
@@ -104,6 +106,8 @@ export async function saveBoosterAction(
       packCount: Number(text(formData, "packCount")),
       cards: parseCards(text(formData, "cards")),
       photos,
+      reasonType: text(formData, "reasonType") || null,
+      reasonNote: text(formData, "reasonNote") || null,
       actorId: user.profileId,
     };
     if (existing) {
@@ -141,7 +145,8 @@ async function asWitness(formData: FormData) {
   const booster = await getBooster(getDb(), text(formData, "id"));
   if (!booster) throw new BoosterError("not-found");
   const isShopAdmin = await isAllowed("boosters.witness", { shopId: booster.shopId });
-  return { user, booster, isShopAdmin };
+  const isApprover = await isAllowed("boosters.approve", { shopId: booster.shopId });
+  return { user, booster, isShopAdmin, isApprover };
 }
 
 export async function confirmBoosterAction(
@@ -149,19 +154,22 @@ export async function confirmBoosterAction(
   formData: FormData,
 ): Promise<BoosterActionState> {
   const id = text(formData, "id");
+  let done: string;
   try {
     const ctx = await asWitness(formData);
     if (!ctx) return { status: "failed", code: "sign-in" };
-    await confirmBooster(getDb(), {
+    const next = await confirmBooster(getDb(), {
       id: ctx.booster.id,
       actorId: ctx.user.profileId,
       isShopAdmin: ctx.isShopAdmin,
+      isApprover: ctx.isApprover,
     });
+    done = next === "approved" ? "confirmed" : "to-admin";
   } catch (error) {
     return fail(error);
   }
-  revalidatePath("/cards", "layout");
-  redirect(`/cards/boosters/${id}?done=confirmed`);
+  revalidatePath("/", "layout");
+  redirect(`/cards/boosters/${id}?done=${done}`);
 }
 
 export async function returnBoosterAction(
@@ -181,6 +189,54 @@ export async function returnBoosterAction(
   } catch (error) {
     return fail(error);
   }
-  revalidatePath("/cards", "layout");
+  revalidatePath("/", "layout");
+  redirect(`/cards/boosters/${id}?done=returned`);
+}
+
+/** Admin sklepu (boosters.approve) zatwierdza booster ponad limit albo odsyła go z komentarzem. */
+async function asApprover(formData: FormData) {
+  const user = await getCurrentUser();
+  if (!user) return null;
+  const booster = await getBooster(getDb(), text(formData, "id"));
+  if (!booster) throw new BoosterError("not-found");
+  if (!(await isAllowed("boosters.approve", { shopId: booster.shopId }))) {
+    throw new BoosterError("not-approver");
+  }
+  return { user, booster };
+}
+
+export async function approveBoosterAction(
+  _state: BoosterActionState,
+  formData: FormData,
+): Promise<BoosterActionState> {
+  const id = text(formData, "id");
+  try {
+    const ctx = await asApprover(formData);
+    if (!ctx) return { status: "failed", code: "sign-in" };
+    await approveBooster(getDb(), { id: ctx.booster.id, actorId: ctx.user.profileId });
+  } catch (error) {
+    return fail(error);
+  }
+  revalidatePath("/", "layout");
+  redirect(`/cards/boosters/${id}?done=approved`);
+}
+
+export async function adminReturnBoosterAction(
+  _state: BoosterActionState,
+  formData: FormData,
+): Promise<BoosterActionState> {
+  const id = text(formData, "id");
+  try {
+    const ctx = await asApprover(formData);
+    if (!ctx) return { status: "failed", code: "sign-in" };
+    await adminReturnBooster(getDb(), {
+      id: ctx.booster.id,
+      actorId: ctx.user.profileId,
+      note: text(formData, "note"),
+    });
+  } catch (error) {
+    return fail(error);
+  }
+  revalidatePath("/", "layout");
   redirect(`/cards/boosters/${id}?done=returned`);
 }

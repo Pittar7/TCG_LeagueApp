@@ -163,6 +163,17 @@ describe("ligi, sklepy, role", () => {
     expect(can(organizer, "players.manage", TODAY, { shopId: "a" })).toBe(true);
     expect(can(organizer, "players.manage", TODAY, { shopId: "b" })).toBe(false);
     expect(can(organizer, "shops.create", TODAY)).toBe(false);
+    expect(can(organizer, "tournaments.manage", TODAY, { shopId: "a" })).toBe(true);
+    expect(
+      can(user([grant({ role: "helper", shopId: "a" })]), "tournaments.manage", TODAY, {
+        shopId: "a",
+      }),
+    ).toBe(false);
+    expect(
+      can(user([grant({ role: "helper", shopId: "a" })]), "boosters.approve", TODAY, {
+        shopId: "a",
+      }),
+    ).toBe(true);
     expect(
       can(user([grant({ role: "helper", shopId: "a" })]), "boosters.witness", TODAY, {
         shopId: "a",
