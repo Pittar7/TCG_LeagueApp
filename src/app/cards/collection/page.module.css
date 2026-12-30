@@ -59,12 +59,14 @@
 
 .ownField {
   display: grid;
-  gap: var(--space-1);
-  max-width: 20rem;
-  font-weight: 700;
+  min-width: 0;
 }
 
+/* Posiadanie: wyróżnione, bo to najważniejszy filtr kolekcji */
 .select {
+  width: 100%;
+  border-color: var(--color-primary) !important;
+  font-weight: 700 !important;
   min-height: var(--tap-min);
   padding: var(--space-2) var(--space-3);
   border: var(--border-width) solid var(--color-border);
@@ -72,4 +74,45 @@
   background: var(--color-bg);
   color: var(--color-text);
   font-weight: 400;
+}
+
+.compare {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.compareTitle {
+  font-size: var(--text-lg);
+}
+
+.ok {
+  font-weight: 700;
+}
+
+.missingBox {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-inline-start: var(--focus-width) solid var(--color-warning);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.missingTitle {
+  font-weight: 700;
+}
+
+.missingList {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  columns: 20rem auto;
+}
+
+.endCompare {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
 }

@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import { Button } from "@/components/Button/Button";
+import { MultiSelect } from "@/components/MultiSelect/MultiSelect";
 import styles from "./CardFilters.module.css";
 
 type Option = { value: string; label: string };
@@ -25,7 +26,7 @@ type Props = {
     rarities: string[];
     cost: string | null;
     set: string | null;
-    subtype: string;
+    subtypes: string[];
     sort: string;
     view: string;
   };
@@ -72,7 +73,6 @@ export function CardFilters({
   const [pending, startTransition] = useTransition();
   const [collapsed, setCollapsed] = useState(true);
   const panelId = useId();
-  const subtypeListId = useId();
 
   useEffect(() => () => clearTimeout(typingTimer.current), []);
 
@@ -93,6 +93,8 @@ export function CardFilters({
 
   function onChange(event: FormEvent<HTMLFormElement>) {
     const target = event.target as HTMLInputElement;
+    // Pole „Szukaj…” w rozwijanych listach tylko zawęża listę, nie zmienia wyniku.
+    if (target.dataset.ignore !== undefined) return;
     clearTimeout(typingTimer.current);
     if (target.type === "search" || target.type === "text") {
       typingTimer.current = setTimeout(apply, TYPING_DELAY);
@@ -168,55 +170,57 @@ export function CardFilters({
       </div>
 
       <div id={panelId} className={styles.panel} data-collapsed={collapsed ? "true" : "false"}>
-        {extra}
-        <CheckGroup legend={t("color")} name="color" options={colors} selected={values.colors} />
-        <CheckGroup legend={t("type")} name="type" options={types} selected={values.types} />
-        <CheckGroup
-          legend={t("rarity")}
-          name="rarity"
-          options={rarities}
-          selected={values.rarities}
-        />
-
-        <div className={styles.selects}>
+        <div className={styles.row}>
+          {extra}
+          <MultiSelect
+            name="color"
+            label={t("color")}
+            options={colors}
+            selected={values.colors}
+            onChange={apply}
+          />
+          <MultiSelect
+            name="type"
+            label={t("type")}
+            options={types}
+            selected={values.types}
+            onChange={apply}
+          />
+          <MultiSelect
+            name="rarity"
+            label={t("rarity")}
+            options={rarities}
+            selected={values.rarities}
+            onChange={apply}
+          />
+          <MultiSelect
+            name="subtype"
+            label={t("subtype")}
+            options={subtypes.map((s) => ({ value: s, label: s }))}
+            selected={values.subtypes}
+            onChange={apply}
+          />
           <label className={styles.field}>
-            <span>{t("cost")}</span>
+            <span className="sr-only">{t("cost")}</span>
             <select name="cost" defaultValue={values.cost ?? ""} className={styles.input}>
-              <option value="">{t("any")}</option>
+              <option value="">{t("costAny")}</option>
               {costs.map((o) => (
                 <option key={o.value} value={o.value}>
-                  {o.label}
+                  {t("costValue", { cost: o.label })}
                 </option>
               ))}
             </select>
           </label>
           <label className={styles.field}>
-            <span>{t("set")}</span>
+            <span className="sr-only">{t("set")}</span>
             <select name="set" defaultValue={values.set ?? ""} className={styles.input}>
-              <option value="">{t("any")}</option>
+              <option value="">{t("setAny")}</option>
               {sets.map((o) => (
                 <option key={o.value} value={o.value}>
                   {o.label}
                 </option>
               ))}
             </select>
-          </label>
-          <label className={styles.field}>
-            <span>{t("subtype")}</span>
-            <input
-              type="text"
-              name="subtype"
-              list={subtypeListId}
-              defaultValue={values.subtype}
-              placeholder={t("subtypePlaceholder")}
-              className={styles.input}
-              autoComplete="off"
-            />
-            <datalist id={subtypeListId}>
-              {subtypes.map((s) => (
-                <option key={s} value={s} />
-              ))}
-            </datalist>
           </label>
         </div>
 
@@ -240,36 +244,5 @@ export function CardFilters({
         <input key={name} type="hidden" name={name} value={value} data-keep />
       ))}
     </form>
-  );
-}
-
-function CheckGroup({
-  legend,
-  name,
-  options,
-  selected,
-}: {
-  legend: string;
-  name: string;
-  options: Option[];
-  selected: string[];
-}) {
-  return (
-    <fieldset className={styles.group}>
-      <legend>{legend}</legend>
-      <div className={styles.chips}>
-        {options.map((o) => (
-          <label key={o.value} className={styles.chip}>
-            <input
-              type="checkbox"
-              name={name}
-              value={o.value}
-              defaultChecked={selected.includes(o.value)}
-            />
-            <span>{o.label}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
   );
 }

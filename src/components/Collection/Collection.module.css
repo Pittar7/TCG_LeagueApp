@@ -32,8 +32,8 @@
 
 .panel {
   display: grid;
-  gap: var(--space-4);
-  padding: var(--space-4);
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
@@ -57,25 +57,45 @@
   font-size: var(--text-md);
 }
 
-.bars {
+/* Kafelki postępu: telefon 2 × 2, szerzej 4 obok siebie */
+.tiles {
   display: grid;
-  gap: var(--space-3);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
 }
 
-.bar {
+.tile {
   display: grid;
   gap: var(--space-1);
+  align-content: start;
+  min-width: 0;
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
 }
 
-.barHead {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-2);
+.tileLabel {
+  overflow-wrap: anywhere;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.tileValue {
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.tileTotal {
+  color: var(--color-text-muted);
+  font-size: var(--text-md);
+  font-weight: 400;
 }
 
 .progress {
   width: 100%;
-  height: 0.75rem;
+  height: 0.4rem;
   accent-color: var(--color-primary);
 }
 
@@ -84,16 +104,15 @@
   font-size: var(--text-sm);
 }
 
-.myColors {
+.more {
   display: grid;
-  gap: var(--space-3);
-  padding-block-start: var(--space-3);
-  border-block-start: var(--border-width) solid var(--color-border);
+  gap: var(--space-1);
 }
 
 .colorsForm {
   display: grid;
   gap: var(--space-2);
+  padding-block: var(--space-2);
 }
 
 .colorsField {
@@ -172,8 +191,32 @@
 }
 
 @media (min-width: 40rem) {
-  .bars,
   .detailGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+@media (min-width: 64rem) {
+  .tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.deckPicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 700;
+}
+
+.deckSelect {
+  min-width: min(100%, 16rem);
+  min-height: var(--tap-min);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-weight: 400;
 }

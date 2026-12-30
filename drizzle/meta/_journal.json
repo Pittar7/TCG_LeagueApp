@@ -57,6 +57,13 @@
       "when": 1798586759012,
       "tag": "0007_my-colors",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798614158070,
+      "tag": "0008_decks",
+      "breakpoints": true
     }
   ]
 }

@@ -8,3 +8,4 @@ export * from "./cards";
 export * from "./starters";
 export * from "./seasons";
 export * from "./entries";
+export * from "./decks";
