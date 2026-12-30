@@ -50,6 +50,7 @@ export async function BoosterEditorLoader(
 
   return (
     <BoosterEditor
+      profileId={user.profileId}
       seasons={seasons.map((s) => ({
         entryId: s.entryId,
         label: `${s.leagueName}: ${s.seasonName}`,

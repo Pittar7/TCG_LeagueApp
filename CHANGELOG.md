@@ -99,6 +99,8 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 - Zatwierdzenie boostera ponad to, co pokazuje licznik, sama dopisuje różnicę jako dodatkowe („zgoda admina ponad limit”).
 - Strona boostera: data otwarcia w nagłówku.
 - Migracja `0014_booster-corrections-grants`: `booster_corrections`, `booster_correction_cards`, `booster_requests`, `booster_grants`.
+- Kod QR dla świadka: po wysłaniu boostera strona pokazuje kod QR prowadzący do boostera i krótki kod (6 znaków); „Kod QR dla świadka” dostępny, dopóki booster czeka na świadka. W Boostery → Do poświadczenia pole „Znajdź po krótkim kodzie”. Biblioteka `qrcode-generator` (MIT).
+- Szkic nowego boostera w telefonie (IndexedDB): sezon, dodatek, liczba, karty, powód i zmniejszone zdjęcia zapisują się na bieżąco, po powrocie do formularza wracają z paskiem „Przywróciłam niewysłany booster” i przyciskiem „Zacznij od nowa”. Bez zasięgu formularz nie wysyła i pokazuje „Brak połączenia”; szkic znika dopiero po zapisie na serwerze.
 
 ### Zmienione
 

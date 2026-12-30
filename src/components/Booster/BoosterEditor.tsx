@@ -20,6 +20,7 @@ import {
 import { Button } from "@/components/Button/Button";
 import { CardImage } from "@/components/CardImage/CardImage";
 import { compressPhoto } from "@/lib/compress-photo";
+import { boosterDraftKey, deleteDraft, loadDraft, saveDraft } from "@/lib/draft-store";
 import { normalizeName } from "@/lib/card-list/resolve";
 import { REASON_TYPES, adminCheck, type Period, type ReasonType } from "@/server/boosters/periods";
 import { MAX_PACKS, MAX_PHOTOS, checkCount, type BoosterCardLine } from "@/server/boosters/rules";
@@ -61,6 +62,19 @@ type Props = {
    * bez limitu i powodu, od razu do kolekcji.
    */
   admin?: { playerNickname: string; minDate: string; today: string };
+  /** Konto gracza: szkic nowego boostera zapisuje się w telefonie pod tym kluczem (12.21). */
+  profileId?: string;
+};
+
+type Draft = {
+  savedAt: number;
+  entryId: string;
+  setId: string;
+  packCount: number;
+  lines: BoosterCardLine[];
+  reasonType: ReasonType | null;
+  reasonNote: string;
+  photos: Blob[];
 };
 
 type NewPhoto = { blob: Blob; url: string };
@@ -70,13 +84,27 @@ type NewPhoto = { blob: Blob; url: string };
  * wyszukiwarka (Enter dodaje kartę), lista dodanych kart i pasek wysyłania przyklejony u dołu.
  * Na komputerze lista kart i wysyłanie są w prawej kolumnie.
  */
-export function BoosterEditor({ seasons, cards, initial, admin }: Props) {
+export function BoosterEditor({ seasons, cards, initial, admin, profileId }: Props) {
   const t = useTranslations("Boosters");
   const ids = useId();
   const [state, dispatch, pending] = useActionState<BoosterActionState, FormData>(
-    admin ? addBoosterByAdminAction : saveBoosterAction,
+    async (previous, data) => {
+      try {
+        return await (admin ? addBoosterByAdminAction : saveBoosterAction)(previous, data);
+      } catch (error) {
+        // Brak zasięgu: żądanie nie doszło do serwera. Formularz i szkic zostają.
+        if (error instanceof TypeError) return { status: "failed", code: "offline" };
+        throw error;
+      }
+    },
     null,
   );
+  // Szkic tylko dla nowego boostera gracza
+  const draftKey = !initial && !admin && profileId ? boosterDraftKey(profileId) : null;
+  const [draftLoaded, setDraftLoaded] = useState(draftKey === null);
+  const [restoredAt, setRestoredAt] = useState<number | null>(null);
+  // Telefon bez zasięgu: nie wysyłamy wcale, szkic zostaje (żądanie bez sieci może wisieć długo)
+  const [offline, setOffline] = useState(false);
   const [openedOn, setOpenedOn] = useState(admin?.today ?? "");
   const [adminNote, setAdminNote] = useState("");
 
@@ -101,6 +129,63 @@ export function BoosterEditor({ seasons, cards, initial, admin }: Props) {
     photosRef.current = photos;
   }, [photos]);
   useEffect(() => () => photosRef.current.forEach((p) => URL.revokeObjectURL(p.url)), []);
+
+  // Przywrócenie szkicu z telefonu (raz, po otwarciu formularza)
+  useEffect(() => {
+    if (!draftKey) return;
+    let cancelled = false;
+    void loadDraft<Draft>(draftKey).then((draft) => {
+      if (cancelled) return;
+      if (draft && seasons.some((s) => s.entryId === draft.entryId)) {
+        setEntryId(draft.entryId);
+        setSetId(draft.setId);
+        setPackCount(draft.packCount);
+        setLines(draft.lines);
+        setReasonType(draft.reasonType);
+        setReasonNote(draft.reasonNote);
+        setPhotos(draft.photos.map((blob) => ({ blob, url: URL.createObjectURL(blob) })));
+        setRestoredAt(draft.savedAt);
+      }
+      setDraftLoaded(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [draftKey, seasons]);
+
+  // Zapis szkicu przy każdej zmianie (z krótkim opóźnieniem)
+  useEffect(() => {
+    if (!draftKey || !draftLoaded) return;
+    const empty = lines.length === 0 && photos.length === 0 && reasonNote === "";
+    const timer = setTimeout(() => {
+      if (empty) {
+        void deleteDraft(draftKey);
+        return;
+      }
+      void saveDraft<Draft>(draftKey, {
+        savedAt: Date.now(),
+        entryId,
+        setId,
+        packCount,
+        lines,
+        reasonType,
+        reasonNote,
+        photos: photos.map((p) => p.blob),
+      });
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [draftKey, draftLoaded, entryId, setId, packCount, lines, photos, reasonType, reasonNote]);
+
+  function startOver() {
+    if (draftKey) void deleteDraft(draftKey);
+    photos.forEach((p) => URL.revokeObjectURL(p.url));
+    setPhotos([]);
+    setLines([]);
+    setReasonType(null);
+    setReasonNote("");
+    setPackCount(1);
+    setRestoredAt(null);
+  }
 
   const byId = useMemo(() => new Map(cards.map((c) => [c.id, c])), [cards]);
   const setCards = useMemo(() => cards.filter((c) => c.setIds.includes(setId)), [cards, setId]);
@@ -213,6 +298,11 @@ export function BoosterEditor({ seasons, cards, initial, admin }: Props) {
   }
 
   function send() {
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      setOffline(true);
+      return;
+    }
+    setOffline(false);
     const data = new FormData();
     if (initial) data.set("id", initial.id);
     data.set("entryId", entryId);
@@ -239,6 +329,14 @@ export function BoosterEditor({ seasons, cards, initial, admin }: Props) {
   return (
     <div className={styles.editor}>
       {initial && <p className={styles.note}>{t("editNote")}</p>}
+      {restoredAt !== null && (
+        <div className={styles.note} role="status">
+          <p>{t("draftRestored", { time: new Date(restoredAt) })}</p>
+          <button type="button" className={styles.gridToggle} onClick={startOver}>
+            {t("draftStartOver")}
+          </button>
+        </div>
+      )}
       {admin && <p className={styles.note}>{t("adminAddNote", { nick: admin.playerNickname })}</p>}
 
       <section className={styles.settings} aria-labelledby={`${ids}-settings`}>
@@ -586,10 +684,16 @@ export function BoosterEditor({ seasons, cards, initial, admin }: Props) {
               <span className={styles.muted}>{t("needReason")}</span>
             )}
           </p>
-          {state?.status === "failed" && (
+          {offline ? (
             <p role="alert" className={styles.error}>
-              {t(`errors.${state.code}`)}
+              {t("errors.offline")}
             </p>
+          ) : (
+            state?.status === "failed" && (
+              <p role="alert" className={styles.error}>
+                {t(`errors.${state.code}`)}
+              </p>
+            )
           )}
           <Button type="button" onClick={send} disabled={!canSend}>
             {pending

@@ -123,3 +123,14 @@ export function diffLines(
 
 export const MAX_REQUEST_QTY = 10;
 export const MAX_GRANT_QTY = 50;
+
+/** Krótki kod boostera dla świadka bez aparatu: 6 pierwszych znaków identyfikatora. */
+export function shortCode(id: string): string {
+  return id.replace(/-/g, "").slice(0, 6).toUpperCase();
+}
+
+/** Czy wpisany kod (bez względu na wielkość liter i spacje) pasuje do boostera. */
+export function matchesCode(id: string, code: string): boolean {
+  const wanted = code.replace(/[\s-]/g, "").toLowerCase();
+  return wanted.length >= 4 && id.replace(/-/g, "").toLowerCase().startsWith(wanted);
+}
