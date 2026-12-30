@@ -2,7 +2,15 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useId, useRef, useState, useTransition, type FormEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useTransition,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { Button } from "@/components/Button/Button";
 import styles from "./CardFilters.module.css";
 
@@ -29,6 +37,10 @@ type Props = {
   subtypes: string[];
   sorts: Option[];
   activeCount: number;
+  /** Dodatkowe pola na początku panelu (np. filtr posiadania w Kolekcji). */
+  extra?: ReactNode;
+  /** Wartości, które zawsze zostają w adresie, także po „Wyczyść” (np. wybrany sezon). */
+  keep?: Record<string, string>;
 };
 
 // Ile milisekund czekać po wpisaniu znaku, zanim wynik się odświeży.
@@ -49,6 +61,8 @@ export function CardFilters({
   subtypes,
   sorts,
   activeCount,
+  extra,
+  keep = {},
 }: Props) {
   const t = useTranslations("CardDatabase.filters");
   const router = useRouter();
@@ -99,6 +113,7 @@ export function CardFilters({
     if (!form) return;
     for (const element of Array.from(form.elements)) {
       if (element instanceof HTMLInputElement) {
+        if (element.dataset.keep !== undefined) continue;
         if (element.type === "checkbox") element.checked = false;
         else if (element.name !== "view") element.value = "";
       } else if (element instanceof HTMLSelectElement && element.name !== "sort") {
@@ -153,6 +168,7 @@ export function CardFilters({
       </div>
 
       <div id={panelId} className={styles.panel} data-collapsed={collapsed ? "true" : "false"}>
+        {extra}
         <CheckGroup legend={t("color")} name="color" options={colors} selected={values.colors} />
         <CheckGroup legend={t("type")} name="type" options={types} selected={values.types} />
         <CheckGroup
@@ -220,6 +236,9 @@ export function CardFilters({
 
       {/* Widok (siatka/tabela) zmienia pasek nad wynikami, tu tylko go zachowujemy */}
       <input type="hidden" name="view" value={values.view} />
+      {Object.entries(keep).map(([name, value]) => (
+        <input key={name} type="hidden" name={name} value={value} data-keep />
+      ))}
     </form>
   );
 }

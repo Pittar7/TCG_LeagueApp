@@ -85,6 +85,9 @@ export const seasonEntries = pgTable(
     }),
     starterDecidedAt: timestamp("starter_decided_at", { withTimezone: true }),
     starterNote: text("starter_note"),
+    // „Moje kolory” gracza do postępu kolekcji. Puste: frakcje talii startowej.
+    // Gracz zmienia je w dowolnym momencie (np. gdy w połowie sezonu zmienia kolory talii).
+    myColors: text("my_colors").array(),
     // Kiedy admin oznaczył nowego widza jako „widziany” (powiadomienie w Panelu).
     seenAt: timestamp("seen_at", { withTimezone: true }),
     createdAt: createdAt(),

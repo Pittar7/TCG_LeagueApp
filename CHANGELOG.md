@@ -61,6 +61,9 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 - Licznik spraw do załatwienia przy zakładce Panel.
 - Panel → Sklep: regulamin sklepu w Markdownie, z wersjami i zapisem akceptacji graczy.
 - `db:seed` dodaje regulamin testowy sklepu.
+- Kolekcja (`/cards/collection`): postęp (unikalne karty, pełne zestawy, moje kolory, szczegóły według dodatków i rzadkości), siatka kart z licznikiem „2/3”, filtry jak w Bazie kart oraz posiadanie (posiadane, pełne, niepełne, brakujące), wybór sezonu, eksport TXT i CSV.
+- „Moje kolory” zapisywane w zgłoszeniu (migracja `0007_my-colors`). Gracz zmienia je w każdej chwili, domyślnie to frakcje talii startowej.
+- Moduł gry podaje rozmiar pełnego zestawu (`playsetSize`, EoA: 3).
 
 ### Zmienione
 

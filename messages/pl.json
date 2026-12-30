@@ -771,5 +771,70 @@
       "access-denied": "Nie masz uprawnień do tego sklepu.",
       "unexpected": "Coś poszło nie tak. Szczegóły są w terminalu."
     }
+  },
+  "Collection": {
+    "loading": "Wczytuję kolekcję…",
+    "signInTest": "Tryb testowy: wybierz konto w pasku na górze strony, żeby zobaczyć kolekcję.",
+    "signInLater": "Kolekcja będzie widoczna po zalogowaniu.",
+    "noCollection": "Nie masz jeszcze kolekcji. Zgłoś się do ligi i wybierz talię startową.",
+    "noCollectionCandidate": "Kolekcja powstanie po zatwierdzeniu Twojej talii startowej.",
+    "noCollectionSpectator": "Widzowie nie mają kolekcji. Jeśli chcesz grać, zgłoś się jako gracz w następnym sezonie.",
+    "toLeagues": "Przejdź do lig",
+    "seasons": "Sezony",
+    "where": "{league} · {shop} · {season}",
+    "finished": "sezon zakończony, tylko do wglądu",
+    "progress": "Postęp kolekcji",
+    "copies": "{count, plural, one {# sztuka w kolekcji} few {# sztuki w kolekcji} many {# sztuk w kolekcji} other {# sztuki w kolekcji}}",
+    "unique": "Unikalne karty",
+    "playsets": "Pełne zestawy ({playset} kopie)",
+    "complete": "Komplet!",
+    "missingCards": "{count, plural, one {Brakuje # karty} other {Brakuje # kart}}",
+    "missingPlaysets": "{count, plural, one {Brakuje # zestawu} other {Brakuje # zestawów}}",
+    "myColors": "Moje kolory",
+    "myColorsTitle": "Moje kolory: {colors}",
+    "noColors": "Wybierz kolory, żeby zobaczyć postęp w swoich frakcjach.",
+    "myColorsDefault": "Na start to frakcje Twojej talii startowej. Możesz je zmienić w każdej chwili, np. gdy zmieniasz kolory talii (jeśli pozwala na to regulamin ligi).",
+    "myColorsCustom": "Wybrałeś własne kolory.",
+    "saveColors": "Zapisz kolory",
+    "resetColors": "Przywróć kolory startera",
+    "colorsFailed": "Nie udało się zapisać kolorów.",
+    "details": "Szczegóły: dodatki i rzadkości",
+    "perSet": "Dodatki",
+    "perRarity": "Rzadkość",
+    "rowUnique": "{owned} / {total}",
+    "rowPlaysets": "pełne zestawy: {owned}",
+    "export": "Eksport:",
+    "exportTxt": "lista TXT (deckbuildery)",
+    "exportCsv": "CSV (Excel)",
+    "own": "Posiadanie",
+    "owns": {
+      "all": "Wszystkie karty",
+      "owned": "Posiadane",
+      "full": "Pełne zestawy",
+      "partial": "Niepełne zestawy",
+      "missing": "Brakujące"
+    },
+    "count": "{count, plural, one {# karta} few {# karty} many {# kart} other {# karty}}",
+    "noResults": "Żadna karta nie pasuje do filtrów.",
+    "sort": {
+      "name": "Sortuj: nazwa",
+      "cost": "Sortuj: koszt",
+      "rarity": "Sortuj: rzadkość",
+      "color": "Sortuj: frakcja",
+      "number": "Sortuj: numer"
+    },
+    "badge": {
+      "missing": "Nie masz tej karty (0 z {playset}).",
+      "partial": "Masz {count} z {playset}.",
+      "full": "Pełny zestaw: {count} z {playset}.",
+      "extra": "Masz {count}, więcej niż zestaw ({playset})."
+    },
+    "csv": {
+      "name": "Karta",
+      "count": "Liczba",
+      "colors": "Frakcja",
+      "type": "Typ",
+      "rarity": "Rzadkość"
+    }
   }
 }

@@ -771,5 +771,70 @@
       "access-denied": "You don't have permission for this store.",
       "unexpected": "Something went wrong. Details are in the terminal."
     }
+  },
+  "Collection": {
+    "loading": "Loading collection…",
+    "signInTest": "Test mode: choose an account in the bar at the top of the page to see a collection.",
+    "signInLater": "Your collection will be visible after you sign in.",
+    "noCollection": "You don't have a collection yet. Sign up for a league and pick a starter deck.",
+    "noCollectionCandidate": "Your collection will be created when your starter deck is approved.",
+    "noCollectionSpectator": "Spectators don't have a collection. If you want to play, sign up as a player next season.",
+    "toLeagues": "Go to leagues",
+    "seasons": "Seasons",
+    "where": "{league} · {shop} · {season}",
+    "finished": "season finished, read only",
+    "progress": "Collection progress",
+    "copies": "{count, plural, one {# copy in collection} other {# copies in collection}}",
+    "unique": "Unique cards",
+    "playsets": "Playsets ({playset} copies)",
+    "complete": "Complete!",
+    "missingCards": "{count, plural, one {# card missing} other {# cards missing}}",
+    "missingPlaysets": "{count, plural, one {# playset missing} other {# playsets missing}}",
+    "myColors": "My colours",
+    "myColorsTitle": "My colours: {colors}",
+    "noColors": "Choose colours to see your progress in your factions.",
+    "myColorsDefault": "By default these are your starter deck's factions. You can change them any time, e.g. when you change your deck's colours (if the league rules allow it).",
+    "myColorsCustom": "You chose your own colours.",
+    "saveColors": "Save colours",
+    "resetColors": "Back to starter colours",
+    "colorsFailed": "Couldn't save colours.",
+    "details": "Details: sets and rarities",
+    "perSet": "Sets",
+    "perRarity": "Rarity",
+    "rowUnique": "{owned} / {total}",
+    "rowPlaysets": "playsets: {owned}",
+    "export": "Export:",
+    "exportTxt": "TXT list (deck builders)",
+    "exportCsv": "CSV (Excel)",
+    "own": "Owned",
+    "owns": {
+      "all": "All cards",
+      "owned": "Owned",
+      "full": "Full playsets",
+      "partial": "Incomplete playsets",
+      "missing": "Missing"
+    },
+    "count": "{count, plural, one {# card} other {# cards}}",
+    "noResults": "No cards match the filters.",
+    "sort": {
+      "name": "Sort: name",
+      "cost": "Sort: cost",
+      "rarity": "Sort: rarity",
+      "color": "Sort: faction",
+      "number": "Sort: number"
+    },
+    "badge": {
+      "missing": "You don't have this card (0 of {playset}).",
+      "partial": "You have {count} of {playset}.",
+      "full": "Full playset: {count} of {playset}.",
+      "extra": "You have {count}, more than a playset ({playset})."
+    },
+    "csv": {
+      "name": "Card",
+      "count": "Count",
+      "colors": "Faction",
+      "type": "Type",
+      "rarity": "Rarity"
+    }
   }
 }
