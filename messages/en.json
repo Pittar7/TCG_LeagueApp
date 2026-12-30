@@ -98,7 +98,13 @@
         "entriesCount": "Entries ({count})",
         "entriesText": "Players and decks to approve, and new spectators.",
         "shop": "Store",
-        "shopText": "Store terms that players accept when they sign up."
+        "shopText": "Store terms that players accept when they sign up.",
+        "leagues": "Leagues",
+        "leaguesText": "Create leagues, rename, archive.",
+        "shops": "Shops",
+        "shopsText": "New shops, name and color.",
+        "roles": "Roles",
+        "rolesText": "Organizers and helper admins."
       },
       "noTools": "There are no tools for your role yet. They will come with seasons and boosters."
     },
@@ -921,6 +927,103 @@
       "invalid-cards": "The deck has unknown cards or invalid counts. Refresh the page.",
       "sign-in": "Choose an account first.",
       "unexpected": "Something went wrong. Details are in the terminal."
+    }
+  },
+  "LeaguesAdmin": {
+    "title": "Leagues",
+    "lead": "Leagues of your shops. The league address is set when you create it and doesn't change later; you can change the name.",
+    "loading": "Loading leagues…",
+    "newTitle": "New league",
+    "shop": "Shop",
+    "game": "Game",
+    "name": "Name",
+    "namePlaceholder": "e.g. Friday league",
+    "slug": "Address",
+    "slugPlaceholder": "from the name",
+    "slugHint": "Lowercase letters, digits and hyphens. Empty: made from the name.",
+    "create": "Create league",
+    "none": "No leagues yet.",
+    "seasons": "{count, plural, =0 {no seasons} one {# season} other {# seasons}}",
+    "archived": "archived",
+    "rename": "Rename",
+    "archive": "Move to archive",
+    "restore": "Restore",
+    "delete": "Delete",
+    "done": "Saved.",
+    "errors": {
+      "access-denied": "You don't have permission for this.",
+      "unexpected": "Something went wrong. Try again.",
+      "not-found": "This item no longer exists. Refresh the page.",
+      "name-required": "The name must be 2 to 80 characters.",
+      "invalid-slug": "The address can contain only lowercase letters, digits and single hyphens.",
+      "slug-taken": "This shop already has a league with that address.",
+      "in-use": "The league has seasons, so you can only move it to the archive."
+    }
+  },
+  "ShopsAdmin": {
+    "title": "Shops",
+    "lead": "Shops in the app. Shop terms are changed in Panel → Shop.",
+    "loading": "Loading shops…",
+    "newTitle": "New shop",
+    "name": "Name",
+    "namePlaceholder": "e.g. Dice Game",
+    "slug": "Address",
+    "slugPlaceholder": "from the name",
+    "slugHint": "Lowercase letters, digits and hyphens. Empty: made from the name. Doesn't change later.",
+    "create": "Create shop",
+    "save": "Save",
+    "color": "Shop color",
+    "useColor": "Custom color",
+    "noColor": "No custom color: the app color stays.",
+    "light": "light theme",
+    "dark": "dark theme",
+    "unreadable": "This color is not visible enough on: {theme}. Pick another.",
+    "done": "Saved.",
+    "errors": {
+      "access-denied": "You don't have permission for this.",
+      "unexpected": "Something went wrong. Try again.",
+      "not-found": "This item no longer exists. Refresh the page.",
+      "name-required": "The name must be 2 to 80 characters.",
+      "invalid-slug": "The address can contain only lowercase letters, digits and single hyphens.",
+      "slug-taken": "There is already a shop with that address.",
+      "invalid-color": "The color must be #RRGGBB.",
+      "color-unreadable": "This color is not visible enough in one of the themes. Pick another."
+    }
+  },
+  "RolesAdmin": {
+    "title": "Roles",
+    "lead": "Who organizes leagues and helps in shops. A revoked role stays in the history.",
+    "loading": "Loading roles…",
+    "grantTitle": "Grant a role",
+    "nickname": "Nickname",
+    "role": "Role",
+    "shop": "Shop",
+    "game": "Game",
+    "allGames": "all games",
+    "allShops": "all shops",
+    "validFrom": "From (optional)",
+    "validTo": "To (optional)",
+    "hint": "The main admin role is granted only with the admin:grant script.",
+    "grant": "Grant role",
+    "currentTitle": "Current roles",
+    "period": "from {from} to {to}",
+    "revoke": "Revoke",
+    "mainAdminNote": "The main admin role is revoked with the script.",
+    "roles": {
+      "main_admin": "main admin",
+      "organizer": "organizer",
+      "helper": "helper admin"
+    },
+    "done": "Saved.",
+    "errors": {
+      "access-denied": "You don't have permission for this.",
+      "unexpected": "Something went wrong. Try again.",
+      "not-found": "This item no longer exists. Refresh the page.",
+      "unknown-profile": "There is no player with that nickname.",
+      "invalid-role": "Pick the organizer or helper admin role.",
+      "shop-required": "Pick a shop.",
+      "invalid-dates": "Check the dates: “from” can't be after “to”.",
+      "already-granted": "This person already has this role in this shop."
     }
   }
 }

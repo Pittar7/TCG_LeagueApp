@@ -66,9 +66,16 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 - Moduł gry podaje rozmiar pełnego zestawu (`playsetSize`, EoA: 3).
 - Talie gracza (migracja `0008_decks`): talia główna i sideboard, dodawanie przez wklejenie listy, plik albo wyszukiwarkę, kopia i usunięcie.
 - „Porównaj z talią” w Kolekcji: karty talii z licznikiem „mam / w talii” i listą braków, sideboard liczony razem z talią główną.
+- Panel → Ligi (`/admin/leagues`): nowa liga (sklep, gra, nazwa, adres z nazwy), zmiana nazwy, archiwum i przywracanie, usuwanie ligi bez sezonów. Organizator tylko w swoim sklepie.
+- Panel → Sklepy (`/admin/shops`, tylko admin główny): nowy sklep, nazwa i kolor z podglądem i sprawdzaniem kontrastu w jasnym i ciemnym motywie.
+- Panel → Role (`/admin/roles`, tylko admin główny): nadawanie roli organizatora i admina pomocniczego po nicku (sklep, opcjonalnie gra i daty), odbieranie i lista aktualnych ról. Admin główny tylko skryptem.
+- Uprawnienia `leagues.manage`, `shops.create`, `roles.manage`.
+- Wspólny formularz Panelu `AdminForm` i pole koloru `ColorField`.
+- Migracja `0009_league-archive`: archiwum lig oraz sprawdzanie adresu i długości nazwy ligi w bazie.
 
 ### Zmienione
 
+- Zarchiwizowane ligi nie pokazują się na liście lig ani przy sezonach. Ich strony i historia zostają.
 - Połączenie z bazą tworzone przy pierwszym użyciu (`getDb()`), więc build działa bez `.env.local`.
 - Daty w interfejsie zawsze w strefie Europe/Warsaw.
 - `npm run typecheck` najpierw generuje typy stron (`next typegen`).

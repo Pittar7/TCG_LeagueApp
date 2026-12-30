@@ -55,6 +55,9 @@ This app replaces that with one place where:
   export to a deck builder list or a spreadsheet.
 - Decks: save your decks (main deck and sideboard) by pasting a list or a file from a deck builder,
   and compare any deck with your collection to see which cards you are missing.
+- Leagues, stores and roles in the admin panel: organisers create and rename leagues of their
+  store and archive old ones; the main admin adds stores (with a colour checked for readability in
+  both themes) and grants or revokes organiser and helper admin roles. Every change is logged.
 - Echoes of Astra rules built into the app: card colors and types, special stat values,
   ability text symbols, and deck checks for Constructed and Sealed.
 - Database structure for games, stores, leagues, player profiles, roles, cards and a change log.
@@ -144,6 +147,9 @@ Aplikacja zastępuje to jednym miejscem, w którym:
   kart oraz eksport do listy dla deckbuildera albo arkusza.
 - Talie: zapisujesz swoje talie (talia główna i sideboard), wklejając listę albo plik z deckbuildera,
   i porównujesz dowolną talię z kolekcją, żeby zobaczyć, których kart brakuje.
+- Ligi, sklepy i role w Panelu: organizator zakłada ligi swojego sklepu, zmienia ich nazwy i przenosi
+  stare do archiwum, a admin główny dodaje sklepy (z kolorem sprawdzanym pod kątem czytelności w obu
+  motywach) oraz nadaje i odbiera role organizatora i admina pomocniczego. Każda zmiana trafia do logu.
 - Zasady Echoes of Astra wbudowane w aplikację: kolory i typy kart, specjalne wartości statystyk,
   symbole w tekstach zdolności oraz sprawdzanie talii w formatach Constructed i Sealed.
 - Struktura bazy danych dla gier, sklepów, lig, profili graczy, ról, kart i logu zmian.

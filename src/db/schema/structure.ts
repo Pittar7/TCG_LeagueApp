@@ -55,6 +55,12 @@ export const leagues = pgTable(
     slug: text("slug").notNull(),
     name: text("name").notNull(),
     createdAt: createdAt(),
+    // Zarchiwizowana liga znika z listy Lig, a jej sezony i historia zostają.
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
   },
-  (t) => [uniqueIndex("leagues_shop_slug_key").on(t.shopId, t.slug)],
+  (t) => [
+    uniqueIndex("leagues_shop_slug_key").on(t.shopId, t.slug),
+    check("leagues_slug_format", sql`${t.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`),
+    check("leagues_name_length", sql`char_length(${t.name}) between 2 and 80`),
+  ],
 ).enableRLS();

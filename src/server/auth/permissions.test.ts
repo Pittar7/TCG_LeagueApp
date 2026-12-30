@@ -153,3 +153,16 @@ describe("zgłoszenia", () => {
     expect(can(helper, "shop.manage", TODAY, { shopId: "a" })).toBe(false);
   });
 });
+
+describe("ligi, sklepy, role", () => {
+  it("organizator: ligi swojego sklepu; sklepy i role tylko admin główny", () => {
+    const organizer = user([grant({ role: "organizer", shopId: "a" })]);
+    const admin = user([grant({ role: "main_admin", shopId: null })]);
+    expect(can(organizer, "leagues.manage", TODAY, { shopId: "a" })).toBe(true);
+    expect(can(organizer, "leagues.manage", TODAY, { shopId: "b" })).toBe(false);
+    expect(can(organizer, "shops.create", TODAY)).toBe(false);
+    expect(can(organizer, "roles.manage", TODAY)).toBe(false);
+    expect(can(admin, "shops.create", TODAY)).toBe(true);
+    expect(can(admin, "roles.manage", TODAY)).toBe(true);
+  });
+});

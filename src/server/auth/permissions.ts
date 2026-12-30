@@ -30,7 +30,10 @@ export type CurrentUser = {
  * - seasons.manage: sezony i zasady lig sklepu (admin główny i organizator tego sklepu),
  * - entries.approve: zatwierdzanie i odrzucanie graczy, także w trakcie sezonu (admin główny, organizator),
  * - entries.starter: zatwierdzanie talii startowych i odsyłanie wyboru talii (także admin pomocniczy),
- * - shop.manage: ustawienia sklepu, np. regulamin (admin główny, organizator).
+ * - shop.manage: ustawienia sklepu, np. regulamin (admin główny, organizator),
+ * - leagues.manage: zakładanie i zmiana lig sklepu (admin główny, organizator),
+ * - shops.create: zakładanie sklepów i ich nazwa i kolor (tylko admin główny),
+ * - roles.manage: nadawanie i odbieranie ról organizatora i pomocniczego (tylko admin główny).
  */
 export type Action =
   | "admin.panel"
@@ -41,7 +44,10 @@ export type Action =
   | "seasons.manage"
   | "entries.approve"
   | "entries.starter"
-  | "shop.manage";
+  | "shop.manage"
+  | "leagues.manage"
+  | "shops.create"
+  | "roles.manage";
 
 /** Dzisiejsza data w strefie Europe/Warsaw, w formacie RRRR-MM-DD. */
 export function warsawToday(now: Date = new Date()): string {
@@ -87,6 +93,9 @@ const ROLES_FOR: Record<Action, readonly Role[]> = {
   "entries.approve": ["main_admin", "organizer"],
   "entries.starter": ["main_admin", "organizer", "helper"],
   "shop.manage": ["main_admin", "organizer"],
+  "leagues.manage": ["main_admin", "organizer"],
+  "shops.create": ["main_admin"],
+  "roles.manage": ["main_admin"],
 };
 
 /** Czy użytkownik może wykonać akcję. Gość (null) nie może nic z listy. */
