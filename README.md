@@ -61,6 +61,10 @@ This app replaces that with one place where:
 - Players in the admin panel: a list of a store's players, candidates and spectators with level tabs,
   search and a season filter. Organisers can add players who don't use the app (nickname and official
   app ID only) and add them to a season with a starter deck, which creates their collection.
+- Boosters: players add an opened booster with photos (shrunk on the phone before upload) and its cards,
+  typed by name or tapped in a card grid. Another player of the season or a store admin compares the
+  photo with the list and confirms it, which adds the cards to the collection, or sends it back with a
+  comment. Photos can't be replaced, and every step is in the booster's history.
 - Echoes of Astra rules built into the app: card colors and types, special stat values,
   ability text symbols, and deck checks for Constructed and Sealed.
 - Database structure for games, stores, leagues, player profiles, roles, cards and a change log.
@@ -156,6 +160,10 @@ Aplikacja zastępuje to jednym miejscem, w którym:
 - Gracze w Panelu: lista graczy, kandydatów i widzów sklepu z zakładkami poziomów, wyszukiwaniem
   i filtrem sezonu. Organizator dodaje graczy, którzy nie korzystają z aplikacji (tylko nick i ID
   z oficjalnej aplikacji), i zapisuje ich do sezonu z talią startową, co od razu tworzy ich kolekcję.
+- Boostery: gracz dodaje otwarty booster ze zdjęciami (zmniejszanymi w telefonie przed wysłaniem) i kartami,
+  wpisywanymi po nazwie albo wybieranymi z siatki. Inny gracz sezonu albo admin sklepu porównuje zdjęcie
+  z listą i potwierdza booster, co dodaje karty do kolekcji, albo odsyła go z komentarzem. Zdjęć nie da się
+  podmienić, a każdy krok jest w historii boostera.
 - Zasady Echoes of Astra wbudowane w aplikację: kolory i typy kart, specjalne wartości statystyk,
   symbole w tekstach zdolności oraz sprawdzanie talii w formatach Constructed i Sealed.
 - Struktura bazy danych dla gier, sklepów, lig, profili graczy, ról, kart i logu zmian.

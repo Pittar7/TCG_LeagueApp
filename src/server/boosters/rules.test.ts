@@ -1,0 +1,49 @@
+import { describe, expect, it } from "vitest";
+
+import { canEdit, checkCount, detectImage, mergeCards, scaledSize, totalCards } from "./rules";
+
+describe("lista kart", () => {
+  it("łączy powtórzenia i pomija złe liczby", () => {
+    const merged = mergeCards([
+      { cardId: "a", count: 2 },
+      { cardId: "b", count: 0 },
+      { cardId: "a", count: 1 },
+      { cardId: "c", count: 1.5 },
+    ]);
+    expect(merged).toEqual([{ cardId: "a", count: 3 }]);
+    expect(totalCards(merged)).toBe(3);
+  });
+});
+
+describe("liczba kart w boosterze", () => {
+  const size = { min: 12, max: 12 };
+  it("12 kart na booster", () => {
+    expect(checkCount(12, 1, size)).toBe("ok");
+    expect(checkCount(11, 1, size)).toBe("too-few");
+    expect(checkCount(13, 1, size)).toBe("too-many");
+    expect(checkCount(24, 2, size)).toBe("ok");
+  });
+});
+
+describe("statusy", () => {
+  it("edycja tylko przed potwierdzeniem", () => {
+    expect(canEdit("pending_witness")).toBe(true);
+    expect(canEdit("returned")).toBe(true);
+    expect(canEdit("approved")).toBe(false);
+    expect(canEdit("withdrawn")).toBe(false);
+  });
+});
+
+describe("zdjęcia", () => {
+  it("rozpoznaje format po bajtach", () => {
+    const webp = new Uint8Array([82, 73, 70, 70, 0, 0, 0, 0, 87, 69, 66, 80]);
+    expect(detectImage(webp)).toBe("image/webp");
+    expect(detectImage(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]))).toBe("image/jpeg");
+    expect(detectImage(new Uint8Array([60, 115, 118, 103]))).toBeNull();
+  });
+
+  it("zmniejsza dłuższy bok do 1600 px, nie powiększa", () => {
+    expect(scaledSize(4000, 3000)).toEqual({ width: 1600, height: 1200 });
+    expect(scaledSize(800, 600)).toEqual({ width: 800, height: 600 });
+  });
+});

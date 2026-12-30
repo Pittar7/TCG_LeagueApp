@@ -163,6 +163,11 @@ describe("ligi, sklepy, role", () => {
     expect(can(organizer, "players.manage", TODAY, { shopId: "a" })).toBe(true);
     expect(can(organizer, "players.manage", TODAY, { shopId: "b" })).toBe(false);
     expect(can(organizer, "shops.create", TODAY)).toBe(false);
+    expect(
+      can(user([grant({ role: "helper", shopId: "a" })]), "boosters.witness", TODAY, {
+        shopId: "a",
+      }),
+    ).toBe(true);
     expect(can(organizer, "roles.manage", TODAY)).toBe(false);
     expect(can(admin, "shops.create", TODAY)).toBe(true);
     expect(can(admin, "roles.manage", TODAY)).toBe(true);
