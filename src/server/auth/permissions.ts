@@ -40,7 +40,9 @@ export type CurrentUser = {
  * - boosters.approve: zatwierdzanie boosterów ponad limit (wszystkie role adminów),
  * - tournaments.manage: terminy turniejów sezonu (admin główny, organizator),
  * - boosters.enter: wpisywanie boosterów za gracza, np. zaległych albo gracza bez konta,
- *   od razu do kolekcji, bez świadka (admin główny, organizator).
+ *   od razu do kolekcji, bez świadka, i bezpośrednia poprawka listy kart (admin główny, organizator),
+ * - boosters.grant: dodatkowe boostery: decyzje o prośbach graczy, przyznawanie i cofanie
+ *   (admin główny, organizator).
  */
 export type Action =
   | "admin.panel"
@@ -59,7 +61,8 @@ export type Action =
   | "boosters.witness"
   | "boosters.approve"
   | "tournaments.manage"
-  | "boosters.enter";
+  | "boosters.enter"
+  | "boosters.grant";
 
 /** Dzisiejsza data w strefie Europe/Warsaw, w formacie RRRR-MM-DD. */
 export function warsawToday(now: Date = new Date()): string {
@@ -113,6 +116,7 @@ const ROLES_FOR: Record<Action, readonly Role[]> = {
   "boosters.approve": ["main_admin", "organizer", "helper"],
   "tournaments.manage": ["main_admin", "organizer"],
   "boosters.enter": ["main_admin", "organizer"],
+  "boosters.grant": ["main_admin", "organizer"],
 };
 
 /** Czy użytkownik może wykonać akcję. Gość (null) nie może nic z listy. */

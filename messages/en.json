@@ -776,7 +776,9 @@
       "unexpected": "Something went wrong. Details are in the terminal."
     },
     "addedByAdmin": "added by an admin",
-    "boostersTitle": "Boosters to approve ({count})"
+    "boostersTitle": "Boosters to approve ({count})",
+    "correctionsTitle": "Reported booster mistakes ({count})",
+    "requestsTitle": "Requests for extra boosters ({count})"
   },
   "ShopAdmin": {
     "title": "Store",
@@ -1200,7 +1202,12 @@
       "withdrawn": "Booster withdrawn.",
       "to-admin": "Confirmed. The booster is over the limit, so it still waits for an admin's approval.",
       "approved": "Approved. The cards went to the player's collection.",
-      "added": "Added. The cards are already in the player's collection."
+      "added": "Added. The cards are already in the player's collection.",
+      "mistake": "Report sent. An admin will compare the fixed list with the photo.",
+      "corrected": "List fixed. The player's collection changed by the difference.",
+      "correction-approve": "Fix approved. The player's collection changed by the difference.",
+      "correction-reject": "Report rejected. The player will see the reason.",
+      "correction-withdraw": "Report withdrawn."
     },
     "historyTitle": "History",
     "events": {
@@ -1211,7 +1218,12 @@
       "return": "{nick} sent the booster back",
       "approve": "{nick} approved the booster over the limit",
       "admin-return": "{nick} (admin) sent the booster back",
-      "admin-add": "{nick} entered the booster for the player (straight to the collection)"
+      "admin-add": "{nick} entered the booster for the player (straight to the collection)",
+      "mistake": "{nick} reported a mistake",
+      "admin-correct": "{nick} (admin) fixed the card list",
+      "mistake-approve": "{nick} approved the fix",
+      "mistake-reject": "{nick} rejected the mistake report",
+      "mistake-withdraw": "{nick} withdrew the mistake report"
     },
     "toWitnessTitle": "To witness ({count})",
     "toWitnessEmpty": "Nobody is waiting for a witness right now.",
@@ -1236,7 +1248,11 @@
       "note-required": "Write what needs fixing (at least 3 characters).",
       "not-approver": "You can't approve boosters in this shop.",
       "reason-required": "This booster is over the limit: pick a reason type and describe it.",
-      "invalid-opened-on": "The opening date must be between the season start and today."
+      "invalid-opened-on": "The opening date must be between the season start and today.",
+      "no-changes": "The new list is the same as in the booster.",
+      "pending-correction": "This booster already has an open mistake report.",
+      "pending-request": "You already have a request waiting for a decision.",
+      "invalid-qty": "Enter a valid number of boosters."
     },
     "counter": "Bought {bought} / {entitled} · you can buy {available} more",
     "counterDetails": "Started periods: {periods}.",
@@ -1274,7 +1290,61 @@
     "addedByAdmin": "Added by admin {nick}, opened {date}.",
     "addedByAdminShort": "added by an admin",
     "openedOnShort": "opened {date}",
-    "openedOnRange": "From the season start ({min}) to today ({max})."
+    "openedOnRange": "From the season start ({min}) to today ({max}).",
+    "correctTitle": "Fix card list",
+    "mistakeNote": "Fix the card list to what it should be and describe the mistake. An admin compares it with the photo and approves or rejects it.",
+    "correctAdminNote": "You fix the list right away, without a player's report. The collection changes by the difference and the player sees the reason in the history.",
+    "correctOnlyApproved": "Only a confirmed booster can be fixed.",
+    "changesTitle": "Changes",
+    "noChangesYet": "The list is the same as in the booster.",
+    "mistakeReason": "What's wrong? (required)",
+    "correctReason": "Reason (required, the player sees it)",
+    "mistakeSend": "Send report",
+    "correctSave": "Fix list",
+    "mistakeStart": "Report a mistake",
+    "correctStart": "Fix list (admin)",
+    "correctionsTitle": "Fixes",
+    "correctionStatus": {
+      "pending": "Mistake reported, waiting for an admin",
+      "approved": "Fix applied",
+      "rejected": "Report rejected",
+      "withdrawn": "Report withdrawn"
+    },
+    "correctionByAdmin": "fixed by admin {nick}",
+    "correctionDecision": "Decision: {nick}.",
+    "mistakeQuestion": "Does the fixed list match the photo?",
+    "mistakeApprove": "Approve fix",
+    "mistakeReject": "Reject",
+    "mistakeRejectNote": "Why do you reject it?",
+    "mistakeWithdraw": "Withdraw report",
+    "grantLine": "+{qty} ({source})",
+    "grantSources": {
+      "request": "request approved",
+      "manual": "granted by an admin",
+      "over_limit": "admin approval over the limit"
+    },
+    "requestStart": "Ask for extra boosters",
+    "requestQty": "How many boosters",
+    "requestReason": "Reason",
+    "requestReasonPlaceholder": "e.g. I lost 3 tournaments in a row",
+    "requestSend": "Send request",
+    "requestPending": "Your request for {qty, plural, one {# booster} other {# boosters}} waits for a decision:",
+    "requestWithdraw": "Withdraw request",
+    "requestApproved": "Last request: {qty, plural, one {# booster} other {# boosters}} approved.",
+    "requestRejected": "Last request: rejected.",
+    "requestAsks": "asks for {qty, plural, one {# booster} other {# boosters}}",
+    "requestApprove": "Approve",
+    "requestGrantQty": "How many to grant",
+    "requestReject": "Reject",
+    "requestRejectNote": "Reason for rejecting",
+    "extraTitle": "Extra boosters ({count})",
+    "grantRevoke": "Revoke",
+    "grantRevokeNote": "Reason for revoking",
+    "grantSubmit": "Grant",
+    "grantQty": "How many boosters",
+    "grantNote": "Reason (the player sees it)",
+    "grantNotePlaceholder": "e.g. 3 tournaments without a win",
+    "submittedAt": "sent {date}"
   },
   "TournamentsAdmin": {
     "title": "Tournaments",
@@ -1320,5 +1390,20 @@
     "filter": "Show",
     "none": "No boosters entered by admins.",
     "meta": "opened {opened} · entered by {by}, {added} · {season}"
+  },
+  "BoosterExtras": {
+    "done": "Saved.",
+    "errors": {
+      "access-denied": "You don't have permission for this.",
+      "unexpected": "Something went wrong. Try again.",
+      "sign-in": "Sign in to do this.",
+      "not-found": "This item no longer exists. Refresh the page.",
+      "no-season": "This player is not an approved player of an open season.",
+      "note-required": "Write a reason (at least 3 characters).",
+      "invalid-qty": "Enter a valid number of boosters.",
+      "pending-request": "You already have a request waiting for a decision.",
+      "wrong-state": "This was already decided. Refresh the page.",
+      "own-booster": "You can't decide your own case."
+    }
   }
 }

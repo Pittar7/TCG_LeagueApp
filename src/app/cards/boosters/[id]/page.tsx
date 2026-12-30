@@ -6,11 +6,13 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { BackLink } from "@/components/BackLink/BackLink";
 import { WitnessBar, WithdrawButton } from "@/components/Booster/BoosterDecision";
+import { CorrectionDecision } from "@/components/Booster/CorrectionDecision";
 import { PhotoGallery } from "@/components/Booster/PhotoGallery";
 import { getDb } from "@/db";
 import { getGame } from "@/games/registry";
 import { isAllowed } from "@/server/admin-access";
 import { getCurrentUser } from "@/server/auth/current-user";
+import { boosterCorrectionsOf } from "@/server/boosters/extras";
 import { awaitsAdmin, awaitsWitness, canEdit, checkCount } from "@/server/boosters/rules";
 import {
   boosterHistory,
@@ -46,7 +48,19 @@ export default async function BoosterPage({
   );
 }
 
-const DONE = ["confirmed", "to-admin", "approved", "returned", "withdrawn", "added"] as const;
+const DONE = [
+  "confirmed",
+  "to-admin",
+  "approved",
+  "returned",
+  "withdrawn",
+  "added",
+  "mistake",
+  "corrected",
+  "correction-approve",
+  "correction-reject",
+  "correction-withdraw",
+] as const;
 
 async function BoosterDetail({
   id,
@@ -83,11 +97,17 @@ async function BoosterDetail({
   const size = getGame(booster.gameSlug)?.boosterSize ?? { min: 1, max: 99 };
   const countState = checkCount(booster.totalCards, booster.packCount, size);
   const history = await boosterHistory(db, booster.id);
+  const corrections = await boosterCorrectionsOf(db, booster);
+  const openCorrection = corrections.find((c) => c.status === "pending") ?? null;
+  const canEnter = !own && (await isAllowed("boosters.enter", { shopId: booster.shopId }));
+  const decidesCorrection = openCorrection !== null && !own && isApprover;
   const doneValue = await done;
   const doneKey = DONE.find((d) => d === doneValue);
 
   return (
-    <article className={`${styles.page} ${witness || adminDecides ? styles.withBar : ""}`}>
+    <article
+      className={`${styles.page} ${witness || adminDecides || decidesCorrection ? styles.withBar : ""}`}
+    >
       {(await sent) && own && (
         <p role="status" className={styles.sent}>
           {t("sentInfo")}
@@ -108,7 +128,13 @@ async function BoosterDetail({
           </span>
           <span>
             {booster.leagueName}: {booster.seasonName} · {t("packs", { count: booster.packCount })}{" "}
-            · {format.dateTime(booster.submittedAt, { dateStyle: "medium", timeStyle: "short" })}
+            · {t("openedOnShort", { date: booster.openedOn })} ·{" "}
+            {t("submittedAt", {
+              date: format.dateTime(booster.submittedAt, {
+                dateStyle: "medium",
+                timeStyle: "short",
+              }),
+            })}
           </span>
         </p>
         {booster.status === "returned" && booster.returnNote && (
@@ -219,6 +245,69 @@ async function BoosterDetail({
           </Link>
           <WithdrawButton id={booster.id} />
         </div>
+      )}
+
+      {booster.status === "approved" && !openCorrection && (own || canEnter) && (
+        <div className={styles.ownerActions}>
+          <Link href={`/cards/boosters/${booster.id}/correct`} className={styles.secondaryLink}>
+            {own ? t("mistakeStart") : t("correctStart")}
+          </Link>
+        </div>
+      )}
+
+      {corrections.length > 0 && (
+        <section aria-labelledby="corrections" className={styles.section}>
+          <h2 id="corrections" className={styles.heading}>
+            {t("correctionsTitle")}
+          </h2>
+          <ul className={styles.corrections}>
+            {corrections.map((c) => (
+              <li
+                key={c.id}
+                className={`${styles.correction} ${c.status === "pending" ? styles.correctionOpen : ""}`}
+              >
+                <p>
+                  <strong>
+                    {t(`correctionStatus.${c.status}`)}
+                    {c.byAdmin
+                      ? ` · ${t("correctionByAdmin", { nick: c.requestedByNickname })}`
+                      : ` · ${c.requestedByNickname}`}
+                  </strong>{" "}
+                  <span className={styles.muted}>
+                    {format.dateTime(c.createdAt, { dateStyle: "short", timeStyle: "short" })}
+                  </span>
+                </p>
+                <p>„{c.reason}”</p>
+                <ul className={styles.changes}>
+                  {c.changes.map((ch) => (
+                    <li key={ch.cardId}>
+                      <span className={ch.delta > 0 ? styles.plus : styles.minus}>
+                        {ch.delta > 0 ? `+${ch.delta}` : ch.delta}
+                      </span>{" "}
+                      {ch.name} ({ch.before} → {ch.after})
+                    </li>
+                  ))}
+                </ul>
+                {c.decisionNote && (
+                  <p className={styles.muted}>
+                    {t("correctionDecision", { nick: c.decidedByNickname ?? "?" })} „
+                    {c.decisionNote}”
+                  </p>
+                )}
+                {c.status === "pending" && own && (
+                  <CorrectionDecision correctionId={c.id} boosterId={booster.id} mode="owner" />
+                )}
+              </li>
+            ))}
+          </ul>
+          {decidesCorrection && openCorrection && (
+            <CorrectionDecision
+              correctionId={openCorrection.id}
+              boosterId={booster.id}
+              mode="admin"
+            />
+          )}
+        </section>
       )}
 
       <section aria-labelledby="history" className={styles.section}>

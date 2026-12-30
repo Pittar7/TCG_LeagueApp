@@ -101,3 +101,25 @@ export function validOpenedOn(day: string, seasonStart: string, today: string): 
   if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== day) return false;
   return day >= seasonStart && day <= today;
 }
+
+export type LineChange = { cardId: string; before: number; after: number; delta: number };
+
+/** Różnice między starą a nową listą kart (tylko zmienione karty). Do korekty kolekcji i podglądu. */
+export function diffLines(
+  before: readonly BoosterCardLine[],
+  after: readonly BoosterCardLine[],
+): LineChange[] {
+  const old = new Map(mergeCards(before).map((l) => [l.cardId, l.count]));
+  const now = new Map(mergeCards(after).map((l) => [l.cardId, l.count]));
+  const ids = [...new Set([...old.keys(), ...now.keys()])];
+  return ids
+    .map((cardId) => {
+      const b = old.get(cardId) ?? 0;
+      const a = now.get(cardId) ?? 0;
+      return { cardId, before: b, after: a, delta: a - b };
+    })
+    .filter((c) => c.delta !== 0);
+}
+
+export const MAX_REQUEST_QTY = 10;
+export const MAX_GRANT_QTY = 50;

@@ -10,6 +10,7 @@ import {
   date,
   index,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   text,
@@ -121,5 +122,128 @@ export const boosterPhotos = pgTable(
   (t) => [
     uniqueIndex("booster_photos_path_key").on(t.path),
     index("booster_photos_opening_idx").on(t.openingId),
+  ],
+).enableRLS();
+
+// ── Poprawki po potwierdzeniu (11.1) ─────────────────────────────────────────
+
+export const decisionStatusEnum = pgEnum("decision_status", [
+  "pending",
+  "approved",
+  "rejected",
+  "withdrawn",
+]);
+
+/**
+ * Poprawka listy kart potwierdzonego boostera: zgłoszenie gracza („Zgłoś pomyłkę”)
+ * albo bezpośrednia poprawka admina (`by_admin`, od razu zatwierdzona).
+ * Stara lista zostaje w `old_cards`, nowa w booster_correction_cards.
+ */
+export const boosterCorrections = pgTable(
+  "booster_corrections",
+  {
+    id: id(),
+    openingId: uuid("opening_id")
+      .notNull()
+      .references(() => boosterOpenings.id, { onDelete: "restrict" }),
+    requestedBy: uuid("requested_by")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "restrict" }),
+    byAdmin: boolean("by_admin").notNull().default(false),
+    reason: text("reason").notNull(),
+    status: decisionStatusEnum("status").notNull().default("pending"),
+    oldCards: jsonb("old_cards").notNull(),
+    decidedBy: uuid("decided_by").references(() => profiles.id, { onDelete: "restrict" }),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    decisionNote: text("decision_note"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("booster_corrections_opening_idx").on(t.openingId),
+    // Naraz jedno otwarte zgłoszenie do boostera.
+    uniqueIndex("booster_corrections_one_pending")
+      .on(t.openingId)
+      .where(sql`${t.status} = 'pending'`),
+  ],
+).enableRLS();
+
+export const boosterCorrectionCards = pgTable(
+  "booster_correction_cards",
+  {
+    id: id(),
+    correctionId: uuid("correction_id")
+      .notNull()
+      .references(() => boosterCorrections.id, { onDelete: "restrict" }),
+    cardId: uuid("card_id")
+      .notNull()
+      .references(() => cards.id, { onDelete: "restrict" }),
+    count: integer("count").notNull(),
+  },
+  (t) => [
+    uniqueIndex("booster_correction_cards_key").on(t.correctionId, t.cardId),
+    check("booster_correction_cards_count", sql`${t.count} between 1 and 99`),
+  ],
+).enableRLS();
+
+// ── Dodatkowe boostery (5.3) ─────────────────────────────────────────────────
+
+/** Prośba gracza o zgodę na dokupienie dodatkowych boosterów. */
+export const boosterRequests = pgTable(
+  "booster_requests",
+  {
+    id: id(),
+    entryId: uuid("entry_id")
+      .notNull()
+      .references(() => seasonEntries.id, { onDelete: "restrict" }),
+    qty: integer("qty").notNull(),
+    reason: text("reason").notNull(),
+    status: decisionStatusEnum("status").notNull().default("pending"),
+    grantedQty: integer("granted_qty"),
+    decidedBy: uuid("decided_by").references(() => profiles.id, { onDelete: "restrict" }),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    decisionNote: text("decision_note"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("booster_requests_entry_idx").on(t.entryId),
+    uniqueIndex("booster_requests_one_pending")
+      .on(t.entryId)
+      .where(sql`${t.status} = 'pending'`),
+    check("booster_requests_qty", sql`${t.qty} between 1 and 10`),
+  ],
+).enableRLS();
+
+// request: zgoda na prośbę gracza, manual: admin przyznał sam,
+// over_limit: admin zatwierdził booster ponad to, co pokazywał licznik.
+export const boosterGrantSourceEnum = pgEnum("booster_grant_source", [
+  "request",
+  "manual",
+  "over_limit",
+]);
+
+/** Dodatkowe boostery: zwiększają „przysługuje” w liczniku gracza. Cofnięte zostają w historii. */
+export const boosterGrants = pgTable(
+  "booster_grants",
+  {
+    id: id(),
+    entryId: uuid("entry_id")
+      .notNull()
+      .references(() => seasonEntries.id, { onDelete: "restrict" }),
+    qty: integer("qty").notNull(),
+    source: boosterGrantSourceEnum("source").notNull(),
+    note: text("note").notNull(),
+    requestId: uuid("request_id").references(() => boosterRequests.id, { onDelete: "restrict" }),
+    openingId: uuid("opening_id").references(() => boosterOpenings.id, { onDelete: "restrict" }),
+    grantedBy: uuid("granted_by")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "restrict" }),
+    createdAt: createdAt(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    revokedBy: uuid("revoked_by").references(() => profiles.id, { onDelete: "restrict" }),
+    revokeNote: text("revoke_note"),
+  },
+  (t) => [
+    index("booster_grants_entry_idx").on(t.entryId),
+    check("booster_grants_qty", sql`${t.qty} between 1 and 50`),
   ],
 ).enableRLS();

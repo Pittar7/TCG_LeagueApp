@@ -25,6 +25,8 @@ import {
   type PlayerListItem,
 } from "@/server/players/service";
 import { listGames, listShopsAdmin } from "@/server/structure/service";
+import { grantBoostersAction, revokeGrantAction } from "@/app/cards/boosters/extras-actions";
+import { activeGrants, type GrantView } from "@/server/boosters/extras";
 import { addToSeasonAction, createPlayerAction, updatePlayerAction } from "./actions";
 import styles from "./page.module.css";
 
@@ -55,6 +57,7 @@ async function PlayersContent({ searchParams }: Pick<PageProps<"/admin/players">
   const t = await getTranslations("PlayersAdmin");
   const shops = await allowedShops("players.manage");
   const enterShops = await allowedShops("boosters.enter");
+  const grantShops = await allowedShops("boosters.grant");
   if (shops !== "all" && shops.length === 0) return <NoAccess />;
 
   const params = await searchParams;
@@ -71,6 +74,11 @@ async function PlayersContent({ searchParams }: Pick<PageProps<"/admin/players">
   const seasonParam = one(params.season) ?? "";
   const seasonId = seasonsForFilter.some((s) => s.id === seasonParam) ? seasonParam : null;
   const myShops = allShops.filter((s) => shops === "all" || shops.includes(s.id));
+
+  const grants = await activeGrants(
+    db,
+    players.flatMap((p) => p.entries.map((e) => e.id)),
+  );
 
   // Talie startowe sezonów otwartych na dodawanie graczy
   const startersBySeason = new Map(
@@ -271,6 +279,15 @@ async function PlayersContent({ searchParams }: Pick<PageProps<"/admin/players">
                           {e.status !== "approved" && ` · ${t(`statuses.${e.status}`)}`}
                           {e.addedBy && ` · ${t("addedBy", { nick: e.addedBy })}`}
                         </span>
+                        {e.level === "player" &&
+                          e.status === "approved" &&
+                          (e.seasonStatus === "registration" || e.seasonStatus === "active") &&
+                          (grantShops === "all" || grantShops.includes(e.shopId)) && (
+                            <ExtraBoosters
+                              entryId={e.id}
+                              grants={grants.filter((g) => g.entryId === e.id)}
+                            />
+                          )}
                       </li>
                     ))}
                   </ul>
@@ -351,5 +368,74 @@ async function PlayersContent({ searchParams }: Pick<PageProps<"/admin/players">
         </ul>
       )}
     </div>
+  );
+}
+
+/** Dodatkowe boostery gracza w sezonie: przyznanie i cofnięcie (boosters.grant). */
+async function ExtraBoosters({ entryId, grants }: { entryId: string; grants: GrantView[] }) {
+  const b = await getTranslations("Boosters");
+  const total = grants.reduce((sum, g) => sum + g.qty, 0);
+  return (
+    <details className={styles.extras}>
+      <summary className={styles.actionSummary}>{b("extraTitle", { count: total })}</summary>
+      {grants.length > 0 && (
+        <ul className={styles.entries}>
+          {grants.map((g) => (
+            <li key={g.id} className={styles.grant}>
+              <span>
+                {b("grantLine", { qty: g.qty, source: b(`grantSources.${g.source}`) })}
+                {g.note && ` „${g.note}”`}
+              </span>
+              <AdminForm
+                action={revokeGrantAction}
+                messages="BoosterExtras"
+                submit={b("grantRevoke")}
+                variant="secondary"
+                inline
+              >
+                <input type="hidden" name="grantId" value={g.id} />
+                <label className={f.field}>
+                  <span>{b("grantRevokeNote")}</span>
+                  <input name="note" required minLength={3} maxLength={500} className={f.input} />
+                </label>
+              </AdminForm>
+            </li>
+          ))}
+        </ul>
+      )}
+      <AdminForm
+        action={grantBoostersAction}
+        messages="BoosterExtras"
+        submit={b("grantSubmit")}
+        resetOnDone
+      >
+        <input type="hidden" name="entryId" value={entryId} />
+        <div className={f.grid}>
+          <label className={f.field}>
+            <span>{b("grantQty")}</span>
+            <input
+              type="number"
+              name="qty"
+              min={1}
+              max={50}
+              defaultValue={1}
+              required
+              className={f.input}
+            />
+          </label>
+          <label className={f.field}>
+            <span>{b("grantNote")}</span>
+            <input
+              name="note"
+              required
+              minLength={3}
+              maxLength={500}
+              className={f.input}
+              placeholder={b("grantNotePlaceholder")}
+            />
+          </label>
+        </div>
+      </AdminForm>
+    </details>
   );
 }

@@ -776,7 +776,9 @@
       "unexpected": "Coś poszło nie tak. Szczegóły są w terminalu."
     },
     "addedByAdmin": "dodany przez admina",
-    "boostersTitle": "Boostery do zatwierdzenia ({count})"
+    "boostersTitle": "Boostery do zatwierdzenia ({count})",
+    "correctionsTitle": "Zgłoszone pomyłki w boosterach ({count})",
+    "requestsTitle": "Prośby o dodatkowe boostery ({count})"
   },
   "ShopAdmin": {
     "title": "Sklep",
@@ -1200,7 +1202,12 @@
       "withdrawn": "Booster wycofany.",
       "to-admin": "Potwierdzone. Booster jest ponad limitem, więc czeka jeszcze na zgodę admina.",
       "approved": "Zatwierdzone. Karty trafiły do kolekcji gracza.",
-      "added": "Dodane. Karty są już w kolekcji gracza."
+      "added": "Dodane. Karty są już w kolekcji gracza.",
+      "mistake": "Zgłoszenie wysłane. Admin porówna poprawioną listę ze zdjęciem.",
+      "corrected": "Lista poprawiona. Kolekcja gracza zmieniła się o różnicę.",
+      "correction-approve": "Poprawka zatwierdzona. Kolekcja gracza zmieniła się o różnicę.",
+      "correction-reject": "Zgłoszenie odrzucone. Gracz zobaczy powód.",
+      "correction-withdraw": "Zgłoszenie wycofane."
     },
     "historyTitle": "Historia",
     "events": {
@@ -1211,7 +1218,12 @@
       "return": "{nick} odesłał(a) booster do poprawy",
       "approve": "{nick} zatwierdził(a) booster ponad limit",
       "admin-return": "{nick} (admin) odesłał(a) booster do poprawy",
-      "admin-add": "{nick} wpisał(a) booster za gracza (od razu w kolekcji)"
+      "admin-add": "{nick} wpisał(a) booster za gracza (od razu w kolekcji)",
+      "mistake": "{nick} zgłosił(a) pomyłkę",
+      "admin-correct": "{nick} (admin) poprawił(a) listę kart",
+      "mistake-approve": "{nick} zatwierdził(a) poprawkę",
+      "mistake-reject": "{nick} odrzucił(a) zgłoszenie pomyłki",
+      "mistake-withdraw": "{nick} wycofał(a) zgłoszenie pomyłki"
     },
     "toWitnessTitle": "Do poświadczenia ({count})",
     "toWitnessEmpty": "Nikt nie czeka teraz na świadka.",
@@ -1236,7 +1248,11 @@
       "note-required": "Napisz, co trzeba poprawić (co najmniej 3 znaki).",
       "not-approver": "Nie możesz zatwierdzać boosterów w tym sklepie.",
       "reason-required": "Ten booster jest ponad limitem: wybierz typ powodu i opisz go.",
-      "invalid-opened-on": "Data otwarcia musi być od startu sezonu do dziś."
+      "invalid-opened-on": "Data otwarcia musi być od startu sezonu do dziś.",
+      "no-changes": "Nowa lista jest taka sama jak w boosterze.",
+      "pending-correction": "Ten booster ma już otwarte zgłoszenie pomyłki.",
+      "pending-request": "Masz już prośbę, która czeka na decyzję.",
+      "invalid-qty": "Podaj poprawną liczbę boosterów."
     },
     "counter": "Kupione {bought} / {entitled} · możesz dokupić {available}",
     "counterDetails": "Rozpoczęte okresy: {periods}.",
@@ -1274,7 +1290,61 @@
     "addedByAdmin": "Dodane przez admina {nick}, otwarty {date}.",
     "addedByAdminShort": "dodane przez admina",
     "openedOnShort": "otwarty {date}",
-    "openedOnRange": "Od startu sezonu ({min}) do dziś ({max})."
+    "openedOnRange": "Od startu sezonu ({min}) do dziś ({max}).",
+    "correctTitle": "Poprawka listy kart",
+    "mistakeNote": "Popraw listę kart tak, jak powinna wyglądać, i opisz pomyłkę. Admin porówna ją ze zdjęciem i zatwierdzi albo odrzuci.",
+    "correctAdminNote": "Poprawiasz listę od razu, bez zgłoszenia gracza. Kolekcja zmieni się o różnicę, a gracz zobaczy powód w historii.",
+    "correctOnlyApproved": "Poprawić można tylko potwierdzony booster.",
+    "changesTitle": "Zmiany",
+    "noChangesYet": "Lista jest taka sama jak w boosterze.",
+    "mistakeReason": "Co się nie zgadza? (obowiązkowe)",
+    "correctReason": "Powód poprawki (obowiązkowy, widzi go gracz)",
+    "mistakeSend": "Wyślij zgłoszenie",
+    "correctSave": "Popraw listę",
+    "mistakeStart": "Zgłoś pomyłkę",
+    "correctStart": "Popraw listę (admin)",
+    "correctionsTitle": "Poprawki",
+    "correctionStatus": {
+      "pending": "Zgłoszona pomyłka, czeka na admina",
+      "approved": "Poprawka wprowadzona",
+      "rejected": "Zgłoszenie odrzucone",
+      "withdrawn": "Zgłoszenie wycofane"
+    },
+    "correctionByAdmin": "poprawił(a) admin {nick}",
+    "correctionDecision": "Decyzja: {nick}.",
+    "mistakeQuestion": "Czy poprawiona lista zgadza się ze zdjęciem?",
+    "mistakeApprove": "Zatwierdź poprawkę",
+    "mistakeReject": "Odrzuć",
+    "mistakeRejectNote": "Dlaczego odrzucasz?",
+    "mistakeWithdraw": "Wycofaj zgłoszenie",
+    "grantLine": "+{qty} ({source})",
+    "grantSources": {
+      "request": "zgoda na prośbę",
+      "manual": "przyznane przez admina",
+      "over_limit": "zgoda admina ponad limit"
+    },
+    "requestStart": "Poproś o dodatkowe boostery",
+    "requestQty": "Ile boosterów",
+    "requestReason": "Powód",
+    "requestReasonPlaceholder": "np. przegrałem 3 turnieje z rzędu",
+    "requestSend": "Wyślij prośbę",
+    "requestPending": "Twoja prośba o {qty, plural, one {# booster} few {# boostery} other {# boosterów}} czeka na decyzję:",
+    "requestWithdraw": "Wycofaj prośbę",
+    "requestApproved": "Ostatnia prośba: zgoda na {qty, plural, one {# booster} few {# boostery} other {# boosterów}}.",
+    "requestRejected": "Ostatnia prośba: odmowa.",
+    "requestAsks": "prosi o {qty, plural, one {# booster} few {# boostery} other {# boosterów}}",
+    "requestApprove": "Zgoda",
+    "requestGrantQty": "Ile przyznać",
+    "requestReject": "Odmów",
+    "requestRejectNote": "Powód odmowy",
+    "extraTitle": "Dodatkowe boostery ({count})",
+    "grantRevoke": "Cofnij",
+    "grantRevokeNote": "Powód cofnięcia",
+    "grantSubmit": "Przyznaj",
+    "grantQty": "Ile boosterów",
+    "grantNote": "Powód (widzi go gracz)",
+    "grantNotePlaceholder": "np. 3 turnieje bez wygranej",
+    "submittedAt": "wysłany {date}"
   },
   "TournamentsAdmin": {
     "title": "Turnieje",
@@ -1320,5 +1390,20 @@
     "filter": "Pokaż",
     "none": "Nie ma boosterów wpisanych przez admina.",
     "meta": "otwarty {opened} · wpisał(a) {by}, {added} · {season}"
+  },
+  "BoosterExtras": {
+    "done": "Zapisane.",
+    "errors": {
+      "access-denied": "Nie masz do tego uprawnień.",
+      "unexpected": "Coś poszło nie tak. Spróbuj jeszcze raz.",
+      "sign-in": "Zaloguj się, żeby to zrobić.",
+      "not-found": "Nie ma już tej sprawy. Odśwież stronę.",
+      "no-season": "Ten gracz nie jest zatwierdzonym graczem otwartego sezonu.",
+      "note-required": "Napisz powód (co najmniej 3 znaki).",
+      "invalid-qty": "Podaj poprawną liczbę boosterów.",
+      "pending-request": "Masz już prośbę, która czeka na decyzję.",
+      "wrong-state": "Ta sprawa została już rozpatrzona. Odśwież stronę.",
+      "own-booster": "Nie możesz decydować we własnej sprawie."
+    }
   }
 }

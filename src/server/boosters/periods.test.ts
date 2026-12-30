@@ -97,6 +97,10 @@ describe("licznik", () => {
       ],
     });
     expect(counter).toMatchObject({ entitled: 5, bought: 3, available: 2, startedPeriods: 3 });
+    expect(boosterCounter({ periods, today: "2027-01-15", openings: [], extra: 2 })).toMatchObject({
+      entitled: 7,
+      extra: 2,
+    });
     expect(counter.current?.start).toBe("2027-01-14");
     expect(counter.nextStart).toBe("2027-01-21");
     expect(
