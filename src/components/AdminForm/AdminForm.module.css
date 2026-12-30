@@ -1,0 +1,60 @@
+.form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-2);
+}
+
+.submit {
+  display: flex;
+  align-items: end;
+}
+
+.done {
+  flex-basis: 100%;
+  font-weight: 700;
+}
+
+.error {
+  flex-basis: 100%;
+  color: var(--color-danger);
+  font-weight: 700;
+}
+
+/* Wspólne pola formularzy Panelu */
+.field {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  min-width: 0;
+  font-weight: 700;
+}
+
+.input {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-weight: 400;
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  align-items: start;
+  gap: var(--space-3);
+}

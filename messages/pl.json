@@ -98,7 +98,13 @@
         "entriesCount": "Zgłoszenia ({count})",
         "entriesText": "Gracze i talie do zatwierdzenia oraz nowi widzowie.",
         "shop": "Sklep",
-        "shopText": "Regulamin sklepu, który gracze akceptują przy zgłoszeniu."
+        "shopText": "Regulamin sklepu, który gracze akceptują przy zgłoszeniu.",
+        "leagues": "Ligi",
+        "leaguesText": "Zakładanie lig, zmiana nazwy, archiwum.",
+        "shops": "Sklepy",
+        "shopsText": "Nowe sklepy, nazwa i kolor.",
+        "roles": "Role",
+        "rolesText": "Organizatorzy i admini pomocniczy."
       },
       "noTools": "Na razie nie ma tu narzędzi dla Twojej roli. Dojdą razem z sezonami i boosterami."
     },
@@ -921,6 +927,103 @@
       "invalid-cards": "W talii są nieznane karty albo złe ilości. Odśwież stronę.",
       "sign-in": "Najpierw wybierz konto.",
       "unexpected": "Coś poszło nie tak. Szczegóły są w terminalu."
+    }
+  },
+  "LeaguesAdmin": {
+    "title": "Ligi",
+    "lead": "Ligi Twoich sklepów. Adres ligi ustala się przy zakładaniu i potem się nie zmienia, nazwę możesz zmieniać.",
+    "loading": "Wczytuję ligi…",
+    "newTitle": "Nowa liga",
+    "shop": "Sklep",
+    "game": "Gra",
+    "name": "Nazwa",
+    "namePlaceholder": "np. Liga piątkowa",
+    "slug": "Adres",
+    "slugPlaceholder": "z nazwy",
+    "slugHint": "Małe litery, cyfry i myślniki. Puste: zrobię z nazwy.",
+    "create": "Załóż ligę",
+    "none": "Nie ma jeszcze lig.",
+    "seasons": "{count, plural, =0 {bez sezonów} one {# sezon} few {# sezony} other {# sezonów}}",
+    "archived": "w archiwum",
+    "rename": "Zmień nazwę",
+    "archive": "Przenieś do archiwum",
+    "restore": "Przywróć",
+    "delete": "Usuń",
+    "done": "Zapisane.",
+    "errors": {
+      "access-denied": "Nie masz do tego uprawnień.",
+      "unexpected": "Coś poszło nie tak. Spróbuj jeszcze raz.",
+      "not-found": "Nie ma już tego elementu. Odśwież stronę.",
+      "name-required": "Nazwa musi mieć od 2 do 80 znaków.",
+      "invalid-slug": "Adres może mieć tylko małe litery, cyfry i pojedyncze myślniki.",
+      "slug-taken": "Ten sklep ma już ligę o takim adresie.",
+      "in-use": "Liga ma sezony, więc możesz ją tylko przenieść do archiwum."
+    }
+  },
+  "ShopsAdmin": {
+    "title": "Sklepy",
+    "lead": "Sklepy w aplikacji. Regulamin sklepu zmienia się w Panelu → Sklep.",
+    "loading": "Wczytuję sklepy…",
+    "newTitle": "Nowy sklep",
+    "name": "Nazwa",
+    "namePlaceholder": "np. Gra w Kości",
+    "slug": "Adres",
+    "slugPlaceholder": "z nazwy",
+    "slugHint": "Małe litery, cyfry i myślniki. Puste: zrobię z nazwy. Potem się nie zmienia.",
+    "create": "Załóż sklep",
+    "save": "Zapisz",
+    "color": "Kolor sklepu",
+    "useColor": "Własny kolor",
+    "noColor": "Bez własnego koloru: zostaje kolor aplikacji.",
+    "light": "jasny motyw",
+    "dark": "ciemny motyw",
+    "unreadable": "Ten kolor jest za mało widoczny na tle: {theme}. Wybierz inny.",
+    "done": "Zapisane.",
+    "errors": {
+      "access-denied": "Nie masz do tego uprawnień.",
+      "unexpected": "Coś poszło nie tak. Spróbuj jeszcze raz.",
+      "not-found": "Nie ma już tego elementu. Odśwież stronę.",
+      "name-required": "Nazwa musi mieć od 2 do 80 znaków.",
+      "invalid-slug": "Adres może mieć tylko małe litery, cyfry i pojedyncze myślniki.",
+      "slug-taken": "Jest już sklep o takim adresie.",
+      "invalid-color": "Kolor musi mieć postać #RRGGBB.",
+      "color-unreadable": "Ten kolor jest za mało widoczny w jednym z motywów. Wybierz inny."
+    }
+  },
+  "RolesAdmin": {
+    "title": "Role",
+    "lead": "Kto organizuje ligi i pomaga w sklepach. Odebrana rola zostaje w historii.",
+    "loading": "Wczytuję role…",
+    "grantTitle": "Nadaj rolę",
+    "nickname": "Nick",
+    "role": "Rola",
+    "shop": "Sklep",
+    "game": "Gra",
+    "allGames": "wszystkie gry",
+    "allShops": "wszystkie sklepy",
+    "validFrom": "Od (opcjonalnie)",
+    "validTo": "Do (opcjonalnie)",
+    "hint": "Admina głównego nadaje się tylko skryptem admin:grant.",
+    "grant": "Nadaj rolę",
+    "currentTitle": "Aktualne role",
+    "period": "od {from} do {to}",
+    "revoke": "Odbierz",
+    "mainAdminNote": "Rolę admina głównego odbiera się skryptem.",
+    "roles": {
+      "main_admin": "admin główny",
+      "organizer": "organizator",
+      "helper": "admin pomocniczy"
+    },
+    "done": "Zapisane.",
+    "errors": {
+      "access-denied": "Nie masz do tego uprawnień.",
+      "unexpected": "Coś poszło nie tak. Spróbuj jeszcze raz.",
+      "not-found": "Nie ma już tego elementu. Odśwież stronę.",
+      "unknown-profile": "Nie ma gracza o takim nicku.",
+      "invalid-role": "Wybierz rolę organizatora albo admina pomocniczego.",
+      "shop-required": "Wybierz sklep.",
+      "invalid-dates": "Sprawdź daty: „od” nie może być po „do”.",
+      "already-granted": "Ta osoba ma już tę rolę w tym sklepie."
     }
   }
 }

@@ -69,12 +69,17 @@ const leagueColumns = {
   gameName: games.name,
 };
 
-export async function listLeagues(db: Db): Promise<LeagueInfo[]> {
+/** Ligi (domyślnie bez zarchiwizowanych). */
+export async function listLeagues(
+  db: Db,
+  options: { includeArchived?: boolean } = {},
+): Promise<LeagueInfo[]> {
   return db
     .select(leagueColumns)
     .from(leagues)
     .innerJoin(shops, eq(shops.id, leagues.shopId))
     .innerJoin(games, eq(games.id, leagues.gameId))
+    .where(options.includeArchived ? undefined : isNull(leagues.archivedAt))
     .orderBy(asc(games.name), asc(shops.name), asc(leagues.name));
 }
 

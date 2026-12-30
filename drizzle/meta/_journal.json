@@ -64,6 +64,13 @@
       "when": 1798614158070,
       "tag": "0008_decks",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798615568233,
+      "tag": "0009_league-archive",
+      "breakpoints": true
     }
   ]
 }
