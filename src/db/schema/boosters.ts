@@ -5,6 +5,7 @@
 
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   check,
   index,
   integer,
@@ -23,10 +24,14 @@ import { profiles } from "./people";
 
 export const boosterStatusEnum = pgEnum("booster_status", [
   "pending_witness",
+  "pending_admin",
   "returned",
   "approved",
   "withdrawn",
 ]);
+
+// Powód boostera ponad limit: zaległy, dodatkowy, inny (5.4).
+export const boosterReasonEnum = pgEnum("booster_reason", ["backlog", "extra", "other"]);
 
 export const boosterOpenings = pgTable(
   "booster_openings",
@@ -44,6 +49,13 @@ export const boosterOpenings = pgTable(
     witnessedAt: timestamp("witnessed_at", { withTimezone: true }),
     // Komentarz świadka przy odesłaniu do poprawy.
     returnNote: text("return_note"),
+    // Ponad limit (kolejny w okresie, kilka naraz, zaległy): po świadku decyduje admin.
+    // Liczone przy wysyłce i przy poprawce, według dnia dodania wpisu.
+    needsAdmin: boolean("needs_admin").notNull().default(false),
+    reasonType: boosterReasonEnum("reason_type"),
+    reasonNote: text("reason_note"),
+    adminId: uuid("admin_id").references(() => profiles.id, { onDelete: "restrict" }),
+    adminAt: timestamp("admin_at", { withTimezone: true }),
     // Kto dodał wpis, gdy zrobił to admin za gracza (PR G). Puste, gdy gracz sam.
     addedBy: uuid("added_by").references(() => profiles.id, { onDelete: "restrict" }),
     submittedAt: timestamp("submitted_at", { withTimezone: true }).notNull().defaultNow(),
@@ -54,6 +66,11 @@ export const boosterOpenings = pgTable(
     index("booster_openings_entry_idx").on(t.entryId),
     index("booster_openings_status_idx").on(t.status),
     check("booster_openings_pack_count", sql`${t.packCount} between 1 and 24`),
+    // Booster ponad limit nie może być potwierdzony bez admina.
+    check(
+      "booster_openings_admin_required",
+      sql`not (${t.needsAdmin} and ${t.status} = 'approved' and ${t.adminId} is null)`,
+    ),
   ],
 ).enableRLS();
 

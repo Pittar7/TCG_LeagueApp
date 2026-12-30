@@ -1,5 +1,6 @@
 "use client";
 
+import type { BoosterMode } from "@/server/boosters/periods";
 import { useTranslations } from "next-intl";
 import { useActionState, useId, useState } from "react";
 import { saveSeasonAction, type SeasonActionState } from "@/app/admin/seasons/actions";
@@ -33,6 +34,9 @@ export type SeasonFormValues = {
   endsOn: string;
   starterPolicy: StarterPolicy;
   requireOfficialDeckRules: boolean;
+  boosterMode: BoosterMode;
+  boosterQty: number;
+  boosterEveryWeeks: number;
   rulesMd: string;
   setIds: string[];
   starterIds: string[] | null;
@@ -242,6 +246,48 @@ export function SeasonForm({ leagueName, sets, starters, initial, saved }: Props
         <p className={available.length === 0 ? styles.warning : styles.hint} aria-live="polite">
           {t("availableCount", { count: available.length })}
         </p>
+      </fieldset>
+
+      <fieldset className={styles.section}>
+        <legend className={styles.legend}>{t("boosterRules")}</legend>
+        <p className={styles.hint}>{t("boosterRulesHint")}</p>
+        {(["per_tournament", "every_weeks"] as const).map((mode) => (
+          <label key={mode} className={styles.choice}>
+            <input
+              type="radio"
+              name="boosterMode"
+              value={mode}
+              defaultChecked={initial.boosterMode === mode}
+            />
+            <span>{t(`boosterModes.${mode}`)}</span>
+          </label>
+        ))}
+        <div className={styles.dates}>
+          <label className={styles.field}>
+            <span>{t("boosterQty")}</span>
+            <input
+              type="number"
+              name="boosterQty"
+              min={1}
+              max={10}
+              required
+              defaultValue={initial.boosterQty}
+              className={styles.input}
+            />
+          </label>
+          <label className={styles.field}>
+            <span>{t("boosterEveryWeeks")}</span>
+            <input
+              type="number"
+              name="boosterEveryWeeks"
+              min={1}
+              max={12}
+              required
+              defaultValue={initial.boosterEveryWeeks}
+              className={styles.input}
+            />
+          </label>
+        </div>
       </fieldset>
 
       <fieldset className={styles.section}>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { BackLink } from "@/components/BackLink/BackLink";
@@ -8,6 +9,7 @@ import { PageHeader } from "@/components/PageHeader/PageHeader";
 import { SeasonStatusBadge } from "@/components/SeasonStatusBadge/SeasonStatusBadge";
 import { getDb } from "@/db";
 import { allowedShops } from "@/server/admin-access";
+import { boostersToApprove } from "@/server/boosters/service";
 import { getCurrentUser } from "@/server/auth/current-user";
 import { isNewSpectator, listEntries, type EntryRow } from "@/server/entries/service";
 import { listLeagues, listSeasons } from "@/server/seasons/service";
@@ -53,7 +55,43 @@ async function EntriesContent() {
       leagues.map((l) => l.id),
     )
   ).filter((s) => s.status === "registration" || s.status === "active");
-  if (seasons.length === 0) return <p className={styles.muted}>{t("noOpenSeasons")}</p>;
+  const toApprove = await boostersToApprove(
+    getDb(),
+    user.profileId,
+    await allowedShops("boosters.approve"),
+  );
+  // Boostery ponad limit czekające na admina, nad zgłoszeniami sezonów
+  const boosterSection = (
+    <section className={styles.group} aria-labelledby="boosters-to-approve">
+      <h2 id="boosters-to-approve" className={styles.title}>
+        {t("boostersTitle", { count: toApprove.length })}
+      </h2>
+      {toApprove.length === 0 ? (
+        <p className={styles.muted}>{t("none")}</p>
+      ) : (
+        <ul className={styles.list}>
+          {toApprove.map((b) => (
+            <li key={b.id} className={styles.item}>
+              <Link href={`/cards/boosters/${b.id}`}>
+                <strong>{b.ownerNickname}</strong> · {b.setCode} · {b.leagueName}: {b.seasonName}
+              </Link>
+              <span className={styles.muted}>
+                {format.dateTime(b.submittedAt, { dateStyle: "medium", timeStyle: "short" })}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+  if (seasons.length === 0) {
+    return (
+      <div className={styles.screen}>
+        {boosterSection}
+        <p className={styles.muted}>{t("noOpenSeasons")}</p>
+      </div>
+    );
+  }
   const entries = await listEntries(
     getDb(),
     seasons.map((s) => s.id),
@@ -62,6 +100,7 @@ async function EntriesContent() {
 
   return (
     <div className={styles.screen}>
+      {boosterSection}
       {seasons.map((season) => {
         const league = leagues.find((l) => l.id === season.leagueId)!;
         const canApprove = approveShops === "all" || approveShops.includes(league.shopId);

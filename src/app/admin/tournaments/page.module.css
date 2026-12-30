@@ -1,0 +1,78 @@
+.screen {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.card,
+.season {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.heading {
+  font-size: var(--text-lg);
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.confirm {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-min);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Telefon: każdy turniej jako karta; komputer: wiersz z datą i rozwijaną edycją */
+.item {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+/* Turniej, który już się odbył: przygaszony i z linią przerywaną, nie tylko kolorem */
+.past {
+  border-style: dashed;
+  color: var(--color-text-muted);
+}
+
+.when {
+  overflow-wrap: anywhere;
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.details[open] > * + * {
+  margin-top: var(--space-3);
+}
+
+@media (min-width: 64rem) {
+  .item {
+    grid-template-columns: minmax(16rem, 1fr) minmax(0, 2fr);
+    align-items: start;
+    column-gap: var(--space-4);
+  }
+}

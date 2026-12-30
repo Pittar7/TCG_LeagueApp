@@ -17,6 +17,7 @@ import { Button } from "@/components/Button/Button";
 import { CardImage } from "@/components/CardImage/CardImage";
 import { compressPhoto } from "@/lib/compress-photo";
 import { normalizeName } from "@/lib/card-list/resolve";
+import { REASON_TYPES, adminCheck, type Period, type ReasonType } from "@/server/boosters/periods";
 import { MAX_PACKS, MAX_PHOTOS, checkCount, type BoosterCardLine } from "@/server/boosters/rules";
 import styles from "./BoosterEditor.module.css";
 
@@ -25,6 +26,15 @@ export type EditorSeason = {
   label: string;
   boosterSize: { min: number; max: number };
   sets: { id: string; code: string; name: string }[];
+  /** Licznik gracza i okres, w którym liczy się ten booster. */
+  limit: {
+    entitled: number;
+    bought: number;
+    available: number;
+    nextStart: string | null;
+    period: Period | null;
+    packsInPeriod: number;
+  };
 };
 
 export type EditorCard = { id: string; name: string; image: string | null; setIds: string[] };
@@ -39,6 +49,8 @@ type Props = {
     packCount: number;
     cards: BoosterCardLine[];
     photoIds: string[];
+    reasonType: ReasonType | null;
+    reasonNote: string | null;
   };
 };
 
@@ -68,6 +80,8 @@ export function BoosterEditor({ seasons, cards, initial }: Props) {
   const [query, setQuery] = useState("");
   const [highlight, setHighlight] = useState(0);
   const [showGrid, setShowGrid] = useState(false);
+  const [reasonType, setReasonType] = useState<ReasonType | null>(initial?.reasonType ?? null);
+  const [reasonNote, setReasonNote] = useState(initial?.reasonNote ?? "");
   const searchRef = useRef<HTMLInputElement>(null);
 
   // Podglądy zdjęć to adresy blob:, zwalniamy je przy odmontowaniu
@@ -97,13 +111,24 @@ export function BoosterEditor({ seasons, cards, initial }: Props) {
   const countState = season ? checkCount(total, packCount, season.boosterSize) : "ok";
   const photoCount = (initial?.photoIds.length ?? 0) + photos.length;
   const offSet = lines.filter((l) => !byId.get(l.cardId)?.setIds.includes(setId));
+  // Ponad limit: powód i zgoda admina (serwer sprawdza to jeszcze raz przy wysyłce)
+  const check = season
+    ? adminCheck({
+        period: season.limit.period,
+        packsInPeriod: season.limit.packsInPeriod,
+        packCount,
+      })
+    : { needsAdmin: false, suggestedReason: null };
+  const chosenReason = reasonType ?? check.suggestedReason;
+  const reasonOk = !check.needsAdmin || (chosenReason !== null && reasonNote.trim().length >= 3);
   const canSend =
     !pending &&
     !compressing &&
     lines.length > 0 &&
     photoCount > 0 &&
     countState !== "too-many" &&
-    offSet.length === 0;
+    offSet.length === 0 &&
+    reasonOk;
 
   function change(cardId: string, delta: number) {
     setLines((current) => {
@@ -179,6 +204,10 @@ export function BoosterEditor({ seasons, cards, initial }: Props) {
     data.set("setId", setId);
     data.set("packCount", String(packCount));
     data.set("cards", JSON.stringify(lines));
+    if (check.needsAdmin && chosenReason) {
+      data.set("reasonType", chosenReason);
+      data.set("reasonNote", reasonNote);
+    }
     photos.forEach((p, i) => {
       const ext = p.blob.type === "image/webp" ? "webp" : "jpg";
       data.append("photos", p.blob, `photo-${i + 1}.${ext}`);
@@ -255,6 +284,52 @@ export function BoosterEditor({ seasons, cards, initial }: Props) {
           </div>
         </div>
         {season.sets.length === 0 && <p className={styles.warning}>{t("noSets")}</p>}
+        <p className={styles.counter}>
+          <strong>
+            {t("counter", {
+              bought: season.limit.bought,
+              entitled: season.limit.entitled,
+              available: season.limit.available,
+            })}
+          </strong>
+          {season.limit.nextStart && (
+            <span className={styles.muted}>
+              {" "}
+              {t("nextPeriod", { date: season.limit.nextStart })}
+            </span>
+          )}
+        </p>
+        {check.needsAdmin && (
+          <fieldset className={styles.reason}>
+            <legend className={styles.reasonLegend}>
+              {check.suggestedReason === "backlog" ? t("needsAdminBacklog") : t("needsAdminExtra")}
+            </legend>
+            <div className={styles.reasonTypes}>
+              {REASON_TYPES.map((type) => (
+                <label key={type} className={styles.reasonType}>
+                  <input
+                    type="radio"
+                    name={`${ids}-reason`}
+                    checked={chosenReason === type}
+                    onChange={() => setReasonType(type)}
+                  />
+                  {t(`reasons.${type}`)}
+                </label>
+              ))}
+            </div>
+            <label className={styles.field}>
+              <span>{t("reasonNote")}</span>
+              <textarea
+                className={styles.input}
+                rows={2}
+                maxLength={500}
+                value={reasonNote}
+                onChange={(e) => setReasonNote(e.target.value)}
+                placeholder={t("reasonPlaceholder")}
+              />
+            </label>
+          </fieldset>
+        )}
       </section>
 
       <section className={styles.photos} aria-labelledby={`${ids}-photos`}>
@@ -458,6 +533,9 @@ export function BoosterEditor({ seasons, cards, initial }: Props) {
             )}
             {countState === "too-many" && <span className={styles.error}>{t("tooMany")}</span>}
             {photoCount === 0 && <span className={styles.muted}>{t("needPhoto")}</span>}
+            {check.needsAdmin && !reasonOk && (
+              <span className={styles.muted}>{t("needReason")}</span>
+            )}
           </p>
           {state?.status === "failed" && (
             <p role="alert" className={styles.error}>

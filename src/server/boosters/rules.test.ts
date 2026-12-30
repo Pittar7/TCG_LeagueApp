@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { canEdit, checkCount, detectImage, mergeCards, scaledSize, totalCards } from "./rules";
+import {
+  afterWitness,
+  canEdit,
+  checkCount,
+  detectImage,
+  mergeCards,
+  scaledSize,
+  totalCards,
+} from "./rules";
 
 describe("lista kart", () => {
   it("łączy powtórzenia i pomija złe liczby", () => {
@@ -45,5 +53,13 @@ describe("zdjęcia", () => {
   it("zmniejsza dłuższy bok do 1600 px, nie powiększa", () => {
     expect(scaledSize(4000, 3000)).toEqual({ width: 1600, height: 1200 });
     expect(scaledSize(800, 600)).toEqual({ width: 800, height: 600 });
+  });
+});
+
+describe("po świadku", () => {
+  it("ponad limit czeka na admina, chyba że świadek jest adminem", () => {
+    expect(afterWitness(false, false)).toBe("approved");
+    expect(afterWitness(true, false)).toBe("pending_admin");
+    expect(afterWitness(true, true)).toBe("approved");
   });
 });

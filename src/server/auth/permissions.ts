@@ -36,7 +36,9 @@ export type CurrentUser = {
  * - roles.manage: nadawanie i odbieranie ról organizatora i pomocniczego (tylko admin główny),
  * - players.manage: Panel → Gracze, profile bez konta i dodawanie ich do sezonu (admin główny, organizator),
  * - boosters.witness: poświadczanie boosterów graczy sklepu jako admin (wszystkie role adminów).
- *   Zwykły gracz sezonu może być świadkiem bez roli: to sprawdza serwis boosterów.
+ *   Zwykły gracz sezonu może być świadkiem bez roli: to sprawdza serwis boosterów,
+ * - boosters.approve: zatwierdzanie boosterów ponad limit (wszystkie role adminów),
+ * - tournaments.manage: terminy turniejów sezonu (admin główny, organizator).
  */
 export type Action =
   | "admin.panel"
@@ -52,7 +54,9 @@ export type Action =
   | "shops.create"
   | "roles.manage"
   | "players.manage"
-  | "boosters.witness";
+  | "boosters.witness"
+  | "boosters.approve"
+  | "tournaments.manage";
 
 /** Dzisiejsza data w strefie Europe/Warsaw, w formacie RRRR-MM-DD. */
 export function warsawToday(now: Date = new Date()): string {
@@ -103,6 +107,8 @@ const ROLES_FOR: Record<Action, readonly Role[]> = {
   "roles.manage": ["main_admin"],
   "players.manage": ["main_admin", "organizer"],
   "boosters.witness": ["main_admin", "organizer", "helper"],
+  "boosters.approve": ["main_admin", "organizer", "helper"],
+  "tournaments.manage": ["main_admin", "organizer"],
 };
 
 /** Czy użytkownik może wykonać akcję. Gość (null) nie może nic z listy. */

@@ -85,6 +85,13 @@
       "when": 1798618892547,
       "tag": "0011_boosters",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798633311982,
+      "tag": "0012_booster-limits",
+      "breakpoints": true
     }
   ]
 }

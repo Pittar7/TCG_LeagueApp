@@ -10,3 +10,4 @@ export * from "./seasons";
 export * from "./entries";
 export * from "./decks";
 export * from "./boosters";
+export * from "./tournaments";

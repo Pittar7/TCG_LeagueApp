@@ -106,7 +106,9 @@
         "roles": "Role",
         "rolesText": "Organizatorzy i admini pomocniczy.",
         "players": "Gracze",
-        "playersText": "Lista graczy sklepu i gracze bez konta."
+        "playersText": "Lista graczy sklepu i gracze bez konta.",
+        "tournaments": "Turnieje",
+        "tournamentsText": "Terminy turniejów i okresy boosterów."
       },
       "noTools": "Na razie nie ma tu narzędzi dla Twojej roli. Dojdą razem z sezonami i boosterami."
     },
@@ -618,8 +620,17 @@
       "invalid-sets": "Wybrano dodatek spoza gry tej ligi.",
       "invalid-starters": "Wybrano talię, której ta liga nie może użyć.",
       "access-denied": "Nie masz uprawnień do sezonów tej ligi.",
-      "unexpected": "Coś poszło nie tak. Szczegóły są w terminalu."
-    }
+      "unexpected": "Coś poszło nie tak. Szczegóły są w terminalu.",
+      "invalid-booster-rules": "Boostery na okres: 1–10, długość okresu: 1–12 tygodni."
+    },
+    "boosterRules": "Boostery",
+    "boosterRulesHint": "Ile boosterów przysługuje graczowi. Zmiana przelicza licznik także za minione okresy.",
+    "boosterModes": {
+      "per_tournament": "Za turniej: okres od turnieju do dnia przed następnym",
+      "every_weeks": "Co kilka tygodni od startu sezonu"
+    },
+    "boosterQty": "Boostery na okres",
+    "boosterEveryWeeks": "Długość okresu w tygodniach (tryb „co kilka tygodni”)"
   },
   "Leagues": {
     "loading": "Wczytuję…",
@@ -762,7 +773,8 @@
       "access-denied": "Nie masz uprawnień do tej decyzji.",
       "unexpected": "Coś poszło nie tak. Szczegóły są w terminalu."
     },
-    "addedByAdmin": "dodany przez admina"
+    "addedByAdmin": "dodany przez admina",
+    "boostersTitle": "Boostery do zatwierdzenia ({count})"
   },
   "ShopAdmin": {
     "title": "Sklep",
@@ -1156,7 +1168,8 @@
       "pending_witness": "czeka na świadka",
       "returned": "odesłany do poprawy",
       "approved": "potwierdzony",
-      "withdrawn": "wycofany"
+      "withdrawn": "wycofany",
+      "pending_admin": "czeka na admina"
     },
     "returnedWith": "Odesłany z komentarzem:",
     "confirmedBy": "Potwierdził(a) {nick}, {date}. Karty są w kolekcji.",
@@ -1181,7 +1194,9 @@
     "done": {
       "confirmed": "Potwierdzone. Karty trafiły do kolekcji gracza.",
       "returned": "Odesłane do poprawy. Gracz zobaczy Twój komentarz.",
-      "withdrawn": "Booster wycofany."
+      "withdrawn": "Booster wycofany.",
+      "to-admin": "Potwierdzone. Booster jest ponad limitem, więc czeka jeszcze na zgodę admina.",
+      "approved": "Zatwierdzone. Karty trafiły do kolekcji gracza."
     },
     "historyTitle": "Historia",
     "events": {
@@ -1189,7 +1204,9 @@
       "update": "{nick} poprawił(a) booster",
       "withdraw": "{nick} wycofał(a) booster",
       "confirm": "{nick} potwierdził(a) booster jako świadek",
-      "return": "{nick} odesłał(a) booster do poprawy"
+      "return": "{nick} odesłał(a) booster do poprawy",
+      "approve": "{nick} zatwierdził(a) booster ponad limit",
+      "admin-return": "{nick} (admin) odesłał(a) booster do poprawy"
     },
     "toWitnessTitle": "Do poświadczenia ({count})",
     "toWitnessEmpty": "Nikt nie czeka teraz na świadka.",
@@ -1211,7 +1228,67 @@
       "wrong-state": "Ten booster został już rozpatrzony. Odśwież stronę.",
       "own-booster": "Nie możesz poświadczyć własnego boostera.",
       "not-witness": "Nie możesz być świadkiem tego boostera.",
-      "note-required": "Napisz, co trzeba poprawić (co najmniej 3 znaki)."
+      "note-required": "Napisz, co trzeba poprawić (co najmniej 3 znaki).",
+      "not-approver": "Nie możesz zatwierdzać boosterów w tym sklepie.",
+      "reason-required": "Ten booster jest ponad limitem: wybierz typ powodu i opisz go."
+    },
+    "counter": "Kupione {bought} / {entitled} · możesz dokupić {available}",
+    "counterDetails": "Rozpoczęte okresy: {periods}.",
+    "currentPeriod": "Teraz trwa okres {start} – {end} ({qty, plural, one {# booster} few {# boostery} other {# boosterów}}).",
+    "noCurrentPeriod": "Teraz nie trwa żaden okres: booster będzie zaległy i pójdzie do admina.",
+    "nextPeriod": "Następny okres od {date}.",
+    "needsAdminBacklog": "Teraz nie trwa żaden okres. Ten booster wymaga powodu i zgody admina.",
+    "needsAdminExtra": "To kolejny booster w tym okresie albo kilka naraz. Wymaga powodu i zgody admina.",
+    "reasons": {
+      "backlog": "Zaległe",
+      "extra": "Dodatkowe",
+      "other": "Inne"
+    },
+    "reasonNote": "Powód (obowiązkowy)",
+    "reasonPlaceholder": "np. zaległe boostery z poprzednich tygodni",
+    "needReason": "Wybierz typ powodu i opisz go (co najmniej 3 znaki).",
+    "overLimit": "Ponad limit",
+    "witnessedWaitingAdmin": "Świadek {nick} potwierdził zdjęcia. Booster czeka na zgodę admina.",
+    "ownerCounter": "Licznik gracza: kupione {bought} / {entitled}.",
+    "samePeriod": "Okres {start} – {end}: inne boostery gracza w tym okresie: {count}.",
+    "noPeriod": "Booster dodany poza okresem (zaległy).",
+    "approvedBy": "Zgoda admina: {nick}.",
+    "adminQuestion": "Booster ponad limit. Zgadzasz się dodać karty do kolekcji?",
+    "approve": "Zatwierdź",
+    "toApproveTitle": "Do zatwierdzenia przez admina ({count})",
+    "toApproveEmpty": "Żaden booster nie czeka na zgodę admina."
+  },
+  "TournamentsAdmin": {
+    "title": "Turnieje",
+    "lead": "Terminy turniejów sezonu. Turniej z „Przysługuje nowy booster” otwiera nowy okres boosterowy do dnia przed następnym takim turniejem.",
+    "loading": "Wczytuję turnieje…",
+    "noSeasons": "Nie ma sezonów, do których można dodać turnieje.",
+    "newTitle": "Nowy turniej",
+    "season": "Sezon",
+    "day": "Data",
+    "time": "Godzina",
+    "name": "Nazwa (opcjonalnie)",
+    "namePlaceholder": "np. Turniej czwartkowy",
+    "opensPeriod": "Przysługuje nowy booster",
+    "confirm": "Rozumiem: ta zmiana przeliczy okresy boosterów, a w sezonie są już boostery dodane od tego dnia",
+    "create": "Dodaj turniej",
+    "none": "Ten sezon nie ma jeszcze turniejów.",
+    "modeTournament": "Zasada: {qty, plural, one {# booster} few {# boostery} other {# boosterów}} na okres między turniejami.",
+    "modeWeeks": "Zasada: {qty, plural, one {# booster} few {# boostery} other {# boosterów}} co {weeks, plural, one {tydzień} few {# tygodnie} other {# tygodni}}.",
+    "periodsCount": "Rozpoczęte okresy: {count}.",
+    "opensYes": "nowy booster",
+    "opensNo": "bez nowego boostera",
+    "edit": "Zmień albo usuń",
+    "save": "Zapisz",
+    "delete": "Usuń turniej",
+    "done": "Zapisane.",
+    "errors": {
+      "access-denied": "Nie masz do tego uprawnień.",
+      "unexpected": "Coś poszło nie tak. Spróbuj jeszcze raz.",
+      "not-found": "Nie ma już tego turnieju. Odśwież stronę.",
+      "invalid-date": "Podaj poprawną datę i godzinę.",
+      "season-finished": "Do zakończonego sezonu nie dodaje się turniejów.",
+      "confirm-needed": "W sezonie są już boostery dodane od tego dnia, a ta zmiana przeliczy ich okresy. Zaznacz „Rozumiem” i zapisz jeszcze raz."
     }
   }
 }

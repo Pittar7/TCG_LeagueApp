@@ -8,6 +8,7 @@ import { Suspense, cache } from "react";
 import { getDb } from "@/db";
 import { allowedShops, isAllowed } from "@/server/admin-access";
 import { getCurrentUser } from "@/server/auth/current-user";
+import { approvalCount } from "@/server/boosters/service";
 import { pendingCounts } from "@/server/entries/service";
 import styles from "./AppHeader.module.css";
 
@@ -53,7 +54,12 @@ const adminInfo = cache(async () => {
     await allowedShops("entries.starter"),
     user!.profileId,
   );
-  return { show: true, count: counts.entries + counts.starters + counts.spectators };
+  const boosters = await approvalCount(
+    getDb(),
+    user!.profileId,
+    await allowedShops("boosters.approve"),
+  );
+  return { show: true, count: counts.entries + counts.starters + counts.spectators + boosters };
 });
 
 async function MainNavForUser() {

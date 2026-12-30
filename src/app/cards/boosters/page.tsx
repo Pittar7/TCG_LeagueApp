@@ -9,7 +9,9 @@ import { allowedShops } from "@/server/admin-access";
 import { getCurrentUser, testAccountsEnabled } from "@/server/auth/current-user";
 import {
   boosterSeasons,
+  boostersToApprove,
   boostersToWitness,
+  limitState,
   myBoosters,
   type BoosterListItem,
 } from "@/server/boosters/service";
@@ -41,12 +43,22 @@ async function BoosterLists() {
   const user = await getCurrentUser();
   if (!user) return <p>{testAccountsEnabled() ? t("signInTest") : t("signInLater")}</p>;
   const db = getDb();
-  const [seasons, mine, adminShops] = await Promise.all([
+  const [seasons, mine, adminShops, approveShops] = await Promise.all([
     boosterSeasons(db, user.profileId),
     myBoosters(db, user.profileId),
     allowedShops("boosters.witness"),
+    allowedShops("boosters.approve"),
   ]);
-  const toWitness = await boostersToWitness(db, user.profileId, adminShops);
+  const [toWitness, toApprove, limits] = await Promise.all([
+    boostersToWitness(db, user.profileId, adminShops),
+    boostersToApprove(db, user.profileId, approveShops),
+    Promise.all(
+      seasons.map(async (s) => ({
+        season: s,
+        state: await limitState(db, { entryId: s.entryId, seasonId: s.seasonId }),
+      })),
+    ),
+  ]);
 
   return (
     <div className={styles.lists}>
@@ -56,6 +68,45 @@ async function BoosterLists() {
         </Link>
       ) : (
         <p className={styles.muted}>{t("noSeason")}</p>
+      )}
+
+      {limits.map(({ season, state }) => (
+        <details key={season.entryId} className={styles.counter}>
+          <summary>
+            {seasons.length > 1 && `${season.leagueName}: ${season.seasonName} · `}
+            <strong>
+              {t("counter", {
+                bought: state.counter.bought,
+                entitled: state.counter.entitled,
+                available: state.counter.available,
+              })}
+            </strong>
+          </summary>
+          <p className={styles.muted}>
+            {t("counterDetails", { periods: state.counter.startedPeriods })}{" "}
+            {state.period
+              ? t("currentPeriod", {
+                  start: state.period.start,
+                  end: state.period.end,
+                  qty: state.period.qty,
+                })
+              : t("noCurrentPeriod")}{" "}
+            {state.counter.nextStart && t("nextPeriod", { date: state.counter.nextStart })}
+          </p>
+        </details>
+      ))}
+
+      {(approveShops === "all" || approveShops.length > 0) && (
+        <section aria-labelledby="to-approve" className={styles.section}>
+          <h2 id="to-approve" className={styles.heading}>
+            {t("toApproveTitle", { count: toApprove.length })}
+          </h2>
+          {toApprove.length === 0 ? (
+            <p className={styles.muted}>{t("toApproveEmpty")}</p>
+          ) : (
+            <BoosterList items={toApprove} showOwner />
+          )}
+        </section>
       )}
 
       {(toWitness.length > 0 ||

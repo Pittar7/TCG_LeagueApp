@@ -1,6 +1,7 @@
 // Boostery: czysta logika (bez bazy), wspólna dla serwera i formularza w przeglądarce.
 
-export type BoosterStatus = "pending_witness" | "returned" | "approved" | "withdrawn";
+export type BoosterStatus =
+  "pending_witness" | "pending_admin" | "returned" | "approved" | "withdrawn";
 
 export const MAX_PHOTOS = 6;
 export const MAX_PACKS = 24;
@@ -50,6 +51,22 @@ export function canEdit(status: BoosterStatus): boolean {
 /** Świadek decyduje tylko o wpisie, który na niego czeka. */
 export function awaitsWitness(status: BoosterStatus): boolean {
   return status === "pending_witness";
+}
+
+/** Admin decyduje o boosterze ponad limit po potwierdzeniu przez świadka. */
+export function awaitsAdmin(status: BoosterStatus): boolean {
+  return status === "pending_admin";
+}
+
+/**
+ * Co się dzieje po potwierdzeniu przez świadka: booster w limicie idzie do kolekcji,
+ * ponad limit czeka na admina. Gdy świadek sam może zatwierdzać, zamyka oba kroki naraz.
+ */
+export function afterWitness(
+  needsAdmin: boolean,
+  witnessIsApprover: boolean,
+): "approved" | "pending_admin" {
+  return needsAdmin && !witnessIsApprover ? "pending_admin" : "approved";
 }
 
 export type PhotoKind = "image/webp" | "image/jpeg" | "image/png";

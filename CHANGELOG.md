@@ -82,6 +82,12 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 - Zdjęcia: zmniejszane w przeglądarce do 1600 px (WebP, w Safari JPEG), sprawdzane na serwerze po bajtach, zapisywane bez nadpisywania. Magazyn: folder `tmp/uploads` albo prywatny bucket Supabase Storage (zmienne `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_PHOTO_BUCKET`). Zdjęcie widzi tylko właściciel, gracze sezonu i admini sklepu; powiększenie na cały ekran.
 - Migracja `0011_boosters`: `booster_openings`, `booster_cards`, `booster_photos`.
 - Limit akcji serwera podniesiony do 10 MB (zdjęcia).
+- Panel → Turnieje (`/admin/tournaments`, admin główny i organizator, `tournaments.manage`): terminy turniejów sezonu (data, godzina, nazwa, „Przysługuje nowy booster”), zmiana i usuwanie. Gdy w sezonie są już boostery dodane od tego dnia, zmiana wymaga zaznaczenia „Rozumiem”.
+- Zasady boosterów w sezonie: „za turniej” albo „co X tygodni”, liczba boosterów na okres.
+- Okresy boosterowe i licznik wyliczane z turniejów (bez osobnego licznika w bazie): „Kupione 3 / 5 · możesz dokupić 2” w Kartach → Boostery i w formularzu boostera, z bieżącym i następnym okresem.
+- Booster ponad limit (kolejny w okresie, kilka naraz, zaległy): powód (Zaległe / Dodatkowe / Inne) z notatką, po świadku zgoda admina (`boosters.approve`: admin główny, organizator, pomocniczy). Admin w roli świadka zamyka oba kroki. Admin widzi licznik gracza i jego inne boostery z okresu. Liczone przy wysyłce z blokadą na gracza.
+- Boostery do zatwierdzenia w Panelu → Zgłoszenia, w Kartach → Boostery i w liczniku przy zakładce Panel.
+- Migracja `0012_booster-limits`: tabela `tournaments`, zasady boosterów w `seasons`, powód i decyzja admina w `booster_openings`, status „czeka na admina”.
 
 ### Zmienione
 

@@ -8,6 +8,7 @@ import {
   check,
   date,
   index,
+  integer,
   pgEnum,
   pgTable,
   text,
@@ -35,6 +36,9 @@ export const seasonFormatEnum = pgEnum("season_format", ["collection", "sealed",
 // Jakie talie startowe są dozwolone: tylko oficjalne, tylko gotowe talie sklepu albo wszystkie.
 export const starterPolicyEnum = pgEnum("starter_policy", ["official", "custom", "all"]);
 
+// Podstawowa reguła boosterów: X na okres między turniejami albo X co N tygodni (5.3).
+export const boosterModeEnum = pgEnum("booster_mode", ["per_tournament", "every_weeks"]);
+
 export const seasons = pgTable(
   "seasons",
   {
@@ -51,6 +55,9 @@ export const seasons = pgTable(
     requireOfficialDeckRules: boolean("require_official_deck_rules").notNull().default(false),
     // Zasady sezonu w Markdownie (bez HTML).
     rulesMd: text("rules_md").notNull().default(""),
+    boosterMode: boosterModeEnum("booster_mode").notNull().default("per_tournament"),
+    boosterQty: integer("booster_qty").notNull().default(1),
+    boosterEveryWeeks: integer("booster_every_weeks").notNull().default(2),
     createdBy: uuid("created_by").references(() => profiles.id, { onDelete: "restrict" }),
     createdAt: createdAt(),
     updatedBy: uuid("updated_by").references(() => profiles.id, { onDelete: "restrict" }),
@@ -63,6 +70,8 @@ export const seasons = pgTable(
       .on(t.leagueId)
       .where(sql`${t.status} in ('registration', 'active')`),
     check("seasons_name_length", sql`char_length(${t.name}) between 2 and 80`),
+    check("seasons_booster_qty", sql`${t.boosterQty} between 1 and 10`),
+    check("seasons_booster_every_weeks", sql`${t.boosterEveryWeeks} between 1 and 12`),
     check(
       "seasons_dates",
       sql`${t.startsOn} is null or ${t.endsOn} is null or ${t.startsOn} <= ${t.endsOn}`,

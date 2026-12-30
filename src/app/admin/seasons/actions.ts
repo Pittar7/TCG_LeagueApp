@@ -67,6 +67,10 @@ export async function saveSeasonAction(
         "official",
       ),
       requireOfficialDeckRules: text(formData, "requireOfficialDeckRules") === "on",
+      boosterMode:
+        text(formData, "boosterMode") === "every_weeks" ? "every_weeks" : "per_tournament",
+      boosterQty: Number(text(formData, "boosterQty")),
+      boosterEveryWeeks: Number(text(formData, "boosterEveryWeeks")),
       rulesMd: text(formData, "rulesMd"),
       setIds: list(formData, "setIds"),
       starterIds: list(formData, "starterIds"),
