@@ -318,10 +318,11 @@
       "cost": "Koszt",
       "set": "Dodatek",
       "subtype": "Podtyp",
-      "subtypePlaceholder": "np. Vampire",
-      "any": "Dowolny",
       "apply": "Filtruj",
-      "reset": "Wyczyść filtry"
+      "reset": "Wyczyść filtry",
+      "costAny": "Koszt: dowolny",
+      "costValue": "Koszt: {cost}",
+      "setAny": "Dodatek: dowolny"
     },
     "columns": {
       "name": "Nazwa",
@@ -791,8 +792,6 @@
     "missingCards": "{count, plural, one {Brakuje # karty} other {Brakuje # kart}}",
     "missingPlaysets": "{count, plural, one {Brakuje # zestawu} other {Brakuje # zestawów}}",
     "myColors": "Moje kolory",
-    "myColorsTitle": "Moje kolory: {colors}",
-    "noColors": "Wybierz kolory, żeby zobaczyć postęp w swoich frakcjach.",
     "myColorsDefault": "Na start to frakcje Twojej talii startowej. Możesz je zmienić w każdej chwili, np. gdy zmieniasz kolory talii (jeśli pozwala na to regulamin ligi).",
     "myColorsCustom": "Wybrałeś własne kolory.",
     "saveColors": "Zapisz kolory",
@@ -835,6 +834,18 @@
       "colors": "Frakcja",
       "type": "Typ",
       "rarity": "Rzadkość"
-    }
+    },
+    "colorUnique": "Unikalne w kolorach: {colors}",
+    "colorPlaysets": "Zestawy w kolorach: {colors}",
+    "changeColors": "Moje kolory: {colors} (zmień)",
+    "chooseColors": "Wybierz swoje kolory"
+  },
+  "MultiSelect": {
+    "search": "Szukaj…",
+    "searchIn": "Szukaj w: {label}",
+    "selectAll": "Zaznacz wszystkie",
+    "selectShown": "Zaznacz widoczne",
+    "clear": "Wyczyść",
+    "noMatch": "Nic nie pasuje."
   }
 }

@@ -59,12 +59,14 @@
 
 .ownField {
   display: grid;
-  gap: var(--space-1);
-  max-width: 20rem;
-  font-weight: 700;
+  min-width: 0;
 }
 
+/* Posiadanie: wyróżnione, bo to najważniejszy filtr kolekcji */
 .select {
+  width: 100%;
+  border-color: var(--color-primary) !important;
+  font-weight: 700 !important;
   min-height: var(--tap-min);
   padding: var(--space-2) var(--space-3);
   border: var(--border-width) solid var(--color-border);

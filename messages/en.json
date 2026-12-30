@@ -318,10 +318,11 @@
       "cost": "Cost",
       "set": "Set",
       "subtype": "Subtype",
-      "subtypePlaceholder": "e.g. Vampire",
-      "any": "Any",
       "apply": "Filter",
-      "reset": "Clear filters"
+      "reset": "Clear filters",
+      "costAny": "Cost: any",
+      "costValue": "Cost: {cost}",
+      "setAny": "Set: any"
     },
     "columns": {
       "name": "Name",
@@ -791,8 +792,6 @@
     "missingCards": "{count, plural, one {# card missing} other {# cards missing}}",
     "missingPlaysets": "{count, plural, one {# playset missing} other {# playsets missing}}",
     "myColors": "My colours",
-    "myColorsTitle": "My colours: {colors}",
-    "noColors": "Choose colours to see your progress in your factions.",
     "myColorsDefault": "By default these are your starter deck's factions. You can change them any time, e.g. when you change your deck's colours (if the league rules allow it).",
     "myColorsCustom": "You chose your own colours.",
     "saveColors": "Save colours",
@@ -835,6 +834,18 @@
       "colors": "Faction",
       "type": "Type",
       "rarity": "Rarity"
-    }
+    },
+    "colorUnique": "Unique in colours: {colors}",
+    "colorPlaysets": "Playsets in colours: {colors}",
+    "changeColors": "My colours: {colors} (change)",
+    "chooseColors": "Choose your colours"
+  },
+  "MultiSelect": {
+    "search": "Search…",
+    "searchIn": "Search in: {label}",
+    "selectAll": "Select all",
+    "selectShown": "Select shown",
+    "clear": "Clear",
+    "noMatch": "Nothing matches."
   }
 }

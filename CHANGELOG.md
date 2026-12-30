@@ -88,6 +88,9 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 - Kafelek „Poprawki kart” w Panelu (strona istniała, ale nie prowadził do niej żaden link).
 - Formularze admina nie czyszczą wpisanych danych, gdy zapis się nie uda (np. zajęta nazwa).
 - Pasek „Zapisz” w edytorze talii startowej przyklejony do dołu ekranu.
+- Postęp kolekcji w małych kafelkach obok siebie, wybór kolorów i szczegóły zwinięte.
+- Filtry w Kolekcji i Bazie kart w jednym rzędzie: rozwijane listy z wyszukiwaniem i checkboxami (frakcja, typ, rzadkość, podtyp, także kilka podtypów naraz).
+- Kolekcja domyślnie pokazuje tylko posiadane karty.
 
 ## [0.1.0] - 2026-12-28
 

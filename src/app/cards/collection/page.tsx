@@ -36,6 +36,9 @@ import {
 import sectionStyles from "../section.module.css";
 import styles from "./page.module.css";
 
+// Kolejność w filtrze posiadania: domyślne „Posiadane” na górze, „Wszystkie” na końcu.
+const OWN_ORDER: OwnFilter[] = ["owned", "full", "partial", "missing", "all"];
+
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("CardsNav");
   return { title: t("collection") };
@@ -105,9 +108,10 @@ async function Collection({ searchParams }: Pick<PageProps<"/cards/collection">,
   );
 
   const filters = parseFilters(params, game);
+  // Domyślnie tylko posiadane karty. „Wszystkie” trzeba wybrać (own=all).
   const own = (OWN_FILTERS as readonly string[]).includes(String(params.own))
     ? (params.own as OwnFilter)
-    : "all";
+    : "owned";
   const visible = sortCards(
     filterCards(items, filters).filter((c) => matchesOwn(countOf(c.name), own, playset)),
     filters.sort,
@@ -181,14 +185,14 @@ async function Collection({ searchParams }: Pick<PageProps<"/cards/collection">,
         sets={setCodes.map((code) => ({ value: code, label: `${setNames.get(code)} (${code})` }))}
         subtypes={subtypes}
         sorts={SORTS.map((s) => ({ value: s, label: t(`sort.${s}`) }))}
-        activeCount={activeFilterCount(filters) + (own === "all" ? 0 : 1)}
+        activeCount={activeFilterCount(filters) + (own === "owned" ? 0 : 1)}
         keep={keep}
         extra={
           <label className={styles.ownField}>
-            <span>{t("own")}</span>
-            <select name="own" defaultValue={own === "all" ? "" : own} className={styles.select}>
-              {OWN_FILTERS.map((o) => (
-                <option key={o} value={o === "all" ? "" : o}>
+            <span className="sr-only">{t("own")}</span>
+            <select name="own" defaultValue={own === "owned" ? "" : own} className={styles.select}>
+              {OWN_ORDER.map((o) => (
+                <option key={o} value={o === "owned" ? "" : o}>
                   {t(`owns.${o}`)}
                 </option>
               ))}

@@ -18,7 +18,8 @@ export type CardFilters = {
   /** Koszt dokładny; "7+" oznacza 7 i więcej. */
   cost: string | null;
   set: string | null;
-  subtype: string;
+  /** Podtypy (którykolwiek z zaznaczonych), bez względu na wielkość liter. */
+  subtypes: string[];
   sort: Sort;
   view: View;
 };
@@ -70,7 +71,10 @@ export function parseFilters(params: Params, game: GameModule): CardFilters {
     rarities: all(params, "rarity").filter((r) => knownRarities.has(r)),
     cost: cost && (/^\d$/.test(cost) || cost === `${HIGH_COST}+`) ? cost : null,
     set: one(params, "set"),
-    subtype: (one(params, "subtype") ?? "").trim().slice(0, 50),
+    subtypes: all(params, "subtype")
+      .map((s) => s.trim().slice(0, 50))
+      .filter(Boolean)
+      .slice(0, 30),
     sort: SORTS.includes(sort as Sort) ? (sort as Sort) : "name",
     view: VIEWS.includes(view as View) ? (view as View) : "grid",
   };
@@ -85,7 +89,7 @@ export function activeFilterCount(f: CardFilters): number {
     f.rarities.length +
     (f.cost ? 1 : 0) +
     (f.set ? 1 : 0) +
-    (f.subtype ? 1 : 0)
+    f.subtypes.length
   );
 }
 
@@ -99,7 +103,7 @@ export function filtersToSearch(f: CardFilters, changes: Partial<CardFilters> = 
   for (const r of merged.rarities) params.append("rarity", r);
   if (merged.cost) params.set("cost", merged.cost);
   if (merged.set) params.set("set", merged.set);
-  if (merged.subtype) params.set("subtype", merged.subtype);
+  for (const s of merged.subtypes) params.append("subtype", s);
   if (merged.sort !== "name") params.set("sort", merged.sort);
   if (merged.view !== "grid") params.set("view", merged.view);
   const search = params.toString();
@@ -121,7 +125,7 @@ function matchesCost(cost: number | null, filter: string | null): boolean {
 
 export function filterCards(cards: readonly CardListItem[], f: CardFilters): CardListItem[] {
   const q = normalize(f.q);
-  const subtype = normalize(f.subtype);
+  const subtypes = f.subtypes.map(normalize);
   return cards.filter(
     (c) =>
       (!q || normalize(c.name).includes(q) || normalize(c.rulesPlain).includes(q)) &&
@@ -130,7 +134,7 @@ export function filterCards(cards: readonly CardListItem[], f: CardFilters): Car
       (f.rarities.length === 0 || f.rarities.includes(c.rarity)) &&
       matchesCost(c.cost, f.cost) &&
       (!f.set || c.setCodes.includes(f.set)) &&
-      (!subtype || c.subtypes.some((s) => normalize(s) === subtype)),
+      (subtypes.length === 0 || c.subtypes.some((s) => subtypes.includes(normalize(s)))),
   );
 }
 
