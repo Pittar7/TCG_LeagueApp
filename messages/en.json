@@ -1252,7 +1252,8 @@
       "no-changes": "The new list is the same as in the booster.",
       "pending-correction": "This booster already has an open mistake report.",
       "pending-request": "You already have a request waiting for a decision.",
-      "invalid-qty": "Enter a valid number of boosters."
+      "invalid-qty": "Enter a valid number of boosters.",
+      "offline": "No connection. The booster is saved on this phone: send it again when you're back online."
     },
     "counter": "Bought {bought} / {entitled} · you can buy {available} more",
     "counterDetails": "Started periods: {periods}.",
@@ -1344,7 +1345,17 @@
     "grantQty": "How many boosters",
     "grantNote": "Reason (the player sees it)",
     "grantNotePlaceholder": "e.g. 3 tournaments without a win",
-    "submittedAt": "sent {date}"
+    "submittedAt": "sent {date}",
+    "qrShow": "QR code for the witness",
+    "qrHint": "Show this code to the witness: they scan it with the camera and see this booster right away. Without a camera they can type the short code in Boosters → To witness.",
+    "qrLabel": "QR code leading to this booster",
+    "qrCode": "Short code:",
+    "findByCode": "Find by short code",
+    "findButton": "Search",
+    "findNone": "No booster with this code among those you can witness.",
+    "findFound": "Found: {count}",
+    "draftRestored": "Restored an unsent booster from {time, time, short}.",
+    "draftStartOver": "Start over"
   },
   "TournamentsAdmin": {
     "title": "Tournaments",

@@ -8,6 +8,7 @@ import f from "@/components/AdminForm/AdminForm.module.css";
 import { SectionIntro } from "@/components/SectionIntro/SectionIntro";
 import { createRequestAction, withdrawRequestAction } from "./extras-actions";
 import { activeGrants, latestRequests } from "@/server/boosters/extras";
+import { matchesCode } from "@/server/boosters/rules";
 import { getDb } from "@/db";
 import { allowedShops } from "@/server/admin-access";
 import { getCurrentUser, testAccountsEnabled } from "@/server/auth/current-user";
@@ -27,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("boosters") };
 }
 
-export default async function BoostersPage() {
+export default async function BoostersPage({ searchParams }: PageProps<"/cards/boosters">) {
   const t = await getTranslations("Pages.cards");
   const nav = await getTranslations("CardsNav");
   const b = await getTranslations("Boosters");
@@ -35,13 +36,13 @@ export default async function BoostersPage() {
     <section aria-label={nav("boosters")} className={sectionStyles.section}>
       <SectionIntro>{t("intro.boosters")}</SectionIntro>
       <Suspense fallback={<p>{b("loading")}</p>}>
-        <BoosterLists />
+        <BoosterLists code={searchParams.then((p) => (typeof p.code === "string" ? p.code : ""))} />
       </Suspense>
     </section>
   );
 }
 
-async function BoosterLists() {
+async function BoosterLists({ code }: { code: Promise<string> }) {
   await connection();
   const t = await getTranslations("Boosters");
   const user = await getCurrentUser();
@@ -64,6 +65,8 @@ async function BoosterLists() {
     ),
   ]);
 
+  const wantedCode = (await code).trim().slice(0, 12);
+  const witnessMatches = wantedCode ? toWitness.filter((b) => matchesCode(b.id, wantedCode)) : [];
   const entryIds = seasons.map((s) => s.entryId);
   const [grants, requests] = await Promise.all([
     activeGrants(db, entryIds),
@@ -143,10 +146,38 @@ async function BoosterLists() {
           <h2 id="to-witness" className={styles.heading}>
             {t("toWitnessTitle", { count: toWitness.length })}
           </h2>
-          {toWitness.length === 0 ? (
-            <p className={styles.muted}>{t("toWitnessEmpty")}</p>
+          <form method="get" action="/cards/boosters" className={styles.findForm}>
+            <label className={f.field}>
+              <span>{t("findByCode")}</span>
+              <input
+                name="code"
+                defaultValue={wantedCode}
+                maxLength={12}
+                autoComplete="off"
+                autoCapitalize="characters"
+                className={f.input}
+                placeholder="AB12CD"
+              />
+            </label>
+            <button type="submit" className={styles.findButton}>
+              {t("findButton")}
+            </button>
+          </form>
+          {wantedCode && (
+            <p className={styles.muted}>
+              {witnessMatches.length === 0
+                ? t("findNone")
+                : t("findFound", { count: witnessMatches.length })}
+            </p>
+          )}
+          {witnessMatches.length === 0 && !wantedCode ? (
+            toWitness.length === 0 ? (
+              <p className={styles.muted}>{t("toWitnessEmpty")}</p>
+            ) : (
+              <BoosterList items={toWitness} showOwner />
+            )
           ) : (
-            <BoosterList items={toWitness} showOwner />
+            <BoosterList items={witnessMatches} showOwner />
           )}
         </section>
       )}

@@ -1252,7 +1252,8 @@
       "no-changes": "Nowa lista jest taka sama jak w boosterze.",
       "pending-correction": "Ten booster ma już otwarte zgłoszenie pomyłki.",
       "pending-request": "Masz już prośbę, która czeka na decyzję.",
-      "invalid-qty": "Podaj poprawną liczbę boosterów."
+      "invalid-qty": "Podaj poprawną liczbę boosterów.",
+      "offline": "Brak połączenia. Booster jest zapisany w telefonie: wyślij ponownie, gdy wróci zasięg."
     },
     "counter": "Kupione {bought} / {entitled} · możesz dokupić {available}",
     "counterDetails": "Rozpoczęte okresy: {periods}.",
@@ -1344,7 +1345,17 @@
     "grantQty": "Ile boosterów",
     "grantNote": "Powód (widzi go gracz)",
     "grantNotePlaceholder": "np. 3 turnieje bez wygranej",
-    "submittedAt": "wysłany {date}"
+    "submittedAt": "wysłany {date}",
+    "qrShow": "Kod QR dla świadka",
+    "qrHint": "Pokaż ten kod świadkowi: zeskanuje go aparatem i od razu zobaczy ten booster. Bez aparatu może wpisać krótki kod w Boostery → Do poświadczenia.",
+    "qrLabel": "Kod QR prowadzący do tego boostera",
+    "qrCode": "Krótki kod:",
+    "findByCode": "Znajdź po krótkim kodzie",
+    "findButton": "Szukaj",
+    "findNone": "Nie ma boostera z takim kodem wśród tych, które możesz poświadczyć.",
+    "findFound": "Znalezione: {count}",
+    "draftRestored": "Przywróciłam niewysłany booster z {time, time, short}.",
+    "draftStartOver": "Zacznij od nowa"
   },
   "TournamentsAdmin": {
     "title": "Turnieje",

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  matchesCode,
+  shortCode,
   diffLines,
   afterWitness,
   validOpenedOn,
@@ -93,5 +95,15 @@ describe("różnice list", () => {
       { cardId: "a", before: 2, after: 1, delta: -1 },
       { cardId: "c", before: 0, after: 1, delta: 1 },
     ]);
+  });
+});
+
+describe("krótki kod", () => {
+  it("6 znaków, wyszukiwanie bez względu na wielkość liter", () => {
+    const id = "ab12cd34-0000-4000-8000-000000000000";
+    expect(shortCode(id)).toBe("AB12CD");
+    expect(matchesCode(id, "ab12 cd")).toBe(true);
+    expect(matchesCode(id, "AB1")).toBe(false);
+    expect(matchesCode(id, "zz12cd")).toBe(false);
   });
 });

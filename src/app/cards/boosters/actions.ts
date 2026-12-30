@@ -36,7 +36,8 @@ import { savePhoto } from "@/server/photos/storage";
 
 export type BoosterActionState = null | {
   status: "failed";
-  code: BoosterErrorCode | "sign-in" | "bad-photo" | "unexpected";
+  // offline: wysłanie nie doszło do serwera (ustawia formularz w przeglądarce)
+  code: BoosterErrorCode | "sign-in" | "bad-photo" | "unexpected" | "offline";
 };
 
 const text = (formData: FormData, key: string) => {

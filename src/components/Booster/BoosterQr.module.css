@@ -1,0 +1,39 @@
+.box {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.summary {
+  min-height: var(--tap-min);
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.box[open] > * + * {
+  margin-top: var(--space-2);
+}
+
+.hint {
+  color: var(--color-text-muted);
+}
+
+/* Telefon: na całą szerokość; komputer: w kolumnie obok listy kart */
+.qr {
+  display: block;
+  width: min(100%, 22rem);
+  height: auto;
+  margin-inline: auto;
+  border-radius: var(--radius-md);
+}
+
+.code {
+  text-align: center;
+  font-size: var(--text-lg);
+  letter-spacing: 0.1em;
+}

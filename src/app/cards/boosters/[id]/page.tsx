@@ -6,6 +6,8 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { BackLink } from "@/components/BackLink/BackLink";
 import { WitnessBar, WithdrawButton } from "@/components/Booster/BoosterDecision";
+import { BoosterQr } from "@/components/Booster/BoosterQr";
+import { ClearBoosterDraft } from "@/components/Booster/ClearBoosterDraft";
 import { CorrectionDecision } from "@/components/Booster/CorrectionDecision";
 import { PhotoGallery } from "@/components/Booster/PhotoGallery";
 import { getDb } from "@/db";
@@ -13,7 +15,13 @@ import { getGame } from "@/games/registry";
 import { isAllowed } from "@/server/admin-access";
 import { getCurrentUser } from "@/server/auth/current-user";
 import { boosterCorrectionsOf } from "@/server/boosters/extras";
-import { awaitsAdmin, awaitsWitness, canEdit, checkCount } from "@/server/boosters/rules";
+import {
+  awaitsAdmin,
+  awaitsWitness,
+  canEdit,
+  checkCount,
+  shortCode,
+} from "@/server/boosters/rules";
 import {
   boosterHistory,
   boostersInSamePeriod,
@@ -97,6 +105,7 @@ async function BoosterDetail({
   const size = getGame(booster.gameSlug)?.boosterSize ?? { min: 1, max: 99 };
   const countState = checkCount(booster.totalCards, booster.packCount, size);
   const history = await boosterHistory(db, booster.id);
+  const sentNow = await sent;
   const corrections = await boosterCorrectionsOf(db, booster);
   const openCorrection = corrections.find((c) => c.status === "pending") ?? null;
   const canEnter = !own && (await isAllowed("boosters.enter", { shopId: booster.shopId }));
@@ -108,11 +117,12 @@ async function BoosterDetail({
     <article
       className={`${styles.page} ${witness || adminDecides || decidesCorrection ? styles.withBar : ""}`}
     >
-      {(await sent) && own && (
+      {sentNow && own && (
         <p role="status" className={styles.sent}>
           {t("sentInfo")}
         </p>
       )}
+      {sentNow && own && <ClearBoosterDraft profileId={user.profileId} />}
       {doneKey && (
         <p role="status" className={styles.sent}>
           {t(`done.${doneKey}`)}
@@ -233,6 +243,9 @@ async function BoosterDetail({
               </li>
             ))}
           </ul>
+          {own && awaitsWitness(booster.status) && (
+            <BoosterQr id={booster.id} code={shortCode(booster.id)} open={sentNow} />
+          )}
           {witness && <WitnessBar id={booster.id} />}
           {adminDecides && <WitnessBar id={booster.id} mode="admin" />}
         </section>
