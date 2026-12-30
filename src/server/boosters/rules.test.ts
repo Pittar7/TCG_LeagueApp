@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   afterWitness,
+  validOpenedOn,
   canEdit,
   checkCount,
   detectImage,
@@ -61,5 +62,14 @@ describe("po świadku", () => {
     expect(afterWitness(false, false)).toBe("approved");
     expect(afterWitness(true, false)).toBe("pending_admin");
     expect(afterWitness(true, true)).toBe("approved");
+  });
+});
+
+describe("data otwarcia (admin)", () => {
+  it("od startu sezonu do dziś", () => {
+    expect(validOpenedOn("2027-01-04", "2027-01-01", "2027-01-07")).toBe(true);
+    expect(validOpenedOn("2026-12-31", "2027-01-01", "2027-01-07")).toBe(false);
+    expect(validOpenedOn("2027-01-08", "2027-01-01", "2027-01-07")).toBe(false);
+    expect(validOpenedOn("2027-02-30", "2027-01-01", "2027-03-07")).toBe(false);
   });
 });

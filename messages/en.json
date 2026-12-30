@@ -108,7 +108,9 @@
         "players": "Players",
         "playersText": "Shop players and players without an account.",
         "tournaments": "Tournaments",
-        "tournamentsText": "Tournament dates and booster periods."
+        "tournamentsText": "Tournament dates and booster periods.",
+        "adminBoosters": "Boosters entered by admins",
+        "adminBoostersText": "Backlog boosters and players without an account."
       },
       "noTools": "There are no tools for your role yet. They will come with seasons and boosters."
     },
@@ -1107,7 +1109,8 @@
       "invalid-starter": "This deck isn't available in this season.",
       "starter-required": "Pick a starter deck.",
       "own-entry": "You can't add yourself."
-    }
+    },
+    "addBooster": "Add booster"
   },
   "Boosters": {
     "loading": "Loading boosters…",
@@ -1196,7 +1199,8 @@
       "returned": "Sent back. The player will see your comment.",
       "withdrawn": "Booster withdrawn.",
       "to-admin": "Confirmed. The booster is over the limit, so it still waits for an admin's approval.",
-      "approved": "Approved. The cards went to the player's collection."
+      "approved": "Approved. The cards went to the player's collection.",
+      "added": "Added. The cards are already in the player's collection."
     },
     "historyTitle": "History",
     "events": {
@@ -1206,7 +1210,8 @@
       "confirm": "{nick} confirmed the booster as witness",
       "return": "{nick} sent the booster back",
       "approve": "{nick} approved the booster over the limit",
-      "admin-return": "{nick} (admin) sent the booster back"
+      "admin-return": "{nick} (admin) sent the booster back",
+      "admin-add": "{nick} entered the booster for the player (straight to the collection)"
     },
     "toWitnessTitle": "To witness ({count})",
     "toWitnessEmpty": "Nobody is waiting for a witness right now.",
@@ -1230,7 +1235,8 @@
       "not-witness": "You can't be a witness for this booster.",
       "note-required": "Write what needs fixing (at least 3 characters).",
       "not-approver": "You can't approve boosters in this shop.",
-      "reason-required": "This booster is over the limit: pick a reason type and describe it."
+      "reason-required": "This booster is over the limit: pick a reason type and describe it.",
+      "invalid-opened-on": "The opening date must be between the season start and today."
     },
     "counter": "Bought {bought} / {entitled} · you can buy {available} more",
     "counterDetails": "Started periods: {periods}.",
@@ -1256,7 +1262,19 @@
     "adminQuestion": "Booster over the limit. Do you agree to add the cards to the collection?",
     "approve": "Approve",
     "toApproveTitle": "Waiting for an admin ({count})",
-    "toApproveEmpty": "No booster waits for an admin's approval."
+    "toApproveEmpty": "No booster waits for an admin's approval.",
+    "openedOn": "Opened on",
+    "adminNote": "Note (required)",
+    "adminNotePlaceholder": "e.g. backlog booster from the sheet, week 1",
+    "addToCollection": "Add to collection",
+    "adminAddNote": "You are entering a booster for {nick}. It goes straight to their collection, without a witness, marked “added by an admin”.",
+    "adminAddTitle": "Booster for a player",
+    "backToPlayers": "Players",
+    "adminNoTarget": "This player is not an approved player of an open season.",
+    "addedByAdmin": "Added by admin {nick}, opened {date}.",
+    "addedByAdminShort": "added by an admin",
+    "openedOnShort": "opened {date}",
+    "openedOnRange": "From the season start ({min}) to today ({max})."
   },
   "TournamentsAdmin": {
     "title": "Tournaments",
@@ -1290,5 +1308,17 @@
       "season-finished": "You can't add tournaments to a finished season.",
       "confirm-needed": "The season already has boosters added from that day, and this change recalculates their periods. Tick “I understand” and save again."
     }
+  },
+  "AdminBoosters": {
+    "title": "Boosters entered by admins",
+    "lead": "Backlog boosters and boosters of players without an account, entered straight into the collection. A list to review.",
+    "loading": "Loading boosters…",
+    "howToAdd": "Add a new booster for a player in Panel → Players with “Add booster” next to the player's season.",
+    "search": "Player",
+    "season": "Season",
+    "allSeasons": "all seasons",
+    "filter": "Show",
+    "none": "No boosters entered by admins.",
+    "meta": "opened {opened} · entered by {by}, {added} · {season}"
   }
 }

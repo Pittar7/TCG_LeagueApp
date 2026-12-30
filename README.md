@@ -68,6 +68,9 @@ This app replaces that with one place where:
 - Booster limit: organisers set the season's booster rule (per tournament or every few weeks) and tournament
   dates; players see "bought 3 / 5, you can buy 2 more". Another booster in the same period, several at once
   or a backlog one needs a reason and, after the witness, an admin's approval.
+- Boosters entered by admins: the main admin or an organiser types in backlog boosters and boosters of
+  players without an account (photo, cards, opening date, note). They go straight to the collection,
+  marked "added by an admin", and are listed in the panel for review.
 - Echoes of Astra rules built into the app: card colors and types, special stat values,
   ability text symbols, and deck checks for Constructed and Sealed.
 - Database structure for games, stores, leagues, player profiles, roles, cards and a change log.
@@ -170,6 +173,9 @@ Aplikacja zastępuje to jednym miejscem, w którym:
 - Limit boosterów: organizator ustawia zasadę sezonu (za turniej albo co kilka tygodni) i terminy turniejów,
   a gracz widzi „Kupione 3 / 5, możesz dokupić 2”. Kolejny booster w tym samym okresie, kilka naraz albo
   zaległy wymaga powodu i, po świadku, zgody admina.
+- Boostery wpisane przez admina: admin główny albo organizator wpisuje zaległe boostery i boostery graczy
+  bez konta (zdjęcie, karty, data otwarcia, notatka). Trafiają od razu do kolekcji z oznaczeniem
+  „dodane przez admina” i są na liście do przejrzenia w Panelu.
 - Zasady Echoes of Astra wbudowane w aplikację: kolory i typy kart, specjalne wartości statystyk,
   symbole w tekstach zdolności oraz sprawdzanie talii w formatach Constructed i Sealed.
 - Struktura bazy danych dla gier, sklepów, lig, profili graczy, ról, kart i logu zmian.

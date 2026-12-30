@@ -46,6 +46,7 @@ import {
   canEdit,
   checkCount,
   mergeCards,
+  validOpenedOn,
   totalCards,
   type BoosterCardLine,
   type BoosterStatus,
@@ -66,7 +67,8 @@ export type BoosterErrorCode =
   | "not-witness"
   | "not-approver"
   | "note-required"
-  | "reason-required";
+  | "reason-required"
+  | "invalid-opened-on";
 
 export class BoosterError extends Error {
   constructor(readonly code: BoosterErrorCode) {
@@ -158,7 +160,8 @@ export async function cardsInSets(db: Db, setIds: string[]) {
 
 // ── Limit i licznik (5.3, 12.57) ──────────────────────────────────────────────
 
-const createdDay = sql<string>`to_char(${boosterOpenings.createdAt} at time zone 'Europe/Warsaw', 'YYYY-MM-DD')`;
+// Dzień otwarcia (data bez strefy) jako tekst RRRR-MM-DD.
+const openedDay = sql<string>`to_char(${boosterOpenings.openedOn}, 'YYYY-MM-DD')`;
 
 async function seasonRules(db: Db | Tx, seasonId: string): Promise<BoosterRules | null> {
   const [row] = await db
@@ -201,7 +204,7 @@ async function entryOpenings(db: Db | Tx, entryId: string) {
   return db
     .select({
       id: boosterOpenings.id,
-      day: createdDay,
+      day: openedDay,
       packs: boosterOpenings.packCount,
       createdAt: boosterOpenings.createdAt,
     })
@@ -377,7 +380,7 @@ export async function updateBooster(db: Db, input: SaveBoosterInput & { id: stri
     const limit = await limitState(tx, {
       entryId: opening.entryId,
       seasonId: opening.seasonId,
-      day: opening.createdDay,
+      day: opening.openedOn,
       exclude: { id: opening.id, createdAt: opening.createdAt },
     });
     const check = adminCheck({
@@ -476,7 +479,10 @@ export type BoosterDetail = {
   returnNote: string | null;
   submittedAt: Date;
   createdAt: Date;
-  createdDay: string;
+  /** Dzień otwarcia (RRRR-MM-DD): według niego booster należy do okresu. */
+  openedOn: string;
+  adminNote: string | null;
+  addedByNickname: string | null;
   needsAdmin: boolean;
   reasonType: ReasonType | null;
   reasonNote: string | null;
@@ -511,7 +517,9 @@ export async function getBooster(db: Db | Tx, id: string): Promise<BoosterDetail
       returnNote: boosterOpenings.returnNote,
       submittedAt: boosterOpenings.submittedAt,
       createdAt: boosterOpenings.createdAt,
-      createdDay,
+      openedOn: openedDay,
+      adminNote: boosterOpenings.adminNote,
+      addedBy: boosterOpenings.addedBy,
       needsAdmin: boosterOpenings.needsAdmin,
       reasonType: boosterOpenings.reasonType,
       reasonNote: boosterOpenings.reasonNote,
@@ -531,7 +539,7 @@ export async function getBooster(db: Db | Tx, id: string): Promise<BoosterDetail
     profileId
       ? db.select({ nickname: profiles.nickname }).from(profiles).where(eq(profiles.id, profileId))
       : Promise.resolve([]);
-  const [cardRows, photoRows, witness, admin] = await Promise.all([
+  const [cardRows, photoRows, witness, admin, added] = await Promise.all([
     db
       .select({ cardId: boosterCards.cardId, name: cards.name, count: boosterCards.count })
       .from(boosterCards)
@@ -545,6 +553,7 @@ export async function getBooster(db: Db | Tx, id: string): Promise<BoosterDetail
       .orderBy(asc(boosterPhotos.createdAt)),
     nickOf(row.witnessId),
     nickOf(row.adminId),
+    nickOf(row.addedBy),
   ]);
   return {
     id: row.id,
@@ -566,7 +575,9 @@ export async function getBooster(db: Db | Tx, id: string): Promise<BoosterDetail
     returnNote: row.returnNote,
     submittedAt: row.submittedAt,
     createdAt: row.createdAt,
-    createdDay: row.createdDay,
+    openedOn: row.openedOn,
+    adminNote: row.adminNote,
+    addedByNickname: added[0]?.nickname ?? null,
     needsAdmin: row.needsAdmin,
     reasonType: row.reasonType,
     reasonNote: row.reasonNote,
@@ -589,6 +600,8 @@ export type BoosterListItem = {
   status: BoosterStatus;
   totalCards: number;
   submittedAt: Date;
+  openedOn: string;
+  addedByAdmin: boolean;
 };
 
 function listQuery(db: Db) {
@@ -603,6 +616,8 @@ function listQuery(db: Db) {
       status: boosterOpenings.status,
       totalCards: sql<number>`coalesce((select sum(${boosterCards.count}) from ${boosterCards} where ${boosterCards.openingId} = ${boosterOpenings.id}), 0)::int`,
       submittedAt: boosterOpenings.submittedAt,
+      openedOn: openedDay,
+      addedByAdmin: sql<boolean>`${boosterOpenings.addedBy} is not null`,
     })
     .from(boosterOpenings)
     .innerJoin(seasonEntries, eq(seasonEntries.id, boosterOpenings.entryId))
@@ -695,7 +710,7 @@ async function decisionChecks(db: Db, id: string, actorId: string, isShopAdmin: 
   return booster;
 }
 
-type BoosterForGrants = Pick<BoosterDetail, "id" | "entryId" | "cards">;
+type BoosterForGrants = { id: string; entryId: string; cards: BoosterCardLine[] };
 
 async function grantCards(tx: Tx, booster: BoosterForGrants, actorId: string) {
   await tx.insert(collectionGrants).values(
@@ -844,7 +859,7 @@ export async function approvalCount(db: Db, profileId: string, shops: "all" | st
 /** Inne boostery gracza z okresu tego boostera (dla admina przy decyzji). */
 export async function boostersInSamePeriod(db: Db, booster: BoosterDetail) {
   const periods = await seasonPeriods(db, booster.seasonId);
-  const period = periodOn(periods, booster.createdDay);
+  const period = periodOn(periods, booster.openedOn);
   const openings = await entryOpenings(db, booster.entryId);
   return {
     period,
@@ -919,4 +934,190 @@ export async function getPhoto(db: Db, photoId: string) {
     .from(boosterPhotos)
     .where(eq(boosterPhotos.id, photoId));
   return row ?? null;
+}
+
+// ── Boostery wpisane przez admina (11.1, 12.9, 12.58) ────────────────────────
+
+export type AdminEntryTarget = BoosterSeason & {
+  profileId: string;
+  nickname: string;
+  shopId: string;
+  seasonStart: string;
+  noAccount: boolean;
+};
+
+/**
+ * Zgłoszenie, do którego admin może wpisać booster: zatwierdzony gracz (nie widz, nie kandydat)
+ * w sezonie w zapisach albo w trakcie. Uprawnienie w sklepie sprawdza akcja serwera.
+ */
+export async function adminEntryTarget(
+  db: Db | Tx,
+  entryId: string,
+): Promise<AdminEntryTarget | null> {
+  if (!UUID.test(entryId)) return null;
+  const [row] = await db
+    .select({
+      entryId: seasonEntries.id,
+      profileId: seasonEntries.profileId,
+      nickname: profiles.nickname,
+      noAccount: sql<boolean>`${profiles.managedByShopId} is not null and ${profiles.authUserId} is null`,
+      seasonId: seasons.id,
+      seasonName: seasons.name,
+      leagueName: leagues.name,
+      shopId: leagues.shopId,
+      gameSlug: games.slug,
+      startsOn: seasons.startsOn,
+      seasonCreatedDay: sql<string>`to_char(${seasons.createdAt} at time zone 'Europe/Warsaw', 'YYYY-MM-DD')`,
+    })
+    .from(seasonEntries)
+    .innerJoin(profiles, eq(profiles.id, seasonEntries.profileId))
+    .innerJoin(seasons, eq(seasons.id, seasonEntries.seasonId))
+    .innerJoin(leagues, eq(leagues.id, seasons.leagueId))
+    .innerJoin(games, eq(games.id, leagues.gameId))
+    .where(
+      and(
+        eq(seasonEntries.id, entryId),
+        eq(seasonEntries.status, "approved"),
+        eq(seasonEntries.level, "player"),
+        inArray(seasons.status, ["registration", "active"]),
+      ),
+    );
+  if (!row) return null;
+  const sets = await db
+    .select({ id: cardSets.id, code: cardSets.code, name: cardSets.name })
+    .from(seasonSets)
+    .innerJoin(cardSets, eq(cardSets.id, seasonSets.setId))
+    .where(eq(seasonSets.seasonId, row.seasonId))
+    .orderBy(asc(cardSets.releaseDate), asc(cardSets.code));
+  return {
+    entryId: row.entryId,
+    profileId: row.profileId,
+    nickname: row.nickname,
+    noAccount: row.noAccount,
+    seasonId: row.seasonId,
+    seasonName: row.seasonName,
+    leagueName: row.leagueName,
+    shopId: row.shopId,
+    gameSlug: row.gameSlug,
+    boosterSize: getGame(row.gameSlug)?.boosterSize ?? { min: 1, max: 99 },
+    sets,
+    seasonStart: row.startsOn ?? row.seasonCreatedDay,
+  };
+}
+
+export type AdminBoosterInput = {
+  entryId: string;
+  setId: string;
+  packCount: number;
+  cards: BoosterCardLine[];
+  photos: NewPhoto[];
+  openedOn: string;
+  adminNote: string;
+  actorId: string;
+};
+
+/**
+ * Admin wpisuje booster za gracza (zaległy albo gracza bez konta): od razu potwierdzony,
+ * bez świadka, karty w kolekcji w tej samej transakcji. Nikt nie wpisuje boostera sobie.
+ */
+export async function createBoosterByAdmin(db: Db, input: AdminBoosterInput): Promise<string> {
+  const target = await adminEntryTarget(db, input.entryId);
+  if (!target) throw new BoosterError("no-season");
+  if (target.profileId === input.actorId) throw new BoosterError("own-booster");
+  if (!validOpenedOn(input.openedOn, target.seasonStart, warsawToday())) {
+    throw new BoosterError("invalid-opened-on");
+  }
+  const adminNote = input.adminNote.trim().slice(0, 500);
+  if (adminNote.length < 3) throw new BoosterError("note-required");
+  const lines = validateShape({ ...input }, target, 0);
+  await checkCards(db, input.setId, lines);
+  return db.transaction(async (tx) => {
+    const now = new Date();
+    const [row] = await tx
+      .insert(boosterOpenings)
+      .values({
+        entryId: input.entryId,
+        setId: input.setId,
+        packCount: input.packCount,
+        status: "approved",
+        openedOn: input.openedOn,
+        adminNote,
+        addedBy: input.actorId,
+        adminId: input.actorId,
+        adminAt: now,
+      })
+      .returning({ id: boosterOpenings.id });
+    await tx.insert(boosterCards).values(lines.map((l) => ({ openingId: row.id, ...l })));
+    await tx
+      .insert(boosterPhotos)
+      .values(input.photos.map((p) => ({ openingId: row.id, uploadedBy: input.actorId, ...p })));
+    await grantCards(tx, { id: row.id, entryId: input.entryId, cards: lines }, input.actorId);
+    await tx.insert(auditLog).values({
+      actorId: input.actorId,
+      action: "boosters.admin-add",
+      targetType: "booster_opening",
+      targetId: row.id,
+      after: {
+        profileId: target.profileId,
+        setId: input.setId,
+        packCount: input.packCount,
+        cards: totalCards(lines),
+        photos: input.photos.length,
+        openedOn: input.openedOn,
+        note: adminNote,
+      },
+    });
+    return row.id;
+  });
+}
+
+export type AdminAddedItem = BoosterListItem & {
+  seasonId: string;
+  addedByNickname: string;
+  adminNote: string | null;
+};
+
+/** Boostery wpisane przez adminów w sklepach użytkownika, najnowsze na górze (lista do przejrzenia). */
+export async function adminAddedBoosters(
+  db: Db,
+  shops: "all" | string[],
+  filter: { query: string; seasonId: string | null },
+): Promise<AdminAddedItem[]> {
+  if (shops !== "all" && shops.length === 0) return [];
+  const rows = await db
+    .select({
+      id: boosterOpenings.id,
+      ownerNickname: profiles.nickname,
+      seasonId: seasons.id,
+      seasonName: seasons.name,
+      leagueName: leagues.name,
+      setCode: cardSets.code,
+      packCount: boosterOpenings.packCount,
+      status: boosterOpenings.status,
+      totalCards: sql<number>`coalesce((select sum(${boosterCards.count}) from ${boosterCards} where ${boosterCards.openingId} = ${boosterOpenings.id}), 0)::int`,
+      submittedAt: boosterOpenings.submittedAt,
+      openedOn: openedDay,
+      addedByAdmin: sql<boolean>`true`,
+      addedByNickname: sql<string>`(select ${profiles.nickname} from ${profiles} where ${profiles.id} = ${boosterOpenings.addedBy})`,
+      adminNote: boosterOpenings.adminNote,
+    })
+    .from(boosterOpenings)
+    .innerJoin(seasonEntries, eq(seasonEntries.id, boosterOpenings.entryId))
+    .innerJoin(profiles, eq(profiles.id, seasonEntries.profileId))
+    .innerJoin(seasons, eq(seasons.id, seasonEntries.seasonId))
+    .innerJoin(leagues, eq(leagues.id, seasons.leagueId))
+    .innerJoin(cardSets, eq(cardSets.id, boosterOpenings.setId))
+    .where(
+      and(
+        sql`${boosterOpenings.addedBy} is not null`,
+        shops === "all" ? undefined : inArray(leagues.shopId, shops),
+        filter.seasonId ? eq(seasons.id, filter.seasonId) : undefined,
+        filter.query.trim()
+          ? sql`lower(${profiles.nickname}) like ${`%${filter.query.trim().toLowerCase()}%`}`
+          : undefined,
+      ),
+    )
+    .orderBy(desc(boosterOpenings.createdAt))
+    .limit(200);
+  return rows;
 }

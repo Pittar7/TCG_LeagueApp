@@ -7,6 +7,7 @@ import { sql } from "drizzle-orm";
 import {
   boolean,
   check,
+  date,
   index,
   integer,
   pgEnum,
@@ -56,7 +57,14 @@ export const boosterOpenings = pgTable(
     reasonNote: text("reason_note"),
     adminId: uuid("admin_id").references(() => profiles.id, { onDelete: "restrict" }),
     adminAt: timestamp("admin_at", { withTimezone: true }),
-    // Kto dodał wpis, gdy zrobił to admin za gracza (PR G). Puste, gdy gracz sam.
+    // Dzień otwarcia boostera (czas polski): według niego booster należy do okresu.
+    // Gracz: dzień wysłania. Admin (zaległe, gracz bez konta): data wpisana ręcznie.
+    openedOn: date("opened_on")
+      .notNull()
+      .default(sql`(now() at time zone 'Europe/Warsaw')::date`),
+    // Notatka admina przy boosterze wpisanym za gracza.
+    adminNote: text("admin_note"),
+    // Kto dodał wpis, gdy zrobił to admin za gracza. Puste, gdy gracz sam.
     addedBy: uuid("added_by").references(() => profiles.id, { onDelete: "restrict" }),
     submittedAt: timestamp("submitted_at", { withTimezone: true }).notNull().defaultNow(),
     createdAt: createdAt(),

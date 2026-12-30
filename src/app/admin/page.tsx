@@ -87,6 +87,14 @@ async function AdminTools() {
       text: t("tools.tournamentsText"),
     });
   }
+  const enterShops = await allowedShops("boosters.enter");
+  if (enterShops === "all" || enterShops.length > 0) {
+    items.push({
+      href: "/admin/boosters",
+      title: t("tools.adminBoosters"),
+      text: t("tools.adminBoostersText"),
+    });
+  }
   const shopShops = await allowedShops("shop.manage");
   if (shopShops === "all" || shopShops.length > 0) {
     items.push({ href: "/admin/shop", title: t("tools.shop"), text: t("tools.shopText") });

@@ -9,7 +9,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { getDb } from "@/db";
-import { isAllowed } from "@/server/admin-access";
+import { AdminAccessError, isAllowed, requirePermission } from "@/server/admin-access";
 import { getCurrentUser } from "@/server/auth/current-user";
 import {
   MAX_PHOTO_BYTES,
@@ -19,7 +19,9 @@ import {
 } from "@/server/boosters/rules";
 import {
   BoosterError,
+  adminEntryTarget,
   adminReturnBooster,
+  createBoosterByAdmin,
   approveBooster,
   confirmBooster,
   createBooster,
@@ -44,6 +46,7 @@ const text = (formData: FormData, key: string) => {
 
 function fail(error: unknown): BoosterActionState {
   if (error instanceof BoosterError) return { status: "failed", code: error.code };
+  if (error instanceof AdminAccessError) return { status: "failed", code: "not-approver" };
   console.error(error);
   return { status: "failed", code: "unexpected" };
 }
@@ -239,4 +242,41 @@ export async function adminReturnBoosterAction(
   }
   revalidatePath("/", "layout");
   redirect(`/cards/boosters/${id}?done=returned`);
+}
+
+/**
+ * Admin (boosters.enter w sklepie: admin główny, organizator) wpisuje booster za gracza:
+ * zaległy albo gracza bez konta. Od razu w kolekcji, bez świadka.
+ */
+export async function addBoosterByAdminAction(
+  _state: BoosterActionState,
+  formData: FormData,
+): Promise<BoosterActionState> {
+  let targetId: string;
+  try {
+    const entryId = text(formData, "entryId");
+    const target = await adminEntryTarget(getDb(), entryId);
+    if (!target) return { status: "failed", code: "no-season" };
+    const user = await requirePermission("boosters.enter", { shopId: target.shopId });
+    if (target.profileId === user.profileId) return { status: "failed", code: "own-booster" };
+    const files = formData.getAll("photos").filter((f): f is File => f instanceof File);
+    if (files.length > MAX_PHOTOS) return { status: "failed", code: "too-many-photos" };
+    if (files.length === 0) return { status: "failed", code: "photo-required" };
+    const photos = await storePhotos(files, entryId);
+    if (photos === "bad-photo") return { status: "failed", code: "bad-photo" };
+    targetId = await createBoosterByAdmin(getDb(), {
+      entryId,
+      setId: text(formData, "setId"),
+      packCount: Number(text(formData, "packCount")),
+      cards: parseCards(text(formData, "cards")),
+      photos,
+      openedOn: text(formData, "openedOn"),
+      adminNote: text(formData, "adminNote"),
+      actorId: user.profileId,
+    });
+  } catch (error) {
+    return fail(error);
+  }
+  revalidatePath("/", "layout");
+  redirect(`/cards/boosters/${targetId}?done=added`);
 }
