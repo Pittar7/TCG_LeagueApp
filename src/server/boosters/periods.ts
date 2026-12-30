@@ -70,11 +70,15 @@ export type CounterInput = {
   today: string;
   /** Boostery gracza, które się liczą (bez wycofanych): dzień dodania i liczba boosterów. */
   openings: readonly { day: string; packs: number }[];
+  /** Dodatkowe boostery (prośby, przyznane ręcznie, ponad limit), bez cofniętych. */
+  extra?: number;
 };
 
 export type Counter = {
-  /** Boostery ze wszystkich rozpoczętych okresów. */
+  /** Boostery ze wszystkich rozpoczętych okresów i dodatkowe. */
   entitled: number;
+  /** W tym dodatkowe (prośby, przyznane przez admina, ponad limit). */
+  extra: number;
   /** Kupione: potwierdzone i czekające na potwierdzenie. */
   bought: number;
   /** Ile jeszcze można dokupić (nie mniej niż zero). */
@@ -85,12 +89,13 @@ export type Counter = {
   nextStart: string | null;
 };
 
-export function boosterCounter({ periods, today, openings }: CounterInput): Counter {
+export function boosterCounter({ periods, today, openings, extra = 0 }: CounterInput): Counter {
   const started = periods.filter((p) => p.start <= today);
-  const entitled = started.reduce((sum, p) => sum + p.qty, 0);
+  const entitled = started.reduce((sum, p) => sum + p.qty, 0) + extra;
   const bought = openings.reduce((sum, o) => sum + o.packs, 0);
   return {
     entitled,
+    extra,
     bought,
     available: Math.max(0, entitled - bought),
     startedPeriods: started.length,

@@ -3,7 +3,11 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { AdminForm } from "@/components/AdminForm/AdminForm";
+import f from "@/components/AdminForm/AdminForm.module.css";
 import { SectionIntro } from "@/components/SectionIntro/SectionIntro";
+import { createRequestAction, withdrawRequestAction } from "./extras-actions";
+import { activeGrants, latestRequests } from "@/server/boosters/extras";
 import { getDb } from "@/db";
 import { allowedShops } from "@/server/admin-access";
 import { getCurrentUser, testAccountsEnabled } from "@/server/auth/current-user";
@@ -60,6 +64,12 @@ async function BoosterLists() {
     ),
   ]);
 
+  const entryIds = seasons.map((s) => s.entryId);
+  const [grants, requests] = await Promise.all([
+    activeGrants(db, entryIds),
+    latestRequests(db, entryIds),
+  ]);
+
   return (
     <div className={styles.lists}>
       {seasons.length > 0 ? (
@@ -93,6 +103,22 @@ async function BoosterLists() {
               : t("noCurrentPeriod")}{" "}
             {state.counter.nextStart && t("nextPeriod", { date: state.counter.nextStart })}
           </p>
+          {grants.filter((g) => g.entryId === season.entryId).length > 0 && (
+            <ul className={styles.grants}>
+              {grants
+                .filter((g) => g.entryId === season.entryId)
+                .map((g) => (
+                  <li key={g.id}>
+                    {t("grantLine", { qty: g.qty, source: t(`grantSources.${g.source}`) })}
+                    {g.note && ` „${g.note}”`}
+                  </li>
+                ))}
+            </ul>
+          )}
+          <RequestBox
+            entryId={season.entryId}
+            request={requests.find((r) => r.entryId === season.entryId)}
+          />
         </details>
       ))}
 
@@ -175,5 +201,78 @@ async function BoosterList({
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Prośba o dodatkowe boostery: formularz albo status ostatniej prośby. */
+async function RequestBox({
+  entryId,
+  request,
+}: {
+  entryId: string;
+  request?: Awaited<ReturnType<typeof latestRequests>>[number];
+}) {
+  const t = await getTranslations("Boosters");
+  if (request?.status === "pending") {
+    return (
+      <div className={styles.request}>
+        <p>
+          {t("requestPending", { qty: request.qty })} „{request.reason}”
+        </p>
+        <AdminForm
+          action={withdrawRequestAction}
+          messages="BoosterExtras"
+          submit={t("requestWithdraw")}
+          variant="secondary"
+          inline
+        >
+          <input type="hidden" name="requestId" value={request.id} />
+        </AdminForm>
+      </div>
+    );
+  }
+  return (
+    <div className={styles.request}>
+      {request && request.status !== "withdrawn" && (
+        <p className={styles.muted}>
+          {request.status === "approved"
+            ? t("requestApproved", { qty: request.grantedQty ?? request.qty })
+            : t("requestRejected")}
+          {request.decisionNote && ` „${request.decisionNote}”`}
+        </p>
+      )}
+      <details>
+        <summary className={styles.requestSummary}>{t("requestStart")}</summary>
+        <AdminForm action={createRequestAction} messages="BoosterExtras" submit={t("requestSend")}>
+          <input type="hidden" name="entryId" value={entryId} />
+          <div className={f.grid}>
+            <label className={f.field}>
+              <span>{t("requestQty")}</span>
+              <input
+                type="number"
+                name="qty"
+                min={1}
+                max={10}
+                defaultValue={1}
+                required
+                className={f.input}
+              />
+            </label>
+            <label className={f.field}>
+              <span>{t("requestReason")}</span>
+              <textarea
+                name="reason"
+                required
+                minLength={3}
+                maxLength={500}
+                rows={2}
+                className={f.input}
+                placeholder={t("requestReasonPlaceholder")}
+              />
+            </label>
+          </div>
+        </AdminForm>
+      </details>
+    </div>
   );
 }

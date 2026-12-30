@@ -8,6 +8,7 @@ import { and, asc, count, desc, eq, inArray, ne, or, sql } from "drizzle-orm";
 import {
   auditLog,
   boosterCards,
+  boosterGrants,
   boosterOpenings,
   boosterPhotos,
   cardPrintings,
@@ -68,7 +69,11 @@ export type BoosterErrorCode =
   | "not-approver"
   | "note-required"
   | "reason-required"
-  | "invalid-opened-on";
+  | "invalid-opened-on"
+  | "no-changes"
+  | "pending-correction"
+  | "pending-request"
+  | "invalid-qty";
 
 export class BoosterError extends Error {
   constructor(readonly code: BoosterErrorCode) {
@@ -77,7 +82,7 @@ export class BoosterError extends Error {
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
+export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
 export type BoosterSeason = {
   entryId: string;
@@ -213,6 +218,37 @@ async function entryOpenings(db: Db | Tx, entryId: string) {
     .orderBy(asc(boosterOpenings.createdAt));
 }
 
+/** Suma dodatkowych boosterów gracza (bez cofniętych). */
+async function extraBoosters(db: Db | Tx, entryId: string): Promise<number> {
+  const [row] = await db
+    .select({ n: sql<number>`coalesce(sum(${boosterGrants.qty}), 0)::int` })
+    .from(boosterGrants)
+    .where(and(eq(boosterGrants.entryId, entryId), sql`${boosterGrants.revokedAt} is null`));
+  return row?.n ?? 0;
+}
+
+/**
+ * Admin zatwierdził booster ponad to, co pokazywał licznik: różnicę dopisujemy jako dodatkowe
+ * („ponad limit”), żeby licznik nie zszedł poniżej zera i nie pomniejszał przyszłych okresów (5.3).
+ */
+export async function grantOverLimit(
+  tx: Tx,
+  booster: { id: string; entryId: string; seasonId: string },
+  actorId: string,
+) {
+  const state = await limitState(tx, { entryId: booster.entryId, seasonId: booster.seasonId });
+  const missing = state.counter.bought - state.counter.entitled;
+  if (missing <= 0) return;
+  await tx.insert(boosterGrants).values({
+    entryId: booster.entryId,
+    qty: Math.min(missing, 50),
+    source: "over_limit",
+    note: "",
+    openingId: booster.id,
+    grantedBy: actorId,
+  });
+}
+
 export type LimitState = {
   counter: Counter;
   /** Okres w dniu dodania (dla nowego boostera: dziś). */
@@ -235,9 +271,10 @@ export async function limitState(
   },
 ): Promise<LimitState> {
   const today = warsawToday();
-  const [periods, openings] = await Promise.all([
+  const [periods, openings, extra] = await Promise.all([
     seasonPeriods(db, params.seasonId, today),
     entryOpenings(db, params.entryId),
+    extraBoosters(db, params.entryId),
   ]);
   const day = params.day ?? today;
   const period = periodOn(periods, day);
@@ -250,7 +287,7 @@ export async function limitState(
         .reduce((sum, o) => sum + o.packs, 0)
     : 0;
   return {
-    counter: boosterCounter({ periods, today, openings }),
+    counter: boosterCounter({ periods, today, openings, extra }),
     period,
     packsInPeriod,
   };
@@ -274,7 +311,7 @@ async function ownEntry(db: Db | Tx, entryId: string, profileId: string) {
   return season;
 }
 
-async function checkCards(db: Db | Tx, setId: string, lines: BoosterCardLine[]) {
+export async function checkCards(db: Db | Tx, setId: string, lines: BoosterCardLine[]) {
   if (lines.length === 0) throw new BoosterError("no-cards");
   const ids = lines.map((l) => l.cardId);
   if (ids.some((id) => !UUID.test(id))) throw new BoosterError("card-not-in-set");
@@ -753,7 +790,10 @@ export async function confirmBooster(
       .where(and(eq(boosterOpenings.id, params.id), eq(boosterOpenings.status, "pending_witness")))
       .returning({ id: boosterOpenings.id });
     if (!row) throw new BoosterError("wrong-state");
-    if (next === "approved") await grantCards(tx, booster, params.actorId);
+    if (next === "approved") {
+      await grantCards(tx, booster, params.actorId);
+      if (booster.needsAdmin) await grantOverLimit(tx, booster, params.actorId);
+    }
     await tx.insert(auditLog).values({
       actorId: params.actorId,
       action: "boosters.confirm",
@@ -785,6 +825,7 @@ export async function approveBooster(db: Db, params: { id: string; actorId: stri
       .returning({ id: boosterOpenings.id });
     if (!row) throw new BoosterError("wrong-state");
     await grantCards(tx, booster, params.actorId);
+    await grantOverLimit(tx, booster, params.actorId);
     await tx.insert(auditLog).values({
       actorId: params.actorId,
       action: "boosters.approve",
@@ -1052,6 +1093,11 @@ export async function createBoosterByAdmin(db: Db, input: AdminBoosterInput): Pr
       .insert(boosterPhotos)
       .values(input.photos.map((p) => ({ openingId: row.id, uploadedBy: input.actorId, ...p })));
     await grantCards(tx, { id: row.id, entryId: input.entryId, cards: lines }, input.actorId);
+    await grantOverLimit(
+      tx,
+      { id: row.id, entryId: input.entryId, seasonId: target.seasonId },
+      input.actorId,
+    );
     await tx.insert(auditLog).values({
       actorId: input.actorId,
       action: "boosters.admin-add",

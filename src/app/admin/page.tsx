@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/PageHeader/PageHeader";
 import { getDb } from "@/db";
 import { allowedShops, isAllowed } from "@/server/admin-access";
 import { getCurrentUser } from "@/server/auth/current-user";
+import { extrasCount } from "@/server/boosters/extras";
 import { approvalCount } from "@/server/boosters/service";
 import { pendingCounts } from "@/server/entries/service";
 
@@ -72,7 +73,13 @@ async function AdminTools() {
       user!.profileId,
       await allowedShops("boosters.approve"),
     );
-    const total = counts.entries + counts.starters + counts.spectators + boosters;
+    const extras = await extrasCount(
+      getDb(),
+      user!.profileId,
+      await allowedShops("boosters.approve"),
+      await allowedShops("boosters.grant"),
+    );
+    const total = counts.entries + counts.starters + counts.spectators + boosters + extras;
     items.unshift({
       href: "/admin/entries",
       title: total > 0 ? t("tools.entriesCount", { count: total }) : t("tools.entries"),

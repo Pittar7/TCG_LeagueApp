@@ -177,3 +177,52 @@
     align-items: start;
   }
 }
+
+.secondaryLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  padding: 0 var(--space-4);
+  border: var(--border-width) solid var(--color-primary);
+  border-radius: var(--radius-md);
+  color: var(--color-primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.corrections {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.correction {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+/* Otwarte zgłoszenie: gruba ramka, nie tylko kolor */
+.correctionOpen {
+  border: 3px solid var(--color-warning);
+}
+
+.changes {
+  margin: 0;
+  padding-left: var(--space-4);
+}
+
+.plus {
+  color: var(--color-success);
+  font-weight: 700;
+}
+
+.minus {
+  color: var(--color-danger);
+  font-weight: 700;
+}

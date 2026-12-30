@@ -9,6 +9,10 @@ import { PageHeader } from "@/components/PageHeader/PageHeader";
 import { SeasonStatusBadge } from "@/components/SeasonStatusBadge/SeasonStatusBadge";
 import { getDb } from "@/db";
 import { allowedShops } from "@/server/admin-access";
+import { AdminForm } from "@/components/AdminForm/AdminForm";
+import f from "@/components/AdminForm/AdminForm.module.css";
+import { decideRequestAction } from "@/app/cards/boosters/extras-actions";
+import { correctionsToDecide, requestsToDecide } from "@/server/boosters/extras";
 import { boostersToApprove } from "@/server/boosters/service";
 import { getCurrentUser } from "@/server/auth/current-user";
 import { isNewSpectator, listEntries, type EntryRow } from "@/server/entries/service";
@@ -60,8 +64,12 @@ async function EntriesContent() {
     user.profileId,
     await allowedShops("boosters.approve"),
   );
-  // Boostery ponad limit czekające na admina, nad zgłoszeniami sezonów
-  const boosterSection = (
+  const [corrections, requests] = await Promise.all([
+    correctionsToDecide(getDb(), user.profileId, await allowedShops("boosters.approve")),
+    requestsToDecide(getDb(), user.profileId, await allowedShops("boosters.grant")),
+  ]);
+  const b = await getTranslations("Boosters");
+  const boosterApprovals = (
     <section className={styles.group} aria-labelledby="boosters-to-approve">
       <h2 id="boosters-to-approve" className={styles.title}>
         {t("boostersTitle", { count: toApprove.length })}
@@ -83,7 +91,87 @@ async function EntriesContent() {
         </ul>
       )}
     </section>
+  ); // Boostery ponad limit czekające na admina, nad zgłoszeniami sezonów
+  const boosterSection = (
+    <>
+      {boosterApprovals}
+      <section className={styles.group} aria-labelledby="booster-corrections">
+        <h2 id="booster-corrections" className={styles.title}>
+          {t("correctionsTitle", { count: corrections.length })}
+        </h2>
+        {corrections.length === 0 ? (
+          <p className={styles.muted}>{t("none")}</p>
+        ) : (
+          <ul className={styles.list}>
+            {corrections.map((c) => (
+              <li key={c.id} className={styles.item}>
+                <Link href={`/cards/boosters/${c.openingId}`}>
+                  <strong>{c.ownerNickname}</strong> · {c.setCode} · {c.leagueName}: {c.seasonName}
+                </Link>
+                <span className={styles.muted}>
+                  {format.dateTime(c.createdAt, { dateStyle: "medium", timeStyle: "short" })}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      {requests.length > 0 && (
+        <section className={styles.group} aria-labelledby="booster-requests">
+          <h2 id="booster-requests" className={styles.title}>
+            {t("requestsTitle", { count: requests.length })}
+          </h2>
+          <ul className={styles.list}>
+            {requests.map((r) => (
+              <li key={r.id} className={styles.item}>
+                <span>
+                  <strong>{r.ownerNickname}</strong> · {r.leagueName}: {r.seasonName} ·{" "}
+                  {b("requestAsks", { qty: r.qty })}
+                </span>
+                <span>„{r.reason}”</span>
+                <AdminForm
+                  action={decideRequestAction}
+                  messages="BoosterExtras"
+                  submit={b("requestApprove")}
+                  inline
+                >
+                  <input type="hidden" name="requestId" value={r.id} />
+                  <input type="hidden" name="as" value="approve" />
+                  <label className={f.field}>
+                    <span>{b("requestGrantQty")}</span>
+                    <input
+                      type="number"
+                      name="qty"
+                      min={1}
+                      max={10}
+                      defaultValue={r.qty}
+                      required
+                      className={f.input}
+                    />
+                  </label>
+                </AdminForm>
+                <AdminForm
+                  action={decideRequestAction}
+                  messages="BoosterExtras"
+                  submit={b("requestReject")}
+                  variant="secondary"
+                  inline
+                >
+                  <input type="hidden" name="requestId" value={r.id} />
+                  <input type="hidden" name="as" value="reject" />
+                  <label className={f.field}>
+                    <span>{b("requestRejectNote")}</span>
+                    <input name="note" required minLength={3} maxLength={500} className={f.input} />
+                  </label>
+                </AdminForm>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
   );
+
   if (seasons.length === 0) {
     return (
       <div className={styles.screen}>

@@ -92,6 +92,13 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 - Panel → Boostery wpisane przez admina (`/admin/boosters`): lista do przejrzenia z filtrem gracza i sezonu.
 - Data otwarcia boostera (`opened_on`): według niej booster należy do okresu (u gracza dzień wysłania). Data otwarcia widoczna na stronie boostera.
 - Migracja `0013_booster-opened-on`: `opened_on` i `admin_note` w `booster_openings` (istniejące wpisy dostają dzień dodania).
+- „Zgłoś pomyłkę” w potwierdzonym boosterze: poprawiona lista (wyszukiwarka, siatka, − / +) i opis; jedno otwarte zgłoszenie na booster, z możliwością wycofania. Admin (`boosters.approve`) widzi zmiany („+1 / −1”) obok zdjęć i zatwierdza albo odrzuca z komentarzem. Kolekcja zmienia się o różnicę (źródło „korekta”), stara lista zostaje w historii.
+- Poprawka listy przez admina bez zgłoszenia (`boosters.enter`), od razu, z powodem widocznym dla gracza.
+- Prośby o dodatkowe boostery (liczba i powód) w Kartach → Boostery; decyzja admina głównego albo organizatora (`boosters.grant`) w Panelu → Zgłoszenia, z możliwością zmiany liczby.
+- Przyznawanie i cofanie dodatkowych boosterów w Panelu → Gracze; dodatkowe boostery widoczne w rozbiciu licznika gracza.
+- Zatwierdzenie boostera ponad to, co pokazuje licznik, sama dopisuje różnicę jako dodatkowe („zgoda admina ponad limit”).
+- Strona boostera: data otwarcia w nagłówku.
+- Migracja `0014_booster-corrections-grants`: `booster_corrections`, `booster_correction_cards`, `booster_requests`, `booster_grants`.
 
 ### Zmienione
 

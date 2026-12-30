@@ -205,3 +205,14 @@ details[open] > .actionSummary::before {
   order: 1;
   font-weight: 700;
 }
+
+.extras {
+  flex-basis: 100%;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.grant {
+  display: grid;
+  gap: var(--space-1);
+}

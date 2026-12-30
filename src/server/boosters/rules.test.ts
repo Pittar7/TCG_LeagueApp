@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  diffLines,
   afterWitness,
   validOpenedOn,
   canEdit,
@@ -71,5 +72,26 @@ describe("data otwarcia (admin)", () => {
     expect(validOpenedOn("2026-12-31", "2027-01-01", "2027-01-07")).toBe(false);
     expect(validOpenedOn("2027-01-08", "2027-01-01", "2027-01-07")).toBe(false);
     expect(validOpenedOn("2027-02-30", "2027-01-01", "2027-03-07")).toBe(false);
+  });
+});
+
+describe("różnice list", () => {
+  it("tylko zmienione karty, z różnicą", () => {
+    expect(
+      diffLines(
+        [
+          { cardId: "a", count: 2 },
+          { cardId: "b", count: 1 },
+        ],
+        [
+          { cardId: "a", count: 1 },
+          { cardId: "c", count: 1 },
+          { cardId: "b", count: 1 },
+        ],
+      ).sort((x, y) => x.cardId.localeCompare(y.cardId)),
+    ).toEqual([
+      { cardId: "a", before: 2, after: 1, delta: -1 },
+      { cardId: "c", before: 0, after: 1, delta: 1 },
+    ]);
   });
 });

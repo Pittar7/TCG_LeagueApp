@@ -71,6 +71,9 @@ This app replaces that with one place where:
 - Boosters entered by admins: the main admin or an organiser types in backlog boosters and boosters of
   players without an account (photo, cards, opening date, note). They go straight to the collection,
   marked "added by an admin", and are listed in the panel for review.
+- Booster fixes and extra boosters: a player reports a mistake in a confirmed booster with the corrected
+  list (an admin compares it with the photo and approves or rejects it), admins can fix a list directly,
+  and players can ask for extra boosters, which the main admin or an organiser approves or grants by hand.
 - Echoes of Astra rules built into the app: card colors and types, special stat values,
   ability text symbols, and deck checks for Constructed and Sealed.
 - Database structure for games, stores, leagues, player profiles, roles, cards and a change log.
@@ -176,6 +179,9 @@ Aplikacja zastępuje to jednym miejscem, w którym:
 - Boostery wpisane przez admina: admin główny albo organizator wpisuje zaległe boostery i boostery graczy
   bez konta (zdjęcie, karty, data otwarcia, notatka). Trafiają od razu do kolekcji z oznaczeniem
   „dodane przez admina” i są na liście do przejrzenia w Panelu.
+- Poprawki boosterów i dodatkowe boostery: gracz zgłasza pomyłkę w potwierdzonym boosterze z poprawioną
+  listą (admin porównuje ją ze zdjęciem i zatwierdza albo odrzuca), admin może poprawić listę od razu,
+  a gracz może poprosić o dodatkowe boostery, które admin główny albo organizator zatwierdza lub przyznaje sam.
 - Zasady Echoes of Astra wbudowane w aplikację: kolory i typy kart, specjalne wartości statystyk,
   symbole w tekstach zdolności oraz sprawdzanie talii w formatach Constructed i Sealed.
 - Struktura bazy danych dla gier, sklepów, lig, profili graczy, ról, kart i logu zmian.
