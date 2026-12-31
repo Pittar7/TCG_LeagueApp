@@ -62,7 +62,8 @@ export type Action =
   | "boosters.approve"
   | "tournaments.manage"
   | "boosters.enter"
-  | "boosters.grant";
+  | "boosters.grant"
+  | "links.manage";
 
 /** Dzisiejsza data w strefie Europe/Warsaw, w formacie RRRR-MM-DD. */
 export function warsawToday(now: Date = new Date()): string {
@@ -117,6 +118,8 @@ const ROLES_FOR: Record<Action, readonly Role[]> = {
   "tournaments.manage": ["main_admin", "organizer"],
   "boosters.enter": ["main_admin", "organizer"],
   "boosters.grant": ["main_admin", "organizer"],
+  // Konta powiązane widzi i rozłącza tylko admin główny (12.63)
+  "links.manage": ["main_admin"],
 };
 
 /** Czy użytkownik może wykonać akcję. Gość (null) nie może nic z listy. */

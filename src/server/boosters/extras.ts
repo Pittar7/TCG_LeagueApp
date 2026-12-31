@@ -4,7 +4,7 @@
 // - Dodatkowe boostery: prośba gracza z decyzją admina albo przyznanie ręczne (boosters.grant).
 // Uprawnienia w sklepie sprawdzają akcje serwera. Nikt nie decyduje we własnej sprawie.
 
-import { and, asc, count, desc, eq, inArray, isNull, ne } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNull } from "drizzle-orm";
 
 import {
   auditLog,
@@ -22,6 +22,7 @@ import {
   seasonEntries,
   seasons,
 } from "@/db/schema";
+import { notSamePerson, ownershipConflict } from "@/server/accounts/links";
 import type { Db } from "@/server/card-import/repository";
 import { getGame } from "@/games/registry";
 import {
@@ -44,6 +45,12 @@ function cleanText(value: string, min = 3) {
 }
 
 // ── Poprawki ─────────────────────────────────────────────────────────────────
+
+/** Właściciel nie decyduje we własnej sprawie, także z konta powiązanego (12.63). */
+async function notOwner(db: Db, ownerId: string, actorId: string) {
+  const conflict = await ownershipConflict(db, actorId, ownerId);
+  if (conflict) throw new BoosterError(conflict === "own" ? "own-booster" : "linked-account");
+}
 
 export type CorrectionView = {
   id: string;
@@ -187,7 +194,7 @@ export async function adminCorrect(
 ) {
   const booster = await getBooster(db, params.openingId);
   if (!booster) throw new BoosterError("not-found");
-  if (booster.ownerId === params.actorId) throw new BoosterError("own-booster");
+  await notOwner(db, booster.ownerId, params.actorId);
   if (booster.status !== "approved") throw new BoosterError("wrong-state");
   if (await pendingCorrection(db, booster.id)) throw new BoosterError("pending-correction");
   const reason = cleanText(params.reason);
@@ -236,7 +243,7 @@ export async function correctionShop(db: Db, correctionId: string) {
 export async function approveCorrection(db: Db, params: { correctionId: string; actorId: string }) {
   const found = await correctionWithBooster(db, params.correctionId);
   if (!found) throw new BoosterError("not-found");
-  if (found.booster.ownerId === params.actorId) throw new BoosterError("own-booster");
+  await notOwner(db, found.booster.ownerId, params.actorId);
   const lines = await db
     .select({ cardId: boosterCorrectionCards.cardId, count: boosterCorrectionCards.count })
     .from(boosterCorrectionCards)
@@ -272,7 +279,7 @@ export async function closeCorrection(
   const found = await correctionWithBooster(db, params.correctionId);
   if (!found) throw new BoosterError("not-found");
   const own = found.booster.ownerId === params.actorId;
-  if (params.as === "reject" && own) throw new BoosterError("own-booster");
+  if (params.as === "reject") await notOwner(db, found.booster.ownerId, params.actorId);
   if (params.as === "withdraw" && !own) throw new BoosterError("not-found");
   const note = params.as === "reject" ? cleanText(params.note) : null;
   await db.transaction(async (tx) => {
@@ -428,7 +435,7 @@ export async function correctionsToDecide(
     .where(
       and(
         eq(boosterCorrections.status, "pending"),
-        ne(seasonEntries.profileId, profileId),
+        notSamePerson(seasonEntries.profileId, profileId),
         shops === "all" ? undefined : inArray(leagues.shopId, shops),
       ),
     )
@@ -521,8 +528,11 @@ export async function decideRequest(
   const scope = await requestScope(db, params.requestId);
   if (!scope) throw new BoosterError("not-found");
   const own = scope.profileId === params.actorId;
-  if (params.as === "withdraw" ? !own : own)
-    throw new BoosterError(own ? "own-booster" : "not-found");
+  if (params.as === "withdraw") {
+    if (!own) throw new BoosterError("not-found");
+  } else {
+    await notOwner(db, scope.profileId, params.actorId);
+  }
   if (params.as === "approve") checkQty(params.qty ?? 0, MAX_REQUEST_QTY);
   const note =
     params.as === "reject"
@@ -570,7 +580,7 @@ export async function grantBoosters(
 ) {
   const scope = await entryScope(db, params.entryId);
   if (!scope || !activePlayer(scope)) throw new BoosterError("no-season");
-  if (scope.profileId === params.actorId) throw new BoosterError("own-booster");
+  await notOwner(db, scope.profileId, params.actorId);
   checkQty(params.qty, MAX_GRANT_QTY);
   const note = cleanText(params.note);
   await db.transaction(async (tx) => {
@@ -610,7 +620,7 @@ export async function revokeGrant(
 ) {
   const scope = await grantScope(db, params.grantId);
   if (!scope) throw new BoosterError("not-found");
-  if (scope.profileId === params.actorId) throw new BoosterError("own-booster");
+  await notOwner(db, scope.profileId, params.actorId);
   const note = cleanText(params.note);
   await db.transaction(async (tx) => {
     const [row] = await tx
@@ -708,7 +718,7 @@ export async function requestsToDecide(db: Db, profileId: string, shops: "all" |
     .where(
       and(
         eq(boosterRequests.status, "pending"),
-        ne(seasonEntries.profileId, profileId),
+        notSamePerson(seasonEntries.profileId, profileId),
         shops === "all" ? undefined : inArray(leagues.shopId, shops),
       ),
     )
@@ -742,7 +752,7 @@ export async function extrasCount(
           .where(
             and(
               eq(boosterCorrections.status, "pending"),
-              ne(seasonEntries.profileId, profileId),
+              notSamePerson(seasonEntries.profileId, profileId),
               scoped(approveShops),
             ),
           ),
@@ -757,7 +767,7 @@ export async function extrasCount(
           .where(
             and(
               eq(boosterRequests.status, "pending"),
-              ne(seasonEntries.profileId, profileId),
+              notSamePerson(seasonEntries.profileId, profileId),
               scoped(grantShops),
             ),
           ),

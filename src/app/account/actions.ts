@@ -1,7 +1,8 @@
 "use server";
 
-// Rejestracja, logowanie i wylogowanie (Supabase Auth, e-mail i hasło; specyfikacja 12.61).
-// Profil aplikacji (nick, akceptacja regulaminu) zakładamy w naszej bazie zaraz po koncie Supabase.
+// Rejestracja, logowanie i wylogowanie (Supabase Auth, e-mail i hasło; specyfikacja 12.61)
+// oraz przełącznik kont na urządzeniu (12.63). Profil aplikacji (nick, akceptacja regulaminu)
+// zakładamy w naszej bazie zaraz po koncie Supabase.
 
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
@@ -12,7 +13,16 @@ import { getDb } from "@/db";
 import { AccountError, createAccountProfile, nicknameTaken } from "@/server/accounts/service";
 import { cleanEmail, passwordOk, safeNext } from "@/server/accounts/rules";
 import { TEST_ACCOUNT_COOKIE, profileForAuthUser } from "@/server/auth/current-user";
-import { authClient } from "@/server/auth/supabase";
+import type { DeviceAccount } from "@/config/account-slots";
+import {
+  forgetSlot,
+  rememberAccount,
+  signOutSlot,
+  slotForNewAccount,
+  slotProfile,
+  verifiedDeviceAccounts,
+} from "@/server/auth/device";
+import { activeSlot, authClient, readDeviceAccounts, writeDevice } from "@/server/auth/supabase";
 import { cleanNickname } from "@/server/players/rules";
 
 import type { AdminFormState } from "@/components/AdminForm/AdminForm";
@@ -51,6 +61,37 @@ function supabaseError(error: { code?: string; status?: number; message?: string
   return "auth-unexpected";
 }
 
+type Placement =
+  { ok: true; slot: number; add: boolean; device: DeviceAccount[] } | { ok: false; code: string };
+
+/**
+ * Gdzie zapisać sesję. Zwykłe logowanie: aktywne miejsce. „Dodaj konto” (add=1): wolne miejsce,
+ * po zaznaczeniu zgody na powiązanie kont i tylko gdy na urządzeniu jest już zalogowane konto.
+ */
+async function placement(formData: FormData): Promise<Placement> {
+  if (text(formData, "add") !== "1") {
+    return { ok: true, slot: await activeSlot(), add: false, device: [] };
+  }
+  const device = await verifiedDeviceAccounts();
+  if (device.length === 0) return { ok: true, slot: await activeSlot(), add: false, device: [] };
+  if (text(formData, "link") !== "on") return { ok: false, code: "link-required" };
+  const slot = await slotForNewAccount(device);
+  if (slot === null) return { ok: false, code: "device-full" };
+  return { ok: true, slot, add: true, device };
+}
+
+/** Po zalogowaniu: zapamiętanie konta na urządzeniu (przy „Dodaj konto” z powiązaniem). */
+async function afterSignIn(place: Extract<Placement, { ok: true }>, profileId: string) {
+  const existing = place.device.find((a) => a.profileId === profileId);
+  if (place.add && existing) {
+    // To konto już jest na urządzeniu: zamiast drugiej sesji przełączamy na istniejącą
+    await signOutSlot(place.slot);
+    await writeDevice(await readDeviceAccounts(), existing.slot);
+    return;
+  }
+  await rememberAccount(place.slot, profileId, place.add ? { linkWith: place.device } : {});
+}
+
 export async function registerAction(
   _s: AuthFormState,
   formData: FormData,
@@ -62,7 +103,9 @@ export async function registerAction(
   if (!email) return { status: "failed", code: "email-invalid" };
   if (!passwordOk(password)) return { status: "failed", code: "password-length" };
   if (text(formData, "terms") !== "on") return { status: "failed", code: "terms-required" };
-  const client = await authClient();
+  const place = await placement(formData);
+  if (!place.ok) return { status: "failed", code: place.code };
+  const client = await authClient(place.slot);
   if (!client) return { status: "failed", code: "auth-disabled" };
   const db = getDb();
   // Nick sprawdzamy przed założeniem konta, żeby nie zostawiać kont bez profilu
@@ -74,8 +117,9 @@ export async function registerAction(
   // Supabase bez sesji = włączone potwierdzanie e-maila (w projekcie testowym ma być wyłączone)
   if (!data.session) return { status: "failed", code: "email-confirmation-on" };
 
+  let profileId: string;
   try {
-    await createAccountProfile(db, {
+    profileId = await createAccountProfile(db, {
       authUserId: data.user.id,
       nickname,
       termsVersion: APP_TERMS_VERSION,
@@ -88,6 +132,7 @@ export async function registerAction(
     }
     throw profileError;
   }
+  await afterSignIn(place, profileId);
   await clearTestAccount();
   revalidatePath("/", "layout");
   redirect(safeNext(text(formData, "next")));
@@ -97,21 +142,64 @@ export async function loginAction(_s: AuthFormState, formData: FormData): Promis
   const email = cleanEmail(text(formData, "email"));
   const password = text(formData, "password");
   if (!email || !password) return { status: "failed", code: "invalid-credentials" };
-  const client = await authClient();
+  const place = await placement(formData);
+  if (!place.ok) return { status: "failed", code: place.code };
+  const client = await authClient(place.slot);
   if (!client) return { status: "failed", code: "auth-disabled" };
-  const { error } = await client.auth.signInWithPassword({ email, password });
+  const { data, error } = await client.auth.signInWithPassword({ email, password });
   if (error) return { status: "failed", code: supabaseError(error) };
+  const profileId = await profileForAuthUser(data.user.id);
+  if (profileId) {
+    await afterSignIn(place, profileId);
+  } else {
+    // Konto bez profilu: aktywne, Konto poprosi o nick (powiązanie dopiero przy kolejnym dodaniu)
+    await writeDevice(await readDeviceAccounts(), place.slot);
+  }
   await clearTestAccount();
   revalidatePath("/", "layout");
   redirect(safeNext(text(formData, "next")));
 }
 
+/** Wyloguj to konto: zostają pozostałe konta z urządzenia, aktywne staje się kolejne. */
 export async function logoutAction(): Promise<void> {
-  const client = await authClient();
-  if (client) await client.auth.signOut({ scope: "local" });
+  const slot = await activeSlot();
+  await signOutSlot(slot);
+  await forgetSlot(slot);
   await clearTestAccount();
   revalidatePath("/", "layout");
   redirect("/");
+}
+
+/** Wyloguj wszystkie konta na tym urządzeniu. Inne urządzenia zostają zalogowane. */
+export async function logoutDeviceAction(): Promise<void> {
+  const slots = new Set([await activeSlot(), ...(await readDeviceAccounts()).map((a) => a.slot)]);
+  for (const slot of slots) await signOutSlot(slot);
+  await writeDevice([], null);
+  await clearTestAccount();
+  revalidatePath("/", "layout");
+  redirect("/");
+}
+
+/**
+ * Przełączenie na inne konto z urządzenia, bez hasła. Sesja jest sprawdzana u Supabase;
+ * wygasła znika z listy, a użytkownik dostaje stronę logowania z informacją.
+ */
+export async function switchAccountAction(formData: FormData): Promise<void> {
+  const slot = Number(text(formData, "slot"));
+  const entry = (await readDeviceAccounts()).find((a) => a.slot === slot);
+  const back = safeNext(text(formData, "next"));
+  if (!entry) redirect(back);
+  const profileId = await slotProfile(entry.slot);
+  if (profileId !== entry.profileId) {
+    await signOutSlot(entry.slot);
+    const rest = (await readDeviceAccounts()).filter((a) => a.slot !== entry.slot);
+    await writeDevice(rest, await activeSlot());
+    redirect("/login?expired=1&add=1");
+  }
+  await writeDevice(await readDeviceAccounts(), entry.slot);
+  await clearTestAccount();
+  revalidatePath("/", "layout");
+  redirect(back);
 }
 
 /** Konto Supabase bez profilu (np. zajęty nick przy rejestracji): wybór nicku i akceptacja regulaminu. */

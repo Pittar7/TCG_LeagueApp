@@ -1,9 +1,12 @@
 // Proxy (dawniej middleware): odświeża sesję Supabase przy każdym żądaniu strony,
 // żeby ciasteczka z tokenem nie wygasały w trakcie korzystania z aplikacji.
+// Odświeża tylko konto aktywne na urządzeniu; pozostałe konta z przełącznika odświeżają się
+// przy przełączeniu (12.63).
 // Bez konfiguracji Supabase nic nie robi.
 
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { ACTIVE_SLOT_COOKIE, parseSlot, slotStorageKey } from "@/config/account-slots";
 import { supabaseUrl } from "@/config/supabase-url";
 
 export async function proxy(request: NextRequest) {
@@ -19,6 +22,7 @@ export async function proxy(request: NextRequest) {
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",
       path: "/",
+      name: slotStorageKey(url, parseSlot(request.cookies.get(ACTIVE_SLOT_COOKIE)?.value)),
     },
     cookies: {
       getAll: () => request.cookies.getAll(),

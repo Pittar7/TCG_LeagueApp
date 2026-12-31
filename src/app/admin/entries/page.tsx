@@ -8,6 +8,7 @@ import { NoAccess } from "@/components/NoAccess/NoAccess";
 import { PageHeader } from "@/components/PageHeader/PageHeader";
 import { SeasonStatusBadge } from "@/components/SeasonStatusBadge/SeasonStatusBadge";
 import { getDb } from "@/db";
+import { samePersonIds } from "@/server/accounts/links";
 import { allowedShops } from "@/server/admin-access";
 import { AdminForm } from "@/components/AdminForm/AdminForm";
 import f from "@/components/AdminForm/AdminForm.module.css";
@@ -49,6 +50,8 @@ async function EntriesContent() {
     getCurrentUser(),
   ]);
   if (!user || (shops !== "all" && shops.length === 0)) return <NoAccess />;
+  // Własne konto i konta powiązane: o tych zgłoszeniach decyduje ktoś inny (12.63)
+  const mine = await samePersonIds(getDb(), user.profileId);
 
   const leagues = (await listLeagues(getDb())).filter(
     (l) => shops === "all" || shops.includes(l.shopId),
@@ -206,7 +209,7 @@ async function EntriesContent() {
             {e.officialId && (
               <span className={styles.muted}>{t("officialId", { id: e.officialId })}</span>
             )}
-            {e.profileId === user.profileId && <span className={styles.own}>{t("ownEntry")}</span>}
+            {mine.includes(e.profileId) && <span className={styles.own}>{t("ownEntry")}</span>}
           </span>
         );
 
@@ -233,7 +236,7 @@ async function EntriesContent() {
                       {season.status === "active" && (
                         <span className={styles.warning}>{t("lateEntry")}</span>
                       )}
-                      {e.profileId === user.profileId ? (
+                      {mine.includes(e.profileId) ? (
                         <p className={styles.muted}>{t("ownEntryText")}</p>
                       ) : (
                         <PendingEntryActions
@@ -262,7 +265,7 @@ async function EntriesContent() {
                       <span className={styles.muted}>
                         {t("starter", { name: e.starterName ?? "" })}
                       </span>
-                      {e.profileId === user.profileId ? (
+                      {mine.includes(e.profileId) ? (
                         <p className={styles.muted}>{t("ownEntryText")}</p>
                       ) : (
                         <StarterActions entryId={e.id} />

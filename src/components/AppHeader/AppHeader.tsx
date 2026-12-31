@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { AccountMenu } from "@/components/AccountMenu/AccountMenu";
 import { AutoHideHeader } from "@/components/AutoHideHeader/AutoHideHeader";
 import { MainNav, MainNavLinks } from "@/components/MainNav/MainNav";
 import { MobileMenu, MobileMenuView } from "@/components/MobileMenu/MobileMenu";
@@ -42,6 +43,10 @@ export async function AppHeader() {
         <div className={styles.end}>
           <Suspense fallback={<ThemeSwitcher />}>
             <ThemeSwitcherForUser />
+          </Suspense>
+          {/* Przełącznik kont (12.63); do czasu odczytu sesji puste miejsce */}
+          <Suspense>
+            <AccountMenu />
           </Suspense>
         </div>
       </div>

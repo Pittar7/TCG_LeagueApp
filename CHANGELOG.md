@@ -115,6 +115,9 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 - Panel → Gracze: przy graczach z kontem poprawka ID i nicku z oficjalnej aplikacji oraz „Wymuś zmianę nicku”, z powodem w logu (admin główny i organizator w swoim sklepie).
 - Migracja `0016_account-settings`.
 - Zmiana hasła pokazuje potwierdzenie „Hasło zmienione” także na prawdziwym Supabase (strona po zmianie odświeża się z nowymi ciasteczkami sesji, więc potwierdzenie przychodzi w adresie).
+- Przełącznik kont jak w Google: do 5 kont na jednym urządzeniu, każde z własną sesją w ciasteczkach HttpOnly. Menu konta w nagłówku (na telefonie inicjał, na komputerze inicjał i nick): przełączanie bez hasła, „Dodaj kolejne konto”, „Wyloguj to konto”, „Wyloguj wszystkie konta na tym urządzeniu”. Gość widzi w nagłówku „Zaloguj”.
+- Konta powiązane: „Dodaj kolejne konto” (po zaznaczeniu zgody) wiąże konta jednej osoby. Zasada „nie zatwierdzasz sam siebie” obejmuje konta powiązane we wszystkich decyzjach (świadek, admin ponad limit, poprawki, zgłoszenia i talie, dodatkowe boostery, boostery admina, Panel → Gracze), a listy spraw do załatwienia ich nie pokazują. Konto → Profil pokazuje konta powiązane; Panel → Gracze pokazuje je tylko adminowi głównemu, który może je rozłączyć z powodem (nie własne).
+- Migracja `0017_account-links`.
 
 ### Zmienione
 

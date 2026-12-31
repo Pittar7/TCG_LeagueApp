@@ -718,7 +718,8 @@
       "sign-in": "Choose an account first.",
       "access-denied": "You don't have permission for this decision.",
       "unexpected": "Something went wrong. Details are in the terminal.",
-      "official-id-locked": "You can change your official app ID once per season of this game. Keep the current one or contact the organizer."
+      "official-id-locked": "You can change your official app ID once per season of this game. Keep the current one or contact the organizer.",
+      "linked-account": "This account is linked to yours. Someone else has to decide."
     }
   },
   "EntriesAdmin": {
@@ -775,7 +776,8 @@
       "note-required": "Write a comment (at least 3 characters).",
       "sign-in": "Choose an account first.",
       "access-denied": "You don't have permission for this decision.",
-      "unexpected": "Something went wrong. Details are in the terminal."
+      "unexpected": "Something went wrong. Details are in the terminal.",
+      "linked-account": "This account is linked to yours. Someone else has to decide."
     },
     "addedByAdmin": "added by an admin",
     "boostersTitle": "Boosters to approve ({count})",
@@ -1114,7 +1116,9 @@
       "starter-required": "Pick a starter deck.",
       "own-entry": "You can't add yourself.",
       "own-profile": "You can't fix your own details in the Panel. Use the Account tab.",
-      "reason-required": "Give a reason (at least 3 characters)."
+      "reason-required": "Give a reason (at least 3 characters).",
+      "linked-account": "This account is linked to yours. Someone else has to decide.",
+      "own-link": "You can't unlink your own accounts. Ask another app administrator."
     },
     "addBooster": "Add booster",
     "fixOfficialId": "Fix official app details: {game}",
@@ -1124,7 +1128,11 @@
     "requireNicknameSubmit": "Require a nickname change",
     "nicknameRequiredOn": "Nickname change required (waiting for the player)",
     "cancelNicknameRequire": "Cancel the requirement",
-    "requireNicknameHint": "The player sees a bar asking for a new nickname. You don't change it for them."
+    "requireNicknameHint": "The player sees a bar asking for a new nickname. You don't change it for them.",
+    "linkedAccounts": "Linked accounts: {nicknames}",
+    "unlink": "Unlink from: {nickname}",
+    "unlinkSubmit": "Unlink accounts",
+    "unlinkHint": "After unlinking, the accounts can approve each other's items again. Adding them on one device again links them again."
   },
   "Boosters": {
     "loading": "Loading boosters…",
@@ -1265,7 +1273,8 @@
       "pending-correction": "This booster already has an open mistake report.",
       "pending-request": "You already have a request waiting for a decision.",
       "invalid-qty": "Enter a valid number of boosters.",
-      "offline": "No connection. The booster is saved on this phone: send it again when you're back online."
+      "offline": "No connection. The booster is saved on this phone: send it again when you're back online.",
+      "linked-account": "This account is linked to yours. Someone else has to decide."
     },
     "counter": "Bought {bought} / {entitled} · you can buy {available} more",
     "counterDetails": "Started periods: {periods}.",
@@ -1367,7 +1376,8 @@
     "findNone": "No booster with this code among those you can witness.",
     "findFound": "Found: {count}",
     "draftRestored": "Restored an unsent booster from {time, time, short}.",
-    "draftStartOver": "Start over"
+    "draftStartOver": "Start over",
+    "linkedNotice": "This booster belongs to an account linked to yours. Someone else must be the witness and admin."
   },
   "TournamentsAdmin": {
     "title": "Tournaments",
@@ -1426,7 +1436,8 @@
       "invalid-qty": "Enter a valid number of boosters.",
       "pending-request": "You already have a request waiting for a decision.",
       "wrong-state": "This was already decided. Refresh the page.",
-      "own-booster": "You can't decide your own case."
+      "own-booster": "You can't decide your own case.",
+      "linked-account": "This account is linked to yours. Someone else has to decide."
     }
   },
   "Auth": {
@@ -1471,7 +1482,9 @@
       "rate-limit": "Too many attempts. Wait a moment and try again.",
       "already-has-profile": "This account already has a profile. Refresh the page.",
       "email-rejected": "Supabase does not accept this e-mail address. Use a real address (test domains such as example.com are rejected).",
-      "auth-provider-off": "E-mail sign-in is turned off in the Supabase settings. Let the app administrator know."
+      "auth-provider-off": "E-mail sign-in is turned off in the Supabase settings. Let the app administrator know.",
+      "link-required": "Confirm that the accounts will be linked.",
+      "device-full": "This device already has 5 accounts. Sign out of one to add another."
     },
     "signInFirst": "Sign in to see this part of your account."
   },
@@ -1501,7 +1514,9 @@
       "nickname-taken": "This nickname is already taken.",
       "nickname-same": "This is your current nickname.",
       "nickname-locked": "You can change your nickname once per season. Try again after the season ends."
-    }
+    },
+    "linkedTitle": "Linked accounts",
+    "linkedText": "These accounts were added on one device together with yours, so the app treats them as one person's accounts: none of them can approve entries or boosters of the others. Only the app administrator can remove a link."
   },
   "AccountGames": {
     "lead": "Your ID and nickname from each game's official app. The league entry form uses them, and the organizer uses them to recognise you in results.",
@@ -1577,5 +1592,22 @@
       "reauth-needed": "The server requires re-authentication, which we don't support yet. Let the app administrator know.",
       "rate-limit": "Too many attempts. Wait a moment and try again."
     }
+  },
+  "AccountMenu": {
+    "open": "Account",
+    "openFor": "Account: {nickname}. Switch account or sign out",
+    "signIn": "Sign in",
+    "signedOut": "You are not signed in on the active account.",
+    "testAccount": "Test account",
+    "switchTo": "Switch to",
+    "add": "Add another account",
+    "account": "Account settings",
+    "logout": "Sign out of this account",
+    "logoutDevice": "Sign out of all accounts on this device",
+    "addLead": "You are adding another account on this device. You will then switch between accounts without a password.",
+    "linkConsent": "I understand that the accounts on this device will be linked as accounts of one person: none of them can approve entries or boosters of the others.",
+    "full": "This device already has 5 accounts. Sign out of one to add another.",
+    "alreadySignedIn": "You are signed in as {nickname}.",
+    "expired": "That account's session has expired. Sign in to it again."
   }
 }

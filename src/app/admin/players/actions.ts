@@ -17,6 +17,7 @@ import {
   playerShopGames,
 } from "@/server/accounts/settings";
 import { can, warsawToday } from "@/server/auth/permissions";
+import { LinkError, ownershipConflict, revokeLink } from "@/server/accounts/links";
 import { getCurrentUser } from "@/server/auth/current-user";
 
 const text = (formData: FormData, key: string) => {
@@ -29,7 +30,8 @@ function fail(error: unknown): AdminFormState {
   if (
     error instanceof PlayerError ||
     error instanceof EntryError ||
-    error instanceof SettingsError
+    error instanceof SettingsError ||
+    error instanceof LinkError
   ) {
     return { status: "failed", code: error.code };
   }
@@ -121,7 +123,8 @@ export async function addToSeasonAction(
 async function forAccountPlayer(profileId: string, gameId?: string) {
   const user = await getCurrentUser();
   if (!user) throw new AdminAccessError();
-  if (user.profileId === profileId) throw new PlayerError("own-profile");
+  const conflict = await ownershipConflict(getDb(), user.profileId, profileId);
+  if (conflict) throw new PlayerError(conflict === "own" ? "own-profile" : "linked-account");
   const places = (await playerShopGames(getDb(), profileId)).filter(
     (p) => !gameId || p.gameId === gameId,
   );
@@ -167,6 +170,25 @@ export async function adminNicknameAction(
       required: text(formData, "required") === "true",
       reason: text(formData, "reason"),
       actorId,
+    });
+    refresh();
+    return { status: "done" };
+  } catch (error) {
+    return fail(error);
+  }
+}
+
+/** Rozłączenie kont powiązanych: tylko admin główny, z powodem w logu (12.63). */
+export async function revokeLinkAction(
+  _s: AdminFormState,
+  formData: FormData,
+): Promise<AdminFormState> {
+  try {
+    const user = await requirePermission("links.manage");
+    await revokeLink(getDb(), {
+      linkId: text(formData, "linkId"),
+      reason: text(formData, "reason"),
+      actorId: user.profileId,
     });
     refresh();
     return { status: "done" };

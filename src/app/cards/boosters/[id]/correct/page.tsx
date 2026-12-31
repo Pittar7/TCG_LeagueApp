@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { BackLink } from "@/components/BackLink/BackLink";
 import { CorrectionEditor } from "@/components/Booster/CorrectionEditor";
 import { getDb } from "@/db";
+import { ownershipConflict } from "@/server/accounts/links";
 import { getGame } from "@/games/registry";
 import { isAllowed } from "@/server/admin-access";
 import { getCurrentUser } from "@/server/auth/current-user";
@@ -44,7 +45,10 @@ async function CorrectionLoader({ id }: { id: Promise<string> }) {
   const booster = await getBooster(db, await id);
   if (!booster) notFound();
   const own = booster.ownerId === user.profileId;
-  const admin = !own && (await isAllowed("boosters.enter", { shopId: booster.shopId }));
+  const admin =
+    !own &&
+    !(await ownershipConflict(db, user.profileId, booster.ownerId)) &&
+    (await isAllowed("boosters.enter", { shopId: booster.shopId }));
   if (!own && !admin) notFound();
   if (booster.status !== "approved") return <p>{t("correctOnlyApproved")}</p>;
   if (await pendingCorrection(db, booster.id)) return <p>{t("errors.pending-correction")}</p>;
