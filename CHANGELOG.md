@@ -114,6 +114,7 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 - Bezpieczeństwo: zmiana hasła (z obecnym hasłem) i wylogowanie ze wszystkich urządzeń.
 - Panel → Gracze: przy graczach z kontem poprawka ID i nicku z oficjalnej aplikacji oraz „Wymuś zmianę nicku”, z powodem w logu (admin główny i organizator w swoim sklepie).
 - Migracja `0016_account-settings`.
+- Zmiana hasła pokazuje potwierdzenie „Hasło zmienione” także na prawdziwym Supabase (strona po zmianie odświeża się z nowymi ciasteczkami sesji, więc potwierdzenie przychodzi w adresie).
 
 ### Zmienione
 

@@ -1561,7 +1561,7 @@
     "sessionsTitle": "Sesje",
     "sessionsLead": "Wylogowuje na wszystkich urządzeniach, także na tym. Przydaje się po zgubieniu telefonu albo gdy konto zostało otwarte na cudzym komputerze.",
     "logoutEverywhere": "Wyloguj ze wszystkich urządzeń",
-    "done": "Hasło zmienione.",
+    "done": "Hasło zmienione. Przy następnym logowaniu użyj nowego hasła.",
     "errors": {
       "access-denied": "Nie masz do tego uprawnień.",
       "unexpected": "Coś poszło nie tak. Spróbuj jeszcze raz.",
