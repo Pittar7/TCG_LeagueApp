@@ -2,7 +2,7 @@
 // Każda zmiana trafia do logu zmian. Uprawnienia sprawdzają akcje serwera,
 // a zakaz zatwierdzania własnego zgłoszenia pilnuje też ten serwis.
 
-import { and, asc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import {
   auditLog,
@@ -17,6 +17,7 @@ import {
   starterCards,
   starters,
 } from "@/db/schema";
+import { notSamePerson, ownershipConflict } from "@/server/accounts/links";
 import { SettingsError, writeOwnGameIds } from "@/server/accounts/settings";
 import type { Db } from "@/server/card-import/repository";
 import { availableStarters, type SeasonStatus } from "@/server/seasons/rules";
@@ -41,6 +42,7 @@ export type EntryErrorCode =
   | "terms-required"
   | "spectator-confirm"
   | "own-entry"
+  | "linked-account"
   | "wrong-state"
   | "note-required"
   | "starter-required"
@@ -51,6 +53,12 @@ export class EntryError extends Error {
   constructor(readonly code: EntryErrorCode) {
     super(code);
   }
+}
+
+/** Nikt nie decyduje o własnym zgłoszeniu, także z konta powiązanego (12.63). */
+async function notOwnEntry(db: Db, ownerId: string, actorId: string) {
+  const conflict = await ownershipConflict(db, actorId, ownerId);
+  if (conflict) throw new EntryError(conflict === "own" ? "own-entry" : "linked-account");
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -326,7 +334,7 @@ export type AddEntryInput = {
 export async function addEntryByAdmin(db: Db, input: AddEntryInput): Promise<string> {
   const { season, league } = await seasonWithLeague(db, input.seasonId);
   if (!entriesOpen(season.status)) throw new EntryError("closed");
-  if (input.profileId === input.actorId) throw new EntryError("own-entry");
+  await notOwnEntry(db, input.profileId, input.actorId);
 
   const [profile] = await db
     .select({ managedByShopId: profiles.managedByShopId, authUserId: profiles.authUserId })
@@ -477,7 +485,7 @@ async function loadForDecision(db: Db, entryId: string, actorId: string) {
   const entry = await getEntry(db, entryId);
   if (!entry) throw new EntryError("not-found");
   // Nikt, również admin, nie zatwierdza własnego zgłoszenia.
-  if (entry.profileId === actorId) throw new EntryError("own-entry");
+  await notOwnEntry(db, entry.profileId, actorId);
   return entry;
 }
 
@@ -669,7 +677,7 @@ export async function pendingCounts(db: Db, shopIds: "all" | string[], actorId: 
     .where(
       and(
         inArray(seasons.status, ["registration", "active"]),
-        ne(seasonEntries.profileId, actorId),
+        notSamePerson(seasonEntries.profileId, actorId),
         shopFilter,
       ),
     );

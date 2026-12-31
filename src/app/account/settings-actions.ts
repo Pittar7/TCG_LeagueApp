@@ -19,7 +19,8 @@ import {
   saveAppearance,
 } from "@/server/accounts/settings";
 import { TEST_ACCOUNT_COOKIE, getAuthAccount, getCurrentUser } from "@/server/auth/current-user";
-import { authClient } from "@/server/auth/supabase";
+import { forgetSlot } from "@/server/auth/device";
+import { activeSlot, authClient } from "@/server/auth/supabase";
 
 const text = (formData: FormData, key: string) => {
   const value = formData.get(key);
@@ -127,11 +128,16 @@ export async function changePasswordAction(
   redirect("/account/security?password=changed");
 }
 
-/** Wylogowanie ze wszystkich urządzeń: Supabase unieważnia wszystkie sesje konta. */
+/**
+ * Wylogowanie ze wszystkich urządzeń: Supabase unieważnia wszystkie sesje aktywnego konta.
+ * Inne konta z przełącznika na tym urządzeniu zostają; aktywne staje się kolejne.
+ */
 export async function logoutEverywhereAction(): Promise<void> {
-  const client = await authClient();
+  const slot = await activeSlot();
+  const client = await authClient(slot);
   if (client) await client.auth.signOut({ scope: "global" });
+  const next = await forgetSlot(slot);
   (await cookies()).delete(TEST_ACCOUNT_COOKIE);
   revalidatePath("/", "layout");
-  redirect("/login");
+  redirect(next === null ? "/login" : "/account");
 }

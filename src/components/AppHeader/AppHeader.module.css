@@ -24,7 +24,12 @@
 }
 
 /* Przełączniki zawsze przy prawej krawędzi */
+/* Przełączniki motywu i przycisk konta w jednym rzędzie, także na wąskim telefonie */
 .end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
   margin-inline-start: auto;
 }
 

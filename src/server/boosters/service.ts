@@ -23,6 +23,7 @@ import {
   seasons,
   tournaments,
 } from "@/db/schema";
+import { notSamePerson, ownershipConflict } from "@/server/accounts/links";
 import type { Db } from "@/server/card-import/repository";
 import { getGame } from "@/games/registry";
 import { warsawToday } from "@/server/auth/permissions";
@@ -65,6 +66,7 @@ export type BoosterErrorCode =
   | "too-many-photos"
   | "wrong-state"
   | "own-booster"
+  | "linked-account"
   | "not-witness"
   | "not-approver"
   | "note-required"
@@ -79,6 +81,12 @@ export class BoosterError extends Error {
   constructor(readonly code: BoosterErrorCode) {
     super(code);
   }
+}
+
+/** Właściciel nie decyduje we własnej sprawie, także z konta powiązanego (12.63). */
+async function notOwner(db: Db, ownerId: string, actorId: string) {
+  const conflict = await ownershipConflict(db, actorId, ownerId);
+  if (conflict) throw new BoosterError(conflict === "own" ? "own-booster" : "linked-account");
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -709,7 +717,7 @@ export async function boostersToWitness(
     .where(
       and(
         eq(boosterOpenings.status, "pending_witness"),
-        ne(seasonEntries.profileId, profileId),
+        notSamePerson(seasonEntries.profileId, profileId),
         or(...scopes),
       ),
     )
@@ -724,6 +732,8 @@ export async function canWitness(
   isShopAdmin: boolean,
 ): Promise<boolean> {
   if (booster.ownerId === profileId) return false;
+  // Konto powiązane z właścicielem to ta sama osoba (12.63)
+  if (await ownershipConflict(db as Db, profileId, booster.ownerId)) return false;
   if (isShopAdmin) return true;
   return (await playerSeasonIds(db, profileId)).includes(booster.seasonId);
 }
@@ -741,7 +751,7 @@ export async function canView(
 async function decisionChecks(db: Db, id: string, actorId: string, isShopAdmin: boolean) {
   const booster = await getBooster(db, id);
   if (!booster) throw new BoosterError("not-found");
-  if (booster.ownerId === actorId) throw new BoosterError("own-booster");
+  await notOwner(db, booster.ownerId, actorId);
   if (!(await canWitness(db, booster, actorId, isShopAdmin))) throw new BoosterError("not-witness");
   if (!awaitsWitness(booster.status)) throw new BoosterError("wrong-state");
   return booster;
@@ -808,7 +818,7 @@ export async function confirmBooster(
 async function adminChecks(db: Db, id: string, actorId: string) {
   const booster = await getBooster(db, id);
   if (!booster) throw new BoosterError("not-found");
-  if (booster.ownerId === actorId) throw new BoosterError("own-booster");
+  await notOwner(db, booster.ownerId, actorId);
   if (!awaitsAdmin(booster.status)) throw new BoosterError("wrong-state");
   return booster;
 }
@@ -872,7 +882,7 @@ export async function boostersToApprove(
     .where(
       and(
         eq(boosterOpenings.status, "pending_admin"),
-        ne(seasonEntries.profileId, profileId),
+        notSamePerson(seasonEntries.profileId, profileId),
         shops === "all" ? undefined : inArray(leagues.shopId, shops),
       ),
     )
@@ -890,7 +900,7 @@ export async function approvalCount(db: Db, profileId: string, shops: "all" | st
     .where(
       and(
         eq(boosterOpenings.status, "pending_admin"),
-        ne(seasonEntries.profileId, profileId),
+        notSamePerson(seasonEntries.profileId, profileId),
         shops === "all" ? undefined : inArray(leagues.shopId, shops),
       ),
     );
@@ -1064,7 +1074,7 @@ export type AdminBoosterInput = {
 export async function createBoosterByAdmin(db: Db, input: AdminBoosterInput): Promise<string> {
   const target = await adminEntryTarget(db, input.entryId);
   if (!target) throw new BoosterError("no-season");
-  if (target.profileId === input.actorId) throw new BoosterError("own-booster");
+  await notOwner(db, target.profileId, input.actorId);
   if (!validOpenedOn(input.openedOn, target.seasonStart, warsawToday())) {
     throw new BoosterError("invalid-opened-on");
   }

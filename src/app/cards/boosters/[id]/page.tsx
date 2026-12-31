@@ -11,6 +11,7 @@ import { ClearBoosterDraft } from "@/components/Booster/ClearBoosterDraft";
 import { CorrectionDecision } from "@/components/Booster/CorrectionDecision";
 import { PhotoGallery } from "@/components/Booster/PhotoGallery";
 import { getDb } from "@/db";
+import { ownershipConflict } from "@/server/accounts/links";
 import { getGame } from "@/games/registry";
 import { isAllowed } from "@/server/admin-access";
 import { getCurrentUser } from "@/server/auth/current-user";
@@ -91,10 +92,13 @@ async function BoosterDetail({
   if (!(await canView(db, booster, user.profileId, isShopAdmin))) notFound();
 
   const own = booster.ownerId === user.profileId;
+  // Konto powiązane z właścicielem nie decyduje (12.63): ta sama osoba
+  const linked = !own && (await ownershipConflict(db, user.profileId, booster.ownerId)) !== null;
+  const samePerson = own || linked;
   const witness =
     awaitsWitness(booster.status) && (await canWitness(db, booster, user.profileId, isShopAdmin));
   const isApprover = await isAllowed("boosters.approve", { shopId: booster.shopId });
-  const adminDecides = awaitsAdmin(booster.status) && isApprover && !own;
+  const adminDecides = awaitsAdmin(booster.status) && isApprover && !samePerson;
   // Przy decyzji admina: licznik gracza i jego inne boostery z tego samego okresu
   const adminContext = adminDecides
     ? {
@@ -108,8 +112,8 @@ async function BoosterDetail({
   const sentNow = await sent;
   const corrections = await boosterCorrectionsOf(db, booster);
   const openCorrection = corrections.find((c) => c.status === "pending") ?? null;
-  const canEnter = !own && (await isAllowed("boosters.enter", { shopId: booster.shopId }));
-  const decidesCorrection = openCorrection !== null && !own && isApprover;
+  const canEnter = !samePerson && (await isAllowed("boosters.enter", { shopId: booster.shopId }));
+  const decidesCorrection = openCorrection !== null && !samePerson && isApprover;
   const doneValue = await done;
   const doneKey = DONE.find((d) => d === doneValue);
 
@@ -117,6 +121,7 @@ async function BoosterDetail({
     <article
       className={`${styles.page} ${witness || adminDecides || decidesCorrection ? styles.withBar : ""}`}
     >
+      {linked && <p className={styles.notice}>{t("linkedNotice")}</p>}
       {sentNow && own && (
         <p role="status" className={styles.sent}>
           {t("sentInfo")}

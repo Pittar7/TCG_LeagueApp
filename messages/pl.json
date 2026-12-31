@@ -718,7 +718,8 @@
       "sign-in": "Najpierw wybierz konto.",
       "access-denied": "Nie masz uprawnień do tej decyzji.",
       "unexpected": "Coś poszło nie tak. Szczegóły są w terminalu.",
-      "official-id-locked": "ID z oficjalnej aplikacji możesz zmienić raz na sezon tej gry. Zostaw obecne albo napisz do organizatora."
+      "official-id-locked": "ID z oficjalnej aplikacji możesz zmienić raz na sezon tej gry. Zostaw obecne albo napisz do organizatora.",
+      "linked-account": "To konto jest powiązane z Twoim. Decyzję musi podjąć ktoś inny."
     }
   },
   "EntriesAdmin": {
@@ -775,7 +776,8 @@
       "note-required": "Napisz komentarz (co najmniej 3 znaki).",
       "sign-in": "Najpierw wybierz konto.",
       "access-denied": "Nie masz uprawnień do tej decyzji.",
-      "unexpected": "Coś poszło nie tak. Szczegóły są w terminalu."
+      "unexpected": "Coś poszło nie tak. Szczegóły są w terminalu.",
+      "linked-account": "To konto jest powiązane z Twoim. Decyzję musi podjąć ktoś inny."
     },
     "addedByAdmin": "dodany przez admina",
     "boostersTitle": "Boostery do zatwierdzenia ({count})",
@@ -1114,7 +1116,9 @@
       "starter-required": "Wybierz talię startową.",
       "own-entry": "Nie możesz dodać samego siebie.",
       "own-profile": "Swoich danych nie poprawiasz w Panelu. Użyj zakładki Konto.",
-      "reason-required": "Podaj powód (co najmniej 3 znaki)."
+      "reason-required": "Podaj powód (co najmniej 3 znaki).",
+      "linked-account": "To konto jest powiązane z Twoim. Decyzję musi podjąć ktoś inny.",
+      "own-link": "Własnych kont nie rozłączasz. Poproś innego administratora aplikacji."
     },
     "addBooster": "Dodaj booster",
     "fixOfficialId": "Popraw dane z oficjalnej aplikacji: {game}",
@@ -1124,7 +1128,11 @@
     "requireNicknameSubmit": "Wymuś zmianę nicku",
     "nicknameRequiredOn": "Zmiana nicku wymuszona (czeka na gracza)",
     "cancelNicknameRequire": "Odwołaj wymuszenie",
-    "requireNicknameHint": "Gracz zobaczy pasek z prośbą o nowy nick. Nicku nie zmieniasz za niego."
+    "requireNicknameHint": "Gracz zobaczy pasek z prośbą o nowy nick. Nicku nie zmieniasz za niego.",
+    "linkedAccounts": "Konta powiązane: {nicknames}",
+    "unlink": "Rozłącz z: {nickname}",
+    "unlinkSubmit": "Rozłącz konta",
+    "unlinkHint": "Po rozłączeniu konta mogą znowu zatwierdzać swoje sprawy nawzajem. Ponowne dodanie na jednym urządzeniu połączy je znowu."
   },
   "Boosters": {
     "loading": "Wczytuję boostery…",
@@ -1265,7 +1273,8 @@
       "pending-correction": "Ten booster ma już otwarte zgłoszenie pomyłki.",
       "pending-request": "Masz już prośbę, która czeka na decyzję.",
       "invalid-qty": "Podaj poprawną liczbę boosterów.",
-      "offline": "Brak połączenia. Booster jest zapisany w telefonie: wyślij ponownie, gdy wróci zasięg."
+      "offline": "Brak połączenia. Booster jest zapisany w telefonie: wyślij ponownie, gdy wróci zasięg.",
+      "linked-account": "To konto jest powiązane z Twoim. Decyzję musi podjąć ktoś inny."
     },
     "counter": "Kupione {bought} / {entitled} · możesz dokupić {available}",
     "counterDetails": "Rozpoczęte okresy: {periods}.",
@@ -1367,7 +1376,8 @@
     "findNone": "Nie ma boostera z takim kodem wśród tych, które możesz poświadczyć.",
     "findFound": "Znalezione: {count}",
     "draftRestored": "Przywróciłam niewysłany booster z {time, time, short}.",
-    "draftStartOver": "Zacznij od nowa"
+    "draftStartOver": "Zacznij od nowa",
+    "linkedNotice": "To booster z konta powiązanego z Twoim. Świadkiem i adminem musi być ktoś inny."
   },
   "TournamentsAdmin": {
     "title": "Turnieje",
@@ -1426,7 +1436,8 @@
       "invalid-qty": "Podaj poprawną liczbę boosterów.",
       "pending-request": "Masz już prośbę, która czeka na decyzję.",
       "wrong-state": "Ta sprawa została już rozpatrzona. Odśwież stronę.",
-      "own-booster": "Nie możesz decydować we własnej sprawie."
+      "own-booster": "Nie możesz decydować we własnej sprawie.",
+      "linked-account": "To konto jest powiązane z Twoim. Decyzję musi podjąć ktoś inny."
     }
   },
   "Auth": {
@@ -1471,7 +1482,9 @@
       "rate-limit": "Za dużo prób. Odczekaj chwilę i spróbuj ponownie.",
       "already-has-profile": "To konto ma już profil. Odśwież stronę.",
       "email-rejected": "Supabase nie przyjmuje tego adresu e-mail. Użyj prawdziwego adresu (adresy w domenach testowych, np. example.com, są odrzucane).",
-      "auth-provider-off": "Logowanie e-mailem jest wyłączone w ustawieniach Supabase. Daj znać administratorowi aplikacji."
+      "auth-provider-off": "Logowanie e-mailem jest wyłączone w ustawieniach Supabase. Daj znać administratorowi aplikacji.",
+      "link-required": "Zaznacz zgodę na powiązanie kont.",
+      "device-full": "Na tym urządzeniu jest już 5 kont. Wyloguj jedno, żeby dodać kolejne."
     },
     "signInFirst": "Zaloguj się, żeby zobaczyć tę część konta."
   },
@@ -1501,7 +1514,9 @@
       "nickname-taken": "Ten nick jest już zajęty.",
       "nickname-same": "To jest Twój obecny nick.",
       "nickname-locked": "Nick możesz zmienić raz na sezon. Spróbuj po zakończeniu sezonu."
-    }
+    },
+    "linkedTitle": "Konta powiązane",
+    "linkedText": "Te konta zostały dodane na jednym urządzeniu z Twoim, więc aplikacja traktuje je jako konta jednej osoby: żadne z nich nie zatwierdzi zgłoszeń ani boosterów pozostałych. Powiązanie może zdjąć tylko administrator aplikacji."
   },
   "AccountGames": {
     "lead": "ID i nick z oficjalnej aplikacji każdej gry. Formularz zgłoszenia do ligi bierze je stąd, a organizator po nich rozpoznaje Cię w wynikach.",
@@ -1577,5 +1592,22 @@
       "reauth-needed": "Serwer wymaga ponownego potwierdzenia tożsamości, którego jeszcze nie obsługujemy. Daj znać administratorowi aplikacji.",
       "rate-limit": "Za dużo prób. Odczekaj chwilę i spróbuj ponownie."
     }
+  },
+  "AccountMenu": {
+    "open": "Konto",
+    "openFor": "Konto: {nickname}. Przełącz konto albo wyloguj",
+    "signIn": "Zaloguj",
+    "signedOut": "Nie jesteś zalogowany na aktywnym koncie.",
+    "testAccount": "Konto testowe",
+    "switchTo": "Przełącz na",
+    "add": "Dodaj kolejne konto",
+    "account": "Ustawienia konta",
+    "logout": "Wyloguj to konto",
+    "logoutDevice": "Wyloguj wszystkie konta na tym urządzeniu",
+    "addLead": "Dodajesz kolejne konto na tym urządzeniu. Potem przełączysz się między kontami bez hasła.",
+    "linkConsent": "Rozumiem, że konta na tym urządzeniu zostaną powiązane jako konta jednej osoby: żadne z nich nie zatwierdzi zgłoszeń ani boosterów pozostałych.",
+    "full": "Na tym urządzeniu jest już 5 kont. Wyloguj jedno, żeby dodać kolejne.",
+    "alreadySignedIn": "Jesteś zalogowany jako {nickname}.",
+    "expired": "Sesja tamtego konta wygasła. Zaloguj się na nie ponownie."
   }
 }

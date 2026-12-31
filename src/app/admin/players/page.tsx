@@ -9,7 +9,7 @@ import { NoAccess } from "@/components/NoAccess/NoAccess";
 import { PageHeader } from "@/components/PageHeader/PageHeader";
 import { AddToSeasonFields, type SeasonOption } from "@/components/Players/AddToSeasonFields";
 import { getDb } from "@/db";
-import { allowedShops } from "@/server/admin-access";
+import { allowedShops, isAllowed } from "@/server/admin-access";
 import { seasonStarterOptions } from "@/server/entries/service";
 import {
   PLAYER_TABS,
@@ -31,10 +31,12 @@ import {
   addToSeasonAction,
   adminGameIdsAction,
   adminNicknameAction,
+  revokeLinkAction,
   createPlayerAction,
   updatePlayerAction,
 } from "./actions";
 import { getCurrentUser } from "@/server/auth/current-user";
+import { linksFor, samePersonIds, type LinkedAccount } from "@/server/accounts/links";
 import styles from "./page.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -64,6 +66,9 @@ async function PlayersContent({ searchParams }: Pick<PageProps<"/admin/players">
   const t = await getTranslations("PlayersAdmin");
   const shops = await allowedShops("players.manage");
   const me = (await getCurrentUser())?.profileId;
+  // Własne konto i konta powiązane: bez poprawek w Panelu (12.63)
+  const mine = me ? await samePersonIds(getDb(), me) : [];
+  const seesLinks = await isAllowed("links.manage");
   const enterShops = await allowedShops("boosters.enter");
   const grantShops = await allowedShops("boosters.grant");
   if (shops !== "all" && shops.length === 0) return <NoAccess />;
@@ -87,6 +92,13 @@ async function PlayersContent({ searchParams }: Pick<PageProps<"/admin/players">
     db,
     players.flatMap((p) => p.entries.map((e) => e.id)),
   );
+  // Konta powiązane widzi tylko admin główny (12.63)
+  const links = seesLinks
+    ? await linksFor(
+        db,
+        players.map((p) => p.id),
+      )
+    : new Map();
 
   // Talie startowe sezonów otwartych na dodawanie graczy
   const startersBySeason = new Map(
@@ -246,7 +258,7 @@ async function PlayersContent({ searchParams }: Pick<PageProps<"/admin/players">
             const firstId = p.officialIds[0];
             // Gracz z kontem: gry z lig sklepów, w których admin ma uprawnienie (nie on sam)
             const accountGames =
-              p.noAccount || p.id === me
+              p.noAccount || mine.includes(p.id)
                 ? []
                 : [
                     ...new Map(
@@ -312,6 +324,8 @@ async function PlayersContent({ searchParams }: Pick<PageProps<"/admin/players">
                     ))}
                   </ul>
                 )}
+
+                {(links.get(p.id)?.length ?? 0) > 0 && <LinkedAccounts links={links.get(p.id)!} />}
 
                 {accountGames.length > 0 && (
                   <AccountPlayerActions
@@ -396,6 +410,38 @@ async function PlayersContent({ searchParams }: Pick<PageProps<"/admin/players">
           })}
         </ul>
       )}
+    </div>
+  );
+}
+
+/** Konta powiązane gracza i rozłączanie z powodem (tylko admin główny, 12.63). */
+async function LinkedAccounts({ links }: { links: LinkedAccount[] }) {
+  const t = await getTranslations("PlayersAdmin");
+  return (
+    <div className={styles.actions}>
+      <p className={styles.muted}>
+        {t("linkedAccounts", { nicknames: links.map((l) => l.nickname).join(", ") })}
+      </p>
+      {links.map((l) => (
+        <details key={l.linkId} className={styles.action}>
+          <summary className={styles.actionSummary}>
+            {t("unlink", { nickname: l.nickname })}
+          </summary>
+          <AdminForm
+            action={revokeLinkAction}
+            messages="PlayersAdmin"
+            submit={t("unlinkSubmit")}
+            variant="danger"
+          >
+            <input type="hidden" name="linkId" value={l.linkId} />
+            <label className={f.field}>
+              <span>{t("reason")}</span>
+              <input name="reason" required minLength={3} maxLength={500} className={f.input} />
+            </label>
+            <p className={f.hint}>{t("unlinkHint")}</p>
+          </AdminForm>
+        </details>
+      ))}
     </div>
   );
 }

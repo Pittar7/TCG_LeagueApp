@@ -7,6 +7,8 @@ import { AdminForm } from "@/components/AdminForm/AdminForm";
 import f from "@/components/AdminForm/AdminForm.module.css";
 import styles from "@/components/AuthCard/AuthCard.module.css";
 import { PageHeader } from "@/components/PageHeader/PageHeader";
+import { authMode } from "@/components/AuthCard/auth-mode";
+import { AuthModeNotice, LinkConsent } from "@/components/AuthCard/AuthModeNotice";
 import { PASSWORD_MAX, PASSWORD_MIN, safeNext } from "@/server/accounts/rules";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -20,21 +22,27 @@ export default async function RegisterPage({ searchParams }: PageProps<"/registe
     <>
       <PageHeader title={t("registerTitle")} lead={t("registerLead")} />
       <Suspense>
-        <RegisterForm
-          next={searchParams.then((p) => safeNext(typeof p.next === "string" ? p.next : null))}
-        />
+        <RegisterForm params={searchParams} />
       </Suspense>
     </>
   );
 }
 
-async function RegisterForm({ next }: { next: Promise<string> }) {
+async function RegisterForm({ params }: { params: PageProps<"/register">["searchParams"] }) {
   const t = await getTranslations("Auth");
-  const back = await next;
+  const p = await params;
+  const back = safeNext(typeof p.next === "string" ? p.next : null);
+  const mode = await authMode(p.add === "1");
+  const notice = <AuthModeNotice mode={mode} back={back} expired={false} />;
+  if (mode.kind === "signed-in" || mode.kind === "full") {
+    return <div className={styles.card}>{notice}</div>;
+  }
   return (
     <div className={styles.card}>
+      {notice}
       <AdminForm action={registerAction} messages="Auth" submit={t("registerSubmit")}>
         <input type="hidden" name="next" value={back} />
+        {mode.kind === "add" && <LinkConsent />}
         <label className={f.field}>
           <span>{t("nickname")}</span>
           <input
@@ -84,7 +92,11 @@ async function RegisterForm({ next }: { next: Promise<string> }) {
       </AdminForm>
       <p className={styles.links}>
         <span>{t("haveAccount")}</span>
-        <Link href={`/login?next=${encodeURIComponent(back)}`}>{t("loginLink")}</Link>
+        <Link
+          href={`/login?next=${encodeURIComponent(back)}${mode.kind === "add" ? "&add=1" : ""}`}
+        >
+          {t("loginLink")}
+        </Link>
       </p>
     </div>
   );

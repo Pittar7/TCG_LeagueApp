@@ -26,7 +26,8 @@ export type PlayerErrorCode =
   | "official-id-required"
   | "official-id-taken"
   | "not-managed"
-  | "own-profile";
+  | "own-profile"
+  | "linked-account";
 
 export class PlayerError extends Error {
   constructor(readonly code: PlayerErrorCode) {
