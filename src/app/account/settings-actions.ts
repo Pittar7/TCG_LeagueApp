@@ -122,7 +122,9 @@ export async function changePasswordAction(
   }
   const { error } = await client.auth.updateUser({ password: next });
   if (error) return { status: "failed", code: passwordError(error) };
-  return { status: "done" };
+  // Supabase ustawia przy tym nowe ciasteczka sesji, a strona odświeża się od nowa i formularz
+  // traci swój stan. Dlatego potwierdzenie idzie w adresie i pokazuje je sama strona.
+  redirect("/account/security?password=changed");
 }
 
 /** Wylogowanie ze wszystkich urządzeń: Supabase unieważnia wszystkie sesje konta. */

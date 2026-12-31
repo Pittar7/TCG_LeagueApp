@@ -19,15 +19,20 @@ export async function generateMetadata(): Promise<Metadata> {
  * Konto → Bezpieczeństwo (12.18): zmiana hasła i wylogowanie ze wszystkich urządzeń.
  * Telefon: kafelki jeden pod drugim. Komputer (od 64rem): obok siebie.
  */
-export default function AccountSecurityPage() {
+export default function AccountSecurityPage({ searchParams }: PageProps<"/account/security">) {
   return (
     <Suspense>
-      <Security />
+      <Security searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function Security() {
+async function Security({
+  searchParams,
+}: {
+  searchParams: PageProps<"/account/security">["searchParams"];
+}) {
+  const changed = (await searchParams).password === "changed";
   const t = await getTranslations("AccountSecurity");
   const [user, account] = await Promise.all([getCurrentUser(), getAuthAccount()]);
   if (!user) return <SignInHint />;
@@ -43,6 +48,11 @@ async function Security() {
     <div className={styles.wide}>
       <section className={styles.section} aria-labelledby="password-title">
         <h2 id="password-title">{t("passwordTitle")}</h2>
+        {changed && (
+          <p role="status" className={styles.success}>
+            {t("done")}
+          </p>
+        )}
         <AdminForm
           action={changePasswordAction}
           messages="AccountSecurity"
