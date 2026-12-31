@@ -104,6 +104,7 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 
 ### Zmienione
 
+- `npm audit`: `drizzle-kit` (przez `@esbuild-kit/core-utils`) ciągnął `esbuild` 0.18 z podatnością serwera deweloperskiego (GHSA-67mh-4wv8-2f99). Wpis `overrides` w `package.json` wskazuje mu `esbuild` 0.25.12; migracje działają bez zmian, `npm audit` pokazuje 0 podatności.
 - Zarchiwizowane ligi nie pokazują się na liście lig ani przy sezonach. Ich strony i historia zostają.
 - Połączenie z bazą tworzone przy pierwszym użyciu (`getDb()`), więc build działa bez `.env.local`.
 - Daty w interfejsie zawsze w strefie Europe/Warsaw.
