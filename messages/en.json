@@ -1561,7 +1561,7 @@
     "sessionsTitle": "Sessions",
     "sessionsLead": "Signs you out on every device, including this one. Useful if you lose your phone or signed in on someone else's computer.",
     "logoutEverywhere": "Sign out everywhere",
-    "done": "Password changed.",
+    "done": "Password changed. Use the new password next time you sign in.",
     "errors": {
       "access-denied": "You don't have permission to do this.",
       "unexpected": "Something went wrong. Try again.",
