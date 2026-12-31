@@ -9,6 +9,7 @@ import "server-only";
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, normalize } from "node:path";
+import { supabaseUrl } from "@/config/supabase-url";
 
 const LOCAL_ROOT = join(process.cwd(), "tmp", "uploads");
 const SIGNED_URL_SECONDS = 300;
@@ -16,7 +17,7 @@ const SIGNED_URL_SECONDS = 300;
 type SupabaseConfig = { url: string; key: string; bucket: string };
 
 function supabaseConfig(): SupabaseConfig | null {
-  const url = process.env.SUPABASE_URL?.replace(/\/+$/, "");
+  const url = supabaseUrl();
   const key = process.env.SUPABASE_SECRET_KEY;
   if (!url || !key) return null;
   return { url, key, bucket: process.env.SUPABASE_PHOTO_BUCKET || "booster-photos" };

@@ -4,6 +4,10 @@
 
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { supabaseUrl } from "@/config/supabase-url";
+
+export async function proxy(request: NextRequest) {
+  const url = supabaseUrl();
 
 export async function proxy(request: NextRequest) {
   const url = process.env.SUPABASE_URL?.replace(/\/+$/, "");
