@@ -8,9 +8,6 @@ import { supabaseUrl } from "@/config/supabase-url";
 
 export async function proxy(request: NextRequest) {
   const url = supabaseUrl();
-
-export async function proxy(request: NextRequest) {
-  const url = process.env.SUPABASE_URL?.replace(/\/+$/, "");
   const key = process.env.SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) return NextResponse.next({ request });
 
