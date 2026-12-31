@@ -22,7 +22,6 @@ export const SESSION_COOKIE_OPTIONS = {
 
 export function authConfig(): { url: string; key: string } | null {
   const url = supabaseUrl();
-  const url = process.env.SUPABASE_URL?.replace(/\/+$/, "");
   const key = process.env.SUPABASE_PUBLISHABLE_KEY;
   return url && key ? { url, key } : null;
 }
