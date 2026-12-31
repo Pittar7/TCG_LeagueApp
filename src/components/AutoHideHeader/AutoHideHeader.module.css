@@ -6,6 +6,9 @@
   color: var(--color-header-text);
   border-bottom: var(--border-width) solid var(--color-border);
   transition: translate 0.2s ease-out;
+  /* Aplikacja na ekranie głównym: nagłówek pod paskiem stanu i z boku wycięcia ekranu */
+  padding-top: env(safe-area-inset-top);
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
 }
 
 /* Chowanie działa tylko na niskim ekranie, decyduje o tym skrypt */

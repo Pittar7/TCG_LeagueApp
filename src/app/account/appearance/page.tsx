@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { InstallApp } from "@/components/Pwa/InstallApp";
 import { AppearanceSettings } from "@/components/Appearance/AppearanceSettings";
 import { getDb } from "@/db";
 import { storedAppearance } from "@/server/accounts/settings";
@@ -29,6 +30,7 @@ async function Settings({ lead, guestLead }: { lead: string; guestLead: string }
     <div className={styles.page}>
       <p className={styles.muted}>{user ? lead : guestLead}</p>
       <AppearanceSettings signedIn={Boolean(user)} saved={saved} />
+      <InstallApp variant="settings" />
     </div>
   );
 }

@@ -1,6 +1,9 @@
 .footer {
   border-top: var(--border-width) solid var(--color-border);
   background: var(--color-surface);
+  /* Odstęp od dolnego paska iPhone'a w aplikacji na ekranie głównym */
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
 }
 
 .inner {

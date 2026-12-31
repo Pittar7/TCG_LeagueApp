@@ -1636,5 +1636,16 @@
       "not-managed": "This profile already has an account or doesn't belong to your shop.",
       "unexpected": "Something went wrong. Try again."
     }
+  },
+  "InstallApp": {
+    "title": "App on your home screen",
+    "lead": "Add the app to your home screen to open it with one tap, without the browser bar.",
+    "install": "Install the app",
+    "iosStep1": "Tap the Share button (a square with an arrow pointing up) in the Safari bar.",
+    "iosStep2": "Choose “Add to Home Screen”.",
+    "iosStep3": "Tap “Add” in the top right corner.",
+    "installed": "The app is already installed on this device.",
+    "unsupported": "This browser can't install the app. On a phone use Chrome (Android) or Safari (iPhone), on a computer use Chrome or Edge.",
+    "hide": "Don't show again"
   }
 }
