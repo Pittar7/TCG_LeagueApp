@@ -1636,5 +1636,16 @@
       "not-managed": "Ten profil ma już konto albo nie należy do Twojego sklepu.",
       "unexpected": "Coś poszło nie tak. Spróbuj jeszcze raz."
     }
+  },
+  "InstallApp": {
+    "title": "Aplikacja na ekranie głównym",
+    "lead": "Dodaj aplikację do ekranu głównego: otworzysz ją jednym stuknięciem, bez paska przeglądarki.",
+    "install": "Zainstaluj aplikację",
+    "iosStep1": "Stuknij przycisk „Udostępnij” (kwadrat ze strzałką w górę) na pasku Safari.",
+    "iosStep2": "Wybierz „Do ekranu początkowego”.",
+    "iosStep3": "Stuknij „Dodaj” w prawym górnym rogu.",
+    "installed": "Aplikacja jest już zainstalowana na tym urządzeniu.",
+    "unsupported": "Ta przeglądarka nie pozwala zainstalować aplikacji. Na telefonie użyj Chrome (Android) albo Safari (iPhone), na komputerze Chrome albo Edge.",
+    "hide": "Nie pokazuj więcej"
   }
 }

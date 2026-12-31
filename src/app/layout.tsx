@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AppFooter } from "@/components/AppFooter/AppFooter";
+import { ServiceWorkerRegister } from "@/components/Pwa/ServiceWorkerRegister";
 import { NicknameBanner } from "@/components/AccountStatus/NicknameBanner";
 import { AppHeader } from "@/components/AppHeader/AppHeader";
 import { NoScriptNotice } from "@/components/NoScriptNotice/NoScriptNotice";
@@ -43,12 +44,17 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { default: t("name"), template: `%s · ${t("name")}` },
     description: t("description"),
+    // PWA (12.65): ikona i wygląd po dodaniu do ekranu głównego iPhone'a
+    appleWebApp: { capable: true, title: t("name"), statusBarStyle: "black-translucent" },
+    icons: { apple: "/icons/apple-touch-icon.png" },
   };
 }
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  // Treść może sięgać pod wycięcie ekranu; odstępy daje env(safe-area-inset-*) w CSS
+  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#1c2a4a" },
     { media: "(prefers-color-scheme: dark)", color: "#0a101d" },
@@ -70,6 +76,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <NextIntlClientProvider>
           <SkipLink />
+          <ServiceWorkerRegister />
           <NoScriptNotice />
           {/* Tylko w trybie deweloperskim: wybór konta testowego */}
           <Suspense>

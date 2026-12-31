@@ -1,0 +1,105 @@
+<!doctype html>
+<!--
+  Ekran „Brak internetu” (PWA, specyfikacja 12.65). Zwykły plik HTML zapisany w telefonie przez
+  service worker, bez danych użytkownika. Style są w środku pliku, bo strona musi działać bez
+  serwera i bez plików aplikacji. Kolory jak w tokens.css (jasny i ciemny motyw).
+-->
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1c2a4a" />
+    <title>Brak internetu · Liga TCG</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #e4e9f0;
+        --surface: #fafbfd;
+        --text: #17233a;
+        --muted: #52607a;
+        --primary: #4146cc;
+        --on-primary: #ffffff;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f1626;
+          --surface: #18223a;
+          --text: #e6ebf4;
+          --muted: #a3afc6;
+          --primary: #8b8ff5;
+          --on-primary: #0a101d;
+        }
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      body {
+        display: grid;
+        place-items: center;
+        min-height: 100dvh;
+        margin: 0;
+        padding: 1rem;
+        padding-top: max(1rem, env(safe-area-inset-top));
+        padding-bottom: max(1rem, env(safe-area-inset-bottom));
+        box-sizing: border-box;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          1rem/1.55 system-ui,
+          sans-serif;
+      }
+      main {
+        display: grid;
+        gap: 0.75rem;
+        width: min(100%, 32rem);
+        padding: 1.5rem;
+        border-radius: 0.75rem;
+        background: var(--surface);
+      }
+      h1 {
+        margin: 0;
+        font-size: 1.5rem;
+        line-height: 1.2;
+      }
+      p {
+        margin: 0;
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      button {
+        min-height: 2.75rem;
+        padding: 0.5rem 1rem;
+        border: 0;
+        border-radius: 0.5rem;
+        background: var(--primary);
+        color: var(--on-primary);
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      button:focus-visible {
+        outline: 3px solid var(--text);
+        outline-offset: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Brak internetu</h1>
+      <p>Nie udało się połączyć z aplikacją. Sprawdź zasięg albo Wi-Fi i spróbuj ponownie.</p>
+      <p>
+        Niewysłany booster jest zapisany w telefonie. Po powrocie zasięgu otwórz „Dodaj booster” i
+        wyślij go jeszcze raz.
+      </p>
+      <p class="muted" lang="en">
+        No internet connection. Check your signal or Wi-Fi and try again. An unsent booster is saved
+        on this phone.
+      </p>
+      <button type="button" onclick="location.reload()">Spróbuj ponownie</button>
+    </main>
+  </body>
+</html>

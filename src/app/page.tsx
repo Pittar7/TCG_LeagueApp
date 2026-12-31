@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { InstallApp } from "@/components/Pwa/InstallApp";
 import { QuickLinks } from "@/components/QuickLinks/QuickLinks";
 import styles from "./page.module.css";
 
@@ -16,6 +17,9 @@ export default async function HomePage() {
         <h1>{t("title")}</h1>
         <p className={styles.lead}>{t("lead")}</p>
       </section>
+
+      {/* „Dodaj do ekranu głównego” (12.65); znika po instalacji albo „Nie pokazuj więcej” */}
+      <InstallApp variant="card" />
 
       <section className={styles.news} aria-labelledby="home-news">
         <div className={styles.sectionTop}>

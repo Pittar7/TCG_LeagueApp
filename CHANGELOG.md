@@ -121,6 +121,9 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 - Przejęcie profilu bez konta kodem od organizatora: w Panelu → Gracze admin główny albo organizator sklepu generuje jednorazowy kod (8 znaków, ważny 7 dni, nowy unieważnia poprzedni), widoczny tylko raz, z linkiem i kodem QR. Gracz zakłada konto z kodem (`/register?code=…` albo „Mam kod od organizatora”) i dostaje przygotowany profil z całą historią. W bazie jest tylko skrót kodu; limit 10 nieudanych prób na godzinę z jednego adresu.
 - Kod QR jako wspólny komponent (`QrSvg`), używany też przy boosterach.
 - Migracja `0018_profile-claim`.
+- PWA: manifest (`/manifest.webmanifest`), tymczasowe ikony „Liga TCG” (zwykłe, maskable, iPhone) w `public/icons`, tryb bez paska przeglądarki po dodaniu do ekranu głównego i odstępy od wycięcia ekranu (`safe-area`).
+- Service worker (`public/sw.js`, tylko w wersji produkcyjnej): zapisuje w telefonie wyłącznie pliki aplikacji i ekran „Brak internetu” (`public/offline.html`); strony z danymi zawsze z serwera.
+- „Aplikacja na ekranie głównym”: kafelek na stronie startowej (z „Nie pokazuj więcej”) i stałe miejsce w Konto → Wygląd. Chrome i Edge: przycisk „Zainstaluj aplikację”; iPhone: instrukcja w trzech krokach.
 
 ### Zmienione
 

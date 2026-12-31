@@ -1,0 +1,64 @@
+/*
+ * Kafelek instalacji. Telefon: na całą szerokość, jeden duży przycisk albo trzy kroki.
+ * Komputer: ta sama karta o ograniczonej szerokości.
+ */
+.card,
+.settings {
+  display: grid;
+  gap: var(--space-3);
+  width: min(100%, 40rem);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.card {
+  border-inline-start: 0.25rem solid var(--color-primary);
+}
+
+.title {
+  font-size: var(--text-lg);
+}
+
+.lead {
+  color: var(--color-text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Na telefonie przycisk na całą szerokość */
+@media (max-width: 40rem) {
+  .actions > * {
+    flex: 1 1 100%;
+  }
+}
+
+.steps {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}
+
+.hide {
+  justify-self: start;
+  min-height: var(--tap-min);
+  padding: var(--space-1) 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.hide:focus-visible {
+  outline: 3px solid currentcolor;
+  outline-offset: 2px;
+}
