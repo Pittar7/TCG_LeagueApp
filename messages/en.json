@@ -117,12 +117,12 @@
     "terms": {
       "title": "Terms of service",
       "lead": "Rules for using the app.",
-      "pending": "This document is being prepared."
+      "version": "Version of {version}."
     },
     "privacy": {
       "title": "Privacy policy",
       "lead": "What data we collect, why and how long we keep it.",
-      "pending": "This document is being prepared."
+      "version": "Version of {version}."
     }
   },
   "Games": {
@@ -459,7 +459,8 @@
     "guestLater": "Signing in will come in a later version of the app.",
     "testAccount": "Test account (development mode only)",
     "noRoles": "No admin roles.",
-    "until": "until {date}"
+    "until": "until {date}",
+    "guestSignIn": "Sign in or create an account to join a league and keep your collection."
   },
   "Starters": {
     "title": "Starter decks",
@@ -1415,6 +1416,49 @@
       "pending-request": "You already have a request waiting for a decision.",
       "wrong-state": "This was already decided. Refresh the page.",
       "own-booster": "You can't decide your own case."
+    }
+  },
+  "Auth": {
+    "loginTitle": "Sign in",
+    "loginSubmit": "Sign in",
+    "registerTitle": "Create account",
+    "registerLead": "One account for all leagues and shops. You join a league later with an application.",
+    "registerSubmit": "Create account",
+    "email": "E-mail",
+    "password": "Password",
+    "nickname": "Nickname",
+    "nicknameHint": "Visible to other players, the same for all games.",
+    "passwordHint": "At least {min} characters.",
+    "termsAccept": "I accept the <terms>terms</terms> and the <privacy>privacy policy</privacy>.",
+    "noAccount": "No account?",
+    "registerLink": "Create account",
+    "haveAccount": "Already have an account?",
+    "loginLink": "Sign in",
+    "forgotLater": "Password reset by e-mail is coming soon. Until then, contact the organiser if you have trouble.",
+    "logout": "Sign out",
+    "signedInAs": "Signed in as {email}",
+    "authDisabled": "Sign-in is not configured on this server yet.",
+    "completeTitle": "Finish signing up",
+    "completeLead": "The account {email} has no profile yet. Choose a nickname to use the app.",
+    "completeSubmit": "Save",
+    "done": "Done.",
+    "errors": {
+      "auth-disabled": "Sign-in is not configured on this server yet.",
+      "auth-unexpected": "Sign-in failed. Try again in a moment.",
+      "unexpected": "Something went wrong. Try again.",
+      "access-denied": "You don't have permission for this.",
+      "nickname-length": "The nickname must be 2 to 32 characters.",
+      "nickname-taken": "This nickname is already taken.",
+      "email-invalid": "Enter a valid e-mail address.",
+      "email-taken": "There is already an account for this address. Sign in.",
+      "password-length": "The password must be 8 to 72 characters.",
+      "password-weak": "This password is too weak. Choose a longer or less common one.",
+      "terms-required": "Accept the terms and the privacy policy.",
+      "invalid-credentials": "Wrong e-mail or password.",
+      "email-not-confirmed": "The e-mail address is not confirmed yet.",
+      "email-confirmation-on": "Account created, but the server requires e-mail confirmation, which we don't support yet. Let the app admin know.",
+      "rate-limit": "Too many attempts. Wait a moment and try again.",
+      "already-has-profile": "This account already has a profile. Refresh the page."
     }
   }
 }

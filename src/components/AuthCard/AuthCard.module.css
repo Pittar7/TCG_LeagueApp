@@ -1,0 +1,39 @@
+/* Telefon i komputer: jedna wąska karta, wyśrodkowana na szerokim ekranie */
+.card {
+  display: grid;
+  gap: var(--space-4);
+  width: min(100%, 30rem);
+  margin-inline: auto;
+  padding: var(--space-5) var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-height: var(--tap-min);
+  font-weight: 400;
+}
+
+.check input {
+  margin-top: 0.3em;
+  flex: none;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+.logout {
+  display: flex;
+}

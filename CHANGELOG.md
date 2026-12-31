@@ -101,6 +101,11 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 - Migracja `0014_booster-corrections-grants`: `booster_corrections`, `booster_correction_cards`, `booster_requests`, `booster_grants`.
 - Kod QR dla świadka: po wysłaniu boostera strona pokazuje kod QR prowadzący do boostera i krótki kod (6 znaków); „Kod QR dla świadka” dostępny, dopóki booster czeka na świadka. W Boostery → Do poświadczenia pole „Znajdź po krótkim kodzie”. Biblioteka `qrcode-generator` (MIT).
 - Szkic nowego boostera w telefonie (IndexedDB): sezon, dodatek, liczba, karty, powód i zmniejszone zdjęcia zapisują się na bieżąco, po powrocie do formularza wracają z paskiem „Przywróciłam niewysłany booster” i przyciskiem „Zacznij od nowa”. Bez zasięgu formularz nie wysyła i pokazuje „Brak połączenia”; szkic znika dopiero po zapisie na serwerze.
+- Konta (Supabase Auth, e-mail i hasło): `/register` (nick, e-mail, hasło 8–72 znaki, akceptacja regulaminu i polityki prywatności), `/login` z powrotem na stronę, z której się przyszło, wylogowanie w Koncie. Sesja w ciasteczkach HttpOnly, SameSite=Lax, Secure w produkcji; proxy (`src/proxy.ts`) odświeża sesję. Konto bez profilu dostaje w Koncie formularz dokończenia rejestracji. Paczki `@supabase/ssr` 0.12.7 i `@supabase/supabase-js` 2.121.0.
+- Akceptacja regulaminu aplikacji zapisana z wersją (`app_terms_acceptances`, wersja w `src/config/legal.ts`).
+- Regulamin i polityka prywatności (`/terms`, `/privacy`): wersja robocza PL i streszczenie EN, do sprawdzenia przed publicznym startem.
+- Nowa zmienna `SUPABASE_PUBLISHABLE_KEY` (`.env.example`). ADR 0011.
+- Migracja `0015_app-terms`.
 
 ### Zmienione
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { AccountActions } from "@/components/AccountStatus/AccountActions";
 import { AccountStatus } from "@/components/AccountStatus/AccountStatus";
 import { ComingSoon } from "@/components/ComingSoon/ComingSoon";
 import { PageHeader } from "@/components/PageHeader/PageHeader";
@@ -18,6 +19,7 @@ export default async function AccountPage() {
       <PageHeader title={t("title")} lead={t("lead")} />
       <Suspense>
         <AccountStatus />
+        <AccountActions />
       </Suspense>
       <ComingSoon />
     </>
