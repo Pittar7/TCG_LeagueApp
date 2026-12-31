@@ -1458,7 +1458,9 @@
       "email-not-confirmed": "The e-mail address is not confirmed yet.",
       "email-confirmation-on": "Account created, but the server requires e-mail confirmation, which we don't support yet. Let the app admin know.",
       "rate-limit": "Too many attempts. Wait a moment and try again.",
-      "already-has-profile": "This account already has a profile. Refresh the page."
+      "already-has-profile": "This account already has a profile. Refresh the page.",
+      "email-rejected": "Supabase does not accept this e-mail address. Use a real address (test domains such as example.com are rejected).",
+      "auth-provider-off": "E-mail sign-in is turned off in the Supabase settings. Let the app administrator know."
     }
   }
 }

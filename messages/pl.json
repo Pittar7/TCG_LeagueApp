@@ -1458,7 +1458,9 @@
       "email-not-confirmed": "Adres e-mail nie jest jeszcze potwierdzony.",
       "email-confirmation-on": "Konto założone, ale serwer wymaga potwierdzenia e-maila, którego jeszcze nie obsługujemy. Daj znać administratorowi aplikacji.",
       "rate-limit": "Za dużo prób. Odczekaj chwilę i spróbuj ponownie.",
-      "already-has-profile": "To konto ma już profil. Odśwież stronę."
+      "already-has-profile": "To konto ma już profil. Odśwież stronę.",
+      "email-rejected": "Supabase nie przyjmuje tego adresu e-mail. Użyj prawdziwego adresu (adresy w domenach testowych, np. example.com, są odrzucane).",
+      "auth-provider-off": "Logowanie e-mailem jest wyłączone w ustawieniach Supabase. Daj znać administratorowi aplikacji."
     }
   }
 }

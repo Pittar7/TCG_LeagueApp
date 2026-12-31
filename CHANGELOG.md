@@ -105,6 +105,7 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 - Akceptacja regulaminu aplikacji zapisana z wersją (`app_terms_acceptances`, wersja w `src/config/legal.ts`).
 - Regulamin i polityka prywatności (`/terms`, `/privacy`): wersja robocza PL i streszczenie EN, do sprawdzenia przed publicznym startem.
 - Nowa zmienna `SUPABASE_PUBLISHABLE_KEY` (`.env.example`). ADR 0011.
+- `SUPABASE_URL` wpisany z dopiskiem `/rest/v1` (tak pokazuje go panel Supabase) albo z ukośnikiem na końcu działa tak samo jak sam adres projektu. Nieznany błąd logowania zapisuje kod w terminalu serwera, a adres odrzucony przez Supabase i wyłączone logowanie e-mailem mają własne komunikaty.
 - Migracja `0015_app-terms`.
 
 ### Zmienione

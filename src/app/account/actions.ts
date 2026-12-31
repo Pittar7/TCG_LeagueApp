@@ -36,6 +36,18 @@ function supabaseError(error: { code?: string; status?: number; message?: string
   if (error.code === "invalid_credentials") return "invalid-credentials";
   if (error.code === "email_not_confirmed") return "email-not-confirmed";
   if (error.status === 429 || error.code === "over_request_rate_limit") return "rate-limit";
+  // Supabase odrzuca np. adresy w domenach testowych (example.com) i nieistniejących
+  if (error.code === "email_address_invalid") return "email-rejected";
+  if (error.code === "signup_disabled" || error.code === "email_provider_disabled") {
+    return "auth-provider-off";
+  }
+  // Nieznany błąd: zapis w terminalu serwera (bez hasła i e-maila), żeby dało się go zdiagnozować
+  console.error(
+    "[auth] Supabase error:",
+    error.code ?? "-",
+    error.status ?? "-",
+    error.message ?? "-",
+  );
   return "auth-unexpected";
 }
 
