@@ -47,3 +47,32 @@ export const accountLinks = pgTable(
     check("account_links_order", sql`${t.profileLow} < ${t.profileHigh}`),
   ],
 ).enableRLS();
+
+// Kody do przejęcia profilu bez konta (specyfikacja 12.32, 12.64). Kod widać tylko raz przy
+// generowaniu; w bazie jest wyłącznie jego skrót SHA-256. Jednorazowy, ważny 7 dni, nowy kod
+// unieważnia poprzedni.
+export const profileClaimCodes = pgTable(
+  "profile_claim_codes",
+  {
+    id: id(),
+    profileId: uuid("profile_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "restrict" }),
+    codeHash: text("code_hash").notNull(),
+    createdBy: uuid("created_by")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "restrict" }),
+    createdAt: createdAt(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    usedAt: timestamp("used_at", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  },
+  (t) => [uniqueIndex("profile_claim_codes_hash_key").on(t.codeHash)],
+).enableRLS();
+
+// Nieudane próby wpisania kodu (limit prób na adres, 12.64). Klucz to skrót adresu IP.
+export const claimAttempts = pgTable("claim_attempts", {
+  id: id(),
+  key: text("key").notNull(),
+  createdAt: createdAt(),
+}).enableRLS();

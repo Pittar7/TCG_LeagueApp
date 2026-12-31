@@ -1132,7 +1132,12 @@
     "linkedAccounts": "Linked accounts: {nicknames}",
     "unlink": "Unlink from: {nickname}",
     "unlinkSubmit": "Unlink accounts",
-    "unlinkHint": "After unlinking, the accounts can approve each other's items again. Adding them on one device again links them again."
+    "unlinkHint": "After unlinking, the accounts can approve each other's items again. Adding them on one device again links them again.",
+    "claimCode": "Profile takeover code",
+    "claimCodeHint": "The player signs up with this code and gets this profile with its full history: nickname, ID, entries, collection and boosters.",
+    "claimActive": "Code valid until {date}.",
+    "claimUsed": "Code used.",
+    "claimExpired": "Code expired or cancelled."
   },
   "Boosters": {
     "loading": "Loading boosters…",
@@ -1484,9 +1489,17 @@
       "email-rejected": "Supabase does not accept this e-mail address. Use a real address (test domains such as example.com are rejected).",
       "auth-provider-off": "E-mail sign-in is turned off in the Supabase settings. Let the app administrator know.",
       "link-required": "Confirm that the accounts will be linked.",
-      "device-full": "This device already has 5 accounts. Sign out of one to add another."
+      "device-full": "This device already has 5 accounts. Sign out of one to add another.",
+      "claim-invalid": "This code is invalid, expired or already used. Ask the organizer for a new one.",
+      "claim-too-many": "Too many failed attempts. Try again in an hour."
     },
-    "signInFirst": "Sign in to see this part of your account."
+    "signInFirst": "Sign in to see this part of your account.",
+    "claimHave": "I have a code from the organizer",
+    "claimCode": "Code from the organizer",
+    "claimHint": "8 characters, e.g. K7QM-9XTA. Letter case and the dash don't matter.",
+    "claimContinue": "Continue",
+    "claimPreview": "You are taking over the profile “{nickname}” prepared by the organizer, with its full history. The nickname stays; you can change it later in Account.",
+    "claimNewOnly": "The organizer's code works when creating a new account. Sign out or add another account in the account menu."
   },
   "AccountNav": {
     "label": "Account sections",
@@ -1609,5 +1622,19 @@
     "full": "This device already has 5 accounts. Sign out of one to add another.",
     "alreadySignedIn": "You are signed in as {nickname}.",
     "expired": "That account's session has expired. Sign in to it again."
+  },
+  "ClaimCode": {
+    "generate": "Generate code",
+    "regenerate": "Generate a new code",
+    "validUntil": "Valid until {date}, single use.",
+    "onlyOnce": "The code is shown only now. Show it to the player or send the link. A new code cancels this one.",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "qrLabel": "QR code for signing up and taking over the profile",
+    "errors": {
+      "access-denied": "You don't have permission to do this.",
+      "not-managed": "This profile already has an account or doesn't belong to your shop.",
+      "unexpected": "Something went wrong. Try again."
+    }
   }
 }

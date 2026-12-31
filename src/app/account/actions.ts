@@ -10,6 +10,8 @@ import { redirect } from "next/navigation";
 
 import { APP_TERMS_VERSION } from "@/config/legal";
 import { getDb } from "@/db";
+import { attemptKey } from "@/server/accounts/attempt-key";
+import { ClaimError, claimProfile, findClaimable } from "@/server/accounts/claim";
 import { AccountError, createAccountProfile, nicknameTaken } from "@/server/accounts/service";
 import { cleanEmail, passwordOk, safeNext } from "@/server/accounts/rules";
 import { TEST_ACCOUNT_COOKIE, profileForAuthUser } from "@/server/auth/current-user";
@@ -96,20 +98,33 @@ export async function registerAction(
   _s: AuthFormState,
   formData: FormData,
 ): Promise<AuthFormState> {
-  const nickname = cleanNickname(text(formData, "nickname"));
+  // Z kodem od organizatora konto przejmuje przygotowany profil (12.64), więc nicku nie podaje
+  const claim = text(formData, "claimCode").trim();
+  const nickname = claim ? "" : (cleanNickname(text(formData, "nickname")) ?? "");
   const email = cleanEmail(text(formData, "email"));
   const password = text(formData, "password");
-  if (!nickname) return { status: "failed", code: "nickname-length" };
+  if (!claim && !nickname) return { status: "failed", code: "nickname-length" };
   if (!email) return { status: "failed", code: "email-invalid" };
   if (!passwordOk(password)) return { status: "failed", code: "password-length" };
   if (text(formData, "terms") !== "on") return { status: "failed", code: "terms-required" };
+  if (claim) {
+    // Kod sprawdzamy przed założeniem konta, żeby nie zostawiać kont bez profilu
+    try {
+      await findClaimable(getDb(), claim, await attemptKey());
+    } catch (error) {
+      if (error instanceof ClaimError) return { status: "failed", code: error.code };
+      throw error;
+    }
+  }
   const place = await placement(formData);
   if (!place.ok) return { status: "failed", code: place.code };
   const client = await authClient(place.slot);
   if (!client) return { status: "failed", code: "auth-disabled" };
   const db = getDb();
   // Nick sprawdzamy przed założeniem konta, żeby nie zostawiać kont bez profilu
-  if (await nicknameTaken(db, nickname)) return { status: "failed", code: "nickname-taken" };
+  if (!claim && (await nicknameTaken(db, nickname))) {
+    return { status: "failed", code: "nickname-taken" };
+  }
 
   const { data, error } = await client.auth.signUp({ email, password });
   if (error) return { status: "failed", code: supabaseError(error) };
@@ -119,13 +134,19 @@ export async function registerAction(
 
   let profileId: string;
   try {
-    profileId = await createAccountProfile(db, {
-      authUserId: data.user.id,
-      nickname,
-      termsVersion: APP_TERMS_VERSION,
-    });
+    profileId = claim
+      ? await claimProfile(db, {
+          code: claim,
+          authUserId: data.user.id,
+          termsVersion: APP_TERMS_VERSION,
+        })
+      : await createAccountProfile(db, {
+          authUserId: data.user.id,
+          nickname,
+          termsVersion: APP_TERMS_VERSION,
+        });
   } catch (profileError) {
-    if (profileError instanceof AccountError) {
+    if (profileError instanceof AccountError || profileError instanceof ClaimError) {
       // Konto Supabase zostaje; po zalogowaniu Konto poprosi o nick jeszcze raz
       await client.auth.signOut({ scope: "local" });
       return { status: "failed", code: profileError.code };

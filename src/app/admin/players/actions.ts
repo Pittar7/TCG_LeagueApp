@@ -17,6 +17,7 @@ import {
   playerShopGames,
 } from "@/server/accounts/settings";
 import { can, warsawToday } from "@/server/auth/permissions";
+import { ClaimError, createClaimCode } from "@/server/accounts/claim";
 import { LinkError, ownershipConflict, revokeLink } from "@/server/accounts/links";
 import { getCurrentUser } from "@/server/auth/current-user";
 
@@ -194,5 +195,25 @@ export async function revokeLinkAction(
     return { status: "done" };
   } catch (error) {
     return fail(error);
+  }
+}
+
+export type ClaimCodeFormState =
+  null | { status: "done"; code: string; expiresAt: string } | { status: "failed"; code: string };
+
+/** Kod do przejęcia profilu bez konta (12.64). Kod wraca tylko w tej odpowiedzi. */
+export async function claimCodeAction(
+  _s: ClaimCodeFormState,
+  formData: FormData,
+): Promise<ClaimCodeFormState> {
+  try {
+    const { profileId, actorId } = await forManagedProfile(formData);
+    const { code, expiresAt } = await createClaimCode(getDb(), { profileId, actorId });
+    refresh();
+    return { status: "done", code, expiresAt: expiresAt.toISOString() };
+  } catch (error) {
+    if (error instanceof ClaimError) return { status: "failed", code: error.code };
+    const state = fail(error);
+    return state?.status === "failed" ? state : { status: "failed", code: "unexpected" };
   }
 }
