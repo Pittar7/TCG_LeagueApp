@@ -80,6 +80,8 @@ This app replaces that with one place where:
   appearance saved to the account, password change and sign-out on all devices.
 - Account switcher: up to 5 accounts on one device; accounts added together are linked as one
   person and can't approve each other's entries or boosters.
+- Profile takeover: a player prepared by the shop signs up with a one-time code from the organizer
+  and gets that profile with its full history.
 - Witness QR code: a sent booster shows a QR code (and a short code) that the witness scans to open it.
   The new-booster form is saved on the phone as you type, so a lost connection loses nothing.
 - Echoes of Astra rules built into the app: card colors and types, special stat values,
@@ -196,6 +198,8 @@ Aplikacja zastępuje to jednym miejscem, w którym:
   wygląd zapisany przy koncie, zmiana hasła i wylogowanie ze wszystkich urządzeń.
 - Przełącznik kont: do 5 kont na jednym urządzeniu; konta dodane razem są powiązane jako jedna
   osoba i nie zatwierdzają nawzajem swoich zgłoszeń ani boosterów.
+- Przejęcie profilu: gracz przygotowany przez sklep zakłada konto z jednorazowym kodem od organizatora
+  i dostaje ten profil z całą historią.
 - Kod QR dla świadka: wysłany booster pokazuje kod QR (i krótki kod), który świadek skanuje, żeby go otworzyć.
   Formularz nowego boostera zapisuje się w telefonie na bieżąco, więc utrata zasięgu niczego nie kasuje.
 - Zasady Echoes of Astra wbudowane w aplikację: kolory i typy kart, specjalne wartości statystyk,

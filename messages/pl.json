@@ -1132,7 +1132,12 @@
     "linkedAccounts": "Konta powiązane: {nicknames}",
     "unlink": "Rozłącz z: {nickname}",
     "unlinkSubmit": "Rozłącz konta",
-    "unlinkHint": "Po rozłączeniu konta mogą znowu zatwierdzać swoje sprawy nawzajem. Ponowne dodanie na jednym urządzeniu połączy je znowu."
+    "unlinkHint": "Po rozłączeniu konta mogą znowu zatwierdzać swoje sprawy nawzajem. Ponowne dodanie na jednym urządzeniu połączy je znowu.",
+    "claimCode": "Kod do przejęcia profilu",
+    "claimCodeHint": "Gracz zakłada konto z tym kodem i dostaje ten profil z całą historią: nick, ID, zgłoszenia, kolekcję i boostery.",
+    "claimActive": "Kod ważny do {date}.",
+    "claimUsed": "Kod wykorzystany.",
+    "claimExpired": "Kod wygasł albo został unieważniony."
   },
   "Boosters": {
     "loading": "Wczytuję boostery…",
@@ -1484,9 +1489,17 @@
       "email-rejected": "Supabase nie przyjmuje tego adresu e-mail. Użyj prawdziwego adresu (adresy w domenach testowych, np. example.com, są odrzucane).",
       "auth-provider-off": "Logowanie e-mailem jest wyłączone w ustawieniach Supabase. Daj znać administratorowi aplikacji.",
       "link-required": "Zaznacz zgodę na powiązanie kont.",
-      "device-full": "Na tym urządzeniu jest już 5 kont. Wyloguj jedno, żeby dodać kolejne."
+      "device-full": "Na tym urządzeniu jest już 5 kont. Wyloguj jedno, żeby dodać kolejne.",
+      "claim-invalid": "Ten kod jest nieprawidłowy, wygasł albo został już wykorzystany. Poproś organizatora o nowy.",
+      "claim-too-many": "Za dużo nieudanych prób. Spróbuj ponownie za godzinę."
     },
-    "signInFirst": "Zaloguj się, żeby zobaczyć tę część konta."
+    "signInFirst": "Zaloguj się, żeby zobaczyć tę część konta.",
+    "claimHave": "Mam kod od organizatora",
+    "claimCode": "Kod od organizatora",
+    "claimHint": "8 znaków, np. K7QM-9XTA. Wielkość liter i myślnik nie mają znaczenia.",
+    "claimContinue": "Dalej",
+    "claimPreview": "Przejmujesz profil „{nickname}” przygotowany przez organizatora, z całą historią. Nick zostaje; zmienisz go potem w Koncie.",
+    "claimNewOnly": "Kod od organizatora działa przy zakładaniu nowego konta. Wyloguj się albo dodaj kolejne konto w menu konta."
   },
   "AccountNav": {
     "label": "Podzakładki konta",
@@ -1609,5 +1622,19 @@
     "full": "Na tym urządzeniu jest już 5 kont. Wyloguj jedno, żeby dodać kolejne.",
     "alreadySignedIn": "Jesteś zalogowany jako {nickname}.",
     "expired": "Sesja tamtego konta wygasła. Zaloguj się na nie ponownie."
+  },
+  "ClaimCode": {
+    "generate": "Wygeneruj kod",
+    "regenerate": "Wygeneruj nowy kod",
+    "validUntil": "Kod ważny do {date}, jednorazowy.",
+    "onlyOnce": "Kod widać tylko teraz. Pokaż go graczowi albo wyślij link. Nowy kod unieważnia ten.",
+    "copy": "Kopiuj link",
+    "copied": "Skopiowano link",
+    "qrLabel": "Kod QR do rejestracji z przejęciem profilu",
+    "errors": {
+      "access-denied": "Nie masz do tego uprawnień.",
+      "not-managed": "Ten profil ma już konto albo nie należy do Twojego sklepu.",
+      "unexpected": "Coś poszło nie tak. Spróbuj jeszcze raz."
+    }
   }
 }

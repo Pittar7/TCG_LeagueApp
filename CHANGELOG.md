@@ -118,6 +118,9 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 - Przełącznik kont jak w Google: do 5 kont na jednym urządzeniu, każde z własną sesją w ciasteczkach HttpOnly. Menu konta w nagłówku (na telefonie inicjał, na komputerze inicjał i nick): przełączanie bez hasła, „Dodaj kolejne konto”, „Wyloguj to konto”, „Wyloguj wszystkie konta na tym urządzeniu”. Gość widzi w nagłówku „Zaloguj”.
 - Konta powiązane: „Dodaj kolejne konto” (po zaznaczeniu zgody) wiąże konta jednej osoby. Zasada „nie zatwierdzasz sam siebie” obejmuje konta powiązane we wszystkich decyzjach (świadek, admin ponad limit, poprawki, zgłoszenia i talie, dodatkowe boostery, boostery admina, Panel → Gracze), a listy spraw do załatwienia ich nie pokazują. Konto → Profil pokazuje konta powiązane; Panel → Gracze pokazuje je tylko adminowi głównemu, który może je rozłączyć z powodem (nie własne).
 - Migracja `0017_account-links`.
+- Przejęcie profilu bez konta kodem od organizatora: w Panelu → Gracze admin główny albo organizator sklepu generuje jednorazowy kod (8 znaków, ważny 7 dni, nowy unieważnia poprzedni), widoczny tylko raz, z linkiem i kodem QR. Gracz zakłada konto z kodem (`/register?code=…` albo „Mam kod od organizatora”) i dostaje przygotowany profil z całą historią. W bazie jest tylko skrót kodu; limit 10 nieudanych prób na godzinę z jednego adresu.
+- Kod QR jako wspólny komponent (`QrSvg`), używany też przy boosterach.
+- Migracja `0018_profile-claim`.
 
 ### Zmienione
 

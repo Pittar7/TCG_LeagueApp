@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { AdminForm } from "@/components/AdminForm/AdminForm";
 import f from "@/components/AdminForm/AdminForm.module.css";
@@ -37,6 +37,8 @@ import {
 } from "./actions";
 import { getCurrentUser } from "@/server/auth/current-user";
 import { linksFor, samePersonIds, type LinkedAccount } from "@/server/accounts/links";
+import { claimCodeStates, type ClaimCodeState } from "@/server/accounts/claim";
+import { ClaimCodePanel } from "@/components/ClaimCode/ClaimCodePanel";
 import styles from "./page.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -92,6 +94,22 @@ async function PlayersContent({ searchParams }: Pick<PageProps<"/admin/players">
     db,
     players.flatMap((p) => p.entries.map((e) => e.id)),
   );
+  // Stan kodów do przejęcia profilu (12.64)
+  const claims = await claimCodeStates(
+    db,
+    players.filter((p) => p.noAccount).map((p) => p.id),
+  );
+  const format = await getFormatter();
+  const claimStatus = (state: ClaimCodeState | undefined) => {
+    if (!state) return null;
+    const date = format.dateTime(state.expiresAt, {
+      day: "numeric",
+      month: "long",
+      timeZone: "Europe/Warsaw",
+    });
+    if (state.active) return t("claimActive", { date });
+    return state.usedAt ? t("claimUsed") : t("claimExpired");
+  };
   // Konta powiązane widzi tylko admin główny (12.63)
   const links = seesLinks
     ? await linksFor(
@@ -338,6 +356,11 @@ async function PlayersContent({ searchParams }: Pick<PageProps<"/admin/players">
 
                 {canManage && (
                   <div className={styles.actions}>
+                    <details className={styles.action}>
+                      <summary className={styles.actionSummary}>{t("claimCode")}</summary>
+                      <p className={styles.muted}>{t("claimCodeHint")}</p>
+                      <ClaimCodePanel profileId={p.id} status={claimStatus(claims.get(p.id))} />
+                    </details>
                     <details className={styles.action}>
                       <summary className={styles.actionSummary}>{t("addToSeason")}</summary>
                       {addOptions.length === 0 ? (

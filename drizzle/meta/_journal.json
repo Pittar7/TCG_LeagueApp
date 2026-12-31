@@ -127,6 +127,13 @@
       "when": 1798713311301,
       "tag": "0017_account-links",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798714330126,
+      "tag": "0018_profile-claim",
+      "breakpoints": true
     }
   ]
 }
