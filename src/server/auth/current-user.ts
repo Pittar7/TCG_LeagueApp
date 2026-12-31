@@ -1,9 +1,8 @@
-// Kim jest użytkownik. Jedyne miejsce, które to ustala.
+// Kim jest użytkownik. Jedyne miejsce, które to ustala (ADR 0010).
 //
-// Do kroku 5 (prawdziwe konta) działa tylko przełącznik kont testowych:
-// - w trybie deweloperskim wybrany profil testowy jest zapisany w ciasteczku,
-// - w buildzie produkcyjnym użytkownik jest zawsze gościem (null).
-// W kroku 5 zmieni się tylko środek getCurrentUser(): profil z sesji Supabase.
+// 1. Tryb deweloperski: wybrany w pasku „Tryb testowy” profil testowy (ciasteczko) ma pierwszeństwo.
+// 2. Sesja Supabase Auth (e-mail i hasło): profil z profiles.auth_user_id.
+// 3. Inaczej gość (null). W buildzie produkcyjnym działa wyłącznie punkt 2.
 
 import "server-only";
 
@@ -15,6 +14,7 @@ import { cache } from "react";
 import { getDb } from "@/db";
 import { profiles, roleGrants } from "@/db/schema";
 import { activeGrants, warsawToday, type CurrentUser, type Role } from "./permissions";
+import { authUser } from "./supabase";
 
 export const TEST_ACCOUNT_COOKIE = "test_profile";
 
@@ -59,12 +59,33 @@ export async function loadUser(profileId: string): Promise<CurrentUser | null> {
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   // Użytkownik jest znany dopiero przy żądaniu: nic z tego nie trafia do wersji prerenderowanej.
   await connection();
-  if (!testAccountsEnabled()) return null;
-  const profileId = (await cookies()).get(TEST_ACCOUNT_COOKIE)?.value;
-  if (!profileId || !UUID.test(profileId)) return null;
-  const user = await loadUser(profileId);
-  // Przełącznik działa wyłącznie na profilach testowych.
-  return user?.isTestAccount ? user : null;
+  if (testAccountsEnabled()) {
+    const profileId = (await cookies()).get(TEST_ACCOUNT_COOKIE)?.value;
+    if (profileId && UUID.test(profileId)) {
+      const user = await loadUser(profileId);
+      // Przełącznik działa wyłącznie na profilach testowych.
+      if (user?.isTestAccount) return user;
+    }
+  }
+  const auth = await authUser();
+  if (!auth) return null;
+  const profileId = await profileForAuthUser(auth.id);
+  return profileId ? loadUser(profileId) : null;
+});
+
+/** Profil przypisany do konta Supabase albo null (konto bez profilu: rejestracja niedokończona). */
+export async function profileForAuthUser(authUserId: string): Promise<string | null> {
+  const [row] = await getDb()
+    .select({ id: profiles.id })
+    .from(profiles)
+    .where(eq(profiles.authUserId, authUserId));
+  return row?.id ?? null;
+}
+
+/** Zalogowane konto Supabase (e-mail), także gdy nie ma jeszcze profilu. */
+export const getAuthAccount = cache(async () => {
+  await connection();
+  return authUser();
 });
 
 export type TestAccount = { id: string; nickname: string; roles: Role[] };

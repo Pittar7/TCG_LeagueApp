@@ -3,7 +3,7 @@ import { getCurrentUser, testAccountsEnabled } from "@/server/auth/current-user"
 import { activeGrants, warsawToday } from "@/server/auth/permissions";
 import styles from "./AccountStatus.module.css";
 
-/** Kim jesteś i jakie masz role. Do kroku 5 pokazuje konto testowe albo gościa. Musi być w Suspense. */
+/** Kim jesteś i jakie masz role (konto, konto testowe w trybie deweloperskim albo gość). Musi być w Suspense. */
 export async function AccountStatus() {
   const t = await getTranslations("AccountStatus");
   const roles = await getTranslations("TestAccounts.roles");
@@ -16,7 +16,7 @@ export async function AccountStatus() {
         <h2 id="account-status" className={styles.title}>
           {t("guestTitle")}
         </h2>
-        <p>{testAccountsEnabled() ? t("guestTest") : t("guestLater")}</p>
+        <p>{testAccountsEnabled() ? t("guestTest") : t("guestSignIn")}</p>
       </section>
     );
   }

@@ -117,12 +117,12 @@
     "terms": {
       "title": "Regulamin",
       "lead": "Zasady korzystania z aplikacji.",
-      "pending": "Dokument jest w przygotowaniu."
+      "version": "Wersja z {version}."
     },
     "privacy": {
       "title": "Polityka prywatności",
       "lead": "Jakie dane zbieramy, po co i jak długo je przechowujemy.",
-      "pending": "Dokument jest w przygotowaniu."
+      "version": "Wersja z {version}."
     }
   },
   "Games": {
@@ -459,7 +459,8 @@
     "guestLater": "Logowanie pojawi się w kolejnej wersji aplikacji.",
     "testAccount": "Konto testowe (tylko tryb deweloperski)",
     "noRoles": "Brak ról admina.",
-    "until": "do {date}"
+    "until": "do {date}",
+    "guestSignIn": "Zaloguj się albo załóż konto, żeby dołączyć do ligi i prowadzić kolekcję."
   },
   "Starters": {
     "title": "Talie startowe",
@@ -1415,6 +1416,49 @@
       "pending-request": "Masz już prośbę, która czeka na decyzję.",
       "wrong-state": "Ta sprawa została już rozpatrzona. Odśwież stronę.",
       "own-booster": "Nie możesz decydować we własnej sprawie."
+    }
+  },
+  "Auth": {
+    "loginTitle": "Logowanie",
+    "loginSubmit": "Zaloguj się",
+    "registerTitle": "Załóż konto",
+    "registerLead": "Jedno konto do wszystkich lig i sklepów. Do ligi dołączasz potem zgłoszeniem.",
+    "registerSubmit": "Załóż konto",
+    "email": "E-mail",
+    "password": "Hasło",
+    "nickname": "Nick",
+    "nicknameHint": "Widoczny dla innych graczy, wspólny dla wszystkich gier.",
+    "passwordHint": "Co najmniej {min} znaków.",
+    "termsAccept": "Akceptuję <terms>regulamin</terms> i <privacy>politykę prywatności</privacy>.",
+    "noAccount": "Nie masz konta?",
+    "registerLink": "Załóż konto",
+    "haveAccount": "Masz już konto?",
+    "loginLink": "Zaloguj się",
+    "forgotLater": "Reset hasła e-mailem dojdzie wkrótce. Do tego czasu w razie problemów napisz do organizatora.",
+    "logout": "Wyloguj",
+    "signedInAs": "Zalogowano jako {email}",
+    "authDisabled": "Logowanie nie jest jeszcze skonfigurowane na tym serwerze.",
+    "completeTitle": "Dokończ rejestrację",
+    "completeLead": "Konto {email} nie ma jeszcze profilu. Wybierz nick, żeby korzystać z aplikacji.",
+    "completeSubmit": "Zapisz",
+    "done": "Gotowe.",
+    "errors": {
+      "auth-disabled": "Logowanie nie jest jeszcze skonfigurowane na tym serwerze.",
+      "auth-unexpected": "Logowanie się nie udało. Spróbuj jeszcze raz za chwilę.",
+      "unexpected": "Coś poszło nie tak. Spróbuj jeszcze raz.",
+      "access-denied": "Nie masz do tego uprawnień.",
+      "nickname-length": "Nick musi mieć od 2 do 32 znaków.",
+      "nickname-taken": "Ten nick jest już zajęty.",
+      "email-invalid": "Podaj poprawny adres e-mail.",
+      "email-taken": "Na ten adres jest już konto. Zaloguj się.",
+      "password-length": "Hasło musi mieć od 8 do 72 znaków.",
+      "password-weak": "To hasło jest za słabe. Wybierz dłuższe albo mniej popularne.",
+      "terms-required": "Zaakceptuj regulamin i politykę prywatności.",
+      "invalid-credentials": "Nieprawidłowy e-mail albo hasło.",
+      "email-not-confirmed": "Adres e-mail nie jest jeszcze potwierdzony.",
+      "email-confirmation-on": "Konto założone, ale serwer wymaga potwierdzenia e-maila, którego jeszcze nie obsługujemy. Daj znać administratorowi aplikacji.",
+      "rate-limit": "Za dużo prób. Odczekaj chwilę i spróbuj ponownie.",
+      "already-has-profile": "To konto ma już profil. Odśwież stronę."
     }
   }
 }

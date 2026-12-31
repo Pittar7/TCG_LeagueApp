@@ -74,6 +74,8 @@ This app replaces that with one place where:
 - Booster fixes and extra boosters: a player reports a mistake in a confirmed booster with the corrected
   list (an admin compares it with the photo and approves or rejects it), admins can fix a list directly,
   and players can ask for extra boosters, which the main admin or an organiser approves or grants by hand.
+- Accounts: sign-up with a nickname, e-mail and password (Supabase Auth) and acceptance of the app terms,
+  sign-in and sign-out. The session lives only in server-set HttpOnly cookies.
 - Witness QR code: a sent booster shows a QR code (and a short code) that the witness scans to open it.
   The new-booster form is saved on the phone as you type, so a lost connection loses nothing.
 - Echoes of Astra rules built into the app: card colors and types, special stat values,
@@ -184,6 +186,8 @@ Aplikacja zastępuje to jednym miejscem, w którym:
 - Poprawki boosterów i dodatkowe boostery: gracz zgłasza pomyłkę w potwierdzonym boosterze z poprawioną
   listą (admin porównuje ją ze zdjęciem i zatwierdza albo odrzuca), admin może poprawić listę od razu,
   a gracz może poprosić o dodatkowe boostery, które admin główny albo organizator zatwierdza lub przyznaje sam.
+- Konta: rejestracja z nickiem, e-mailem i hasłem (Supabase Auth) oraz akceptacją regulaminu aplikacji,
+  logowanie i wylogowanie. Sesja jest tylko w ciasteczkach HttpOnly ustawianych przez serwer.
 - Kod QR dla świadka: wysłany booster pokazuje kod QR (i krótki kod), który świadek skanuje, żeby go otworzyć.
   Formularz nowego boostera zapisuje się w telefonie na bieżąco, więc utrata zasięgu niczego nie kasuje.
 - Zasady Echoes of Astra wbudowane w aplikację: kolory i typy kart, specjalne wartości statystyk,
