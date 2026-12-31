@@ -25,7 +25,8 @@ export type PlayerErrorCode =
   | "nickname-taken"
   | "official-id-required"
   | "official-id-taken"
-  | "not-managed";
+  | "not-managed"
+  | "own-profile";
 
 export class PlayerError extends Error {
   constructor(readonly code: PlayerErrorCode) {
@@ -59,6 +60,8 @@ export type PlayerListEntry = {
   seasonStatus: SeasonStatus;
   leagueName: string;
   shopId: string;
+  gameId: string;
+  gameName: string;
   level: EntryLevel;
   status: EntryStatus;
   starterName: string | null;
@@ -70,6 +73,8 @@ export type PlayerListItem = {
   nickname: string;
   noAccount: boolean;
   managedByShopId: string | null;
+  /** Admin wymusił zmianę nicku, gracz jeszcze jej nie zrobił (10.6). */
+  nicknameChangeRequired: boolean;
   officialIds: {
     gameId: string;
     gameName: string;
@@ -96,6 +101,8 @@ export async function listPlayers(db: Db, shopIds: "all" | string[]): Promise<Pl
       seasonStatus: seasons.status,
       leagueName: leagues.name,
       shopId: leagues.shopId,
+      gameId: games.id,
+      gameName: games.name,
       level: seasonEntries.level,
       status: seasonEntries.status,
       starterName: starters.name,
@@ -104,6 +111,7 @@ export async function listPlayers(db: Db, shopIds: "all" | string[]): Promise<Pl
     .from(seasonEntries)
     .innerJoin(seasons, eq(seasons.id, seasonEntries.seasonId))
     .innerJoin(leagues, eq(leagues.id, seasons.leagueId))
+    .innerJoin(games, eq(games.id, leagues.gameId))
     .leftJoin(starters, eq(starters.id, seasonEntries.starterId))
     .where(shopFilter)
     .orderBy(asc(seasonEntries.createdAt));
@@ -121,6 +129,7 @@ export async function listPlayers(db: Db, shopIds: "all" | string[]): Promise<Pl
       nickname: profiles.nickname,
       authUserId: profiles.authUserId,
       managedByShopId: profiles.managedByShopId,
+      nicknameChangeRequired: profiles.nicknameChangeRequired,
     })
     .from(profiles)
     .where(
@@ -160,6 +169,7 @@ export async function listPlayers(db: Db, shopIds: "all" | string[]): Promise<Pl
     nickname: p.nickname,
     noAccount: p.managedByShopId !== null && p.authUserId === null,
     managedByShopId: p.managedByShopId,
+    nicknameChangeRequired: p.nicknameChangeRequired,
     officialIds: officialRows
       .filter((o) => o.profileId === p.id)
       .map(({ gameId, gameName, officialId, officialNick }) => ({
@@ -177,6 +187,8 @@ export async function listPlayers(db: Db, shopIds: "all" | string[]): Promise<Pl
         seasonStatus: e.seasonStatus,
         leagueName: e.leagueName,
         shopId: e.shopId,
+        gameId: e.gameId,
+        gameName: e.gameName,
         level: e.level,
         status: e.status,
         starterName: e.starterName,

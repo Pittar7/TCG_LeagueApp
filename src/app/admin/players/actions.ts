@@ -10,6 +10,14 @@ import { getDb } from "@/db";
 import { AdminAccessError, requirePermission } from "@/server/admin-access";
 import { EntryError, addEntryByAdmin } from "@/server/entries/service";
 import { PlayerError, createPlayer, managedShop, updatePlayer } from "@/server/players/service";
+import {
+  SettingsError,
+  adminRequireNicknameChange,
+  adminSetGameIds,
+  playerShopGames,
+} from "@/server/accounts/settings";
+import { can, warsawToday } from "@/server/auth/permissions";
+import { getCurrentUser } from "@/server/auth/current-user";
 
 const text = (formData: FormData, key: string) => {
   const value = formData.get(key);
@@ -18,7 +26,11 @@ const text = (formData: FormData, key: string) => {
 
 function fail(error: unknown): AdminFormState {
   if (error instanceof AdminAccessError) return { status: "failed", code: "access-denied" };
-  if (error instanceof PlayerError || error instanceof EntryError) {
+  if (
+    error instanceof PlayerError ||
+    error instanceof EntryError ||
+    error instanceof SettingsError
+  ) {
     return { status: "failed", code: error.code };
   }
   console.error(error);
@@ -93,6 +105,67 @@ export async function addToSeasonAction(
       profileId,
       starterId: text(formData, "starterId"),
       officialId: text(formData, "officialId"),
+      actorId,
+    });
+    refresh();
+    return { status: "done" };
+  } catch (error) {
+    return fail(error);
+  }
+}
+
+/**
+ * Gracz z kontem: admin główny albo organizator sklepu, w którego lidze gracz ma zgłoszenie
+ * (opcjonalnie w lidze danej gry). Nikt nie poprawia w ten sposób samego siebie.
+ */
+async function forAccountPlayer(profileId: string, gameId?: string) {
+  const user = await getCurrentUser();
+  if (!user) throw new AdminAccessError();
+  if (user.profileId === profileId) throw new PlayerError("own-profile");
+  const places = (await playerShopGames(getDb(), profileId)).filter(
+    (p) => !gameId || p.gameId === gameId,
+  );
+  const today = warsawToday();
+  if (!places.some((p) => can(user, "players.manage", today, { shopId: p.shopId }))) {
+    throw new AdminAccessError();
+  }
+  return user.profileId;
+}
+
+export async function adminGameIdsAction(
+  _s: AdminFormState,
+  formData: FormData,
+): Promise<AdminFormState> {
+  try {
+    const profileId = text(formData, "profileId");
+    const gameId = text(formData, "gameId");
+    const actorId = await forAccountPlayer(profileId, gameId);
+    await adminSetGameIds(getDb(), {
+      profileId,
+      gameId,
+      officialId: text(formData, "officialId"),
+      officialNick: text(formData, "officialNick"),
+      reason: text(formData, "reason"),
+      actorId,
+    });
+    refresh();
+    return { status: "done" };
+  } catch (error) {
+    return fail(error);
+  }
+}
+
+export async function adminNicknameAction(
+  _s: AdminFormState,
+  formData: FormData,
+): Promise<AdminFormState> {
+  try {
+    const profileId = text(formData, "profileId");
+    const actorId = await forAccountPlayer(profileId);
+    await adminRequireNicknameChange(getDb(), {
+      profileId,
+      required: text(formData, "required") === "true",
+      reason: text(formData, "reason"),
       actorId,
     });
     refresh();

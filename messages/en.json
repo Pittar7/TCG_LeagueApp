@@ -80,7 +80,7 @@
     },
     "account": {
       "title": "Account",
-      "lead": "Profile, appearance and privacy."
+      "lead": "Profile, your games, app appearance and account security."
     },
     "admin": {
       "title": "Admin",
@@ -717,7 +717,8 @@
       "note-required": "Write a comment (at least 3 characters).",
       "sign-in": "Choose an account first.",
       "access-denied": "You don't have permission for this decision.",
-      "unexpected": "Something went wrong. Details are in the terminal."
+      "unexpected": "Something went wrong. Details are in the terminal.",
+      "official-id-locked": "You can change your official app ID once per season of this game. Keep the current one or contact the organizer."
     }
   },
   "EntriesAdmin": {
@@ -1111,9 +1112,19 @@
       "already-entered": "This player is already in this season.",
       "invalid-starter": "This deck isn't available in this season.",
       "starter-required": "Pick a starter deck.",
-      "own-entry": "You can't add yourself."
+      "own-entry": "You can't add yourself.",
+      "own-profile": "You can't fix your own details in the Panel. Use the Account tab.",
+      "reason-required": "Give a reason (at least 3 characters)."
     },
-    "addBooster": "Add booster"
+    "addBooster": "Add booster",
+    "fixOfficialId": "Fix official app details: {game}",
+    "fixOfficialIdHint": "An admin fix does not use up the player's limit. The reason goes to the log.",
+    "reason": "Reason",
+    "requireNickname": "Require a nickname change",
+    "requireNicknameSubmit": "Require a nickname change",
+    "nicknameRequiredOn": "Nickname change required (waiting for the player)",
+    "cancelNicknameRequire": "Cancel the requirement",
+    "requireNicknameHint": "The player sees a bar asking for a new nickname. You don't change it for them."
   },
   "Boosters": {
     "loading": "Loading boosters…",
@@ -1461,6 +1472,110 @@
       "already-has-profile": "This account already has a profile. Refresh the page.",
       "email-rejected": "Supabase does not accept this e-mail address. Use a real address (test domains such as example.com are rejected).",
       "auth-provider-off": "E-mail sign-in is turned off in the Supabase settings. Let the app administrator know."
+    },
+    "signInFirst": "Sign in to see this part of your account."
+  },
+  "AccountNav": {
+    "label": "Account sections",
+    "profile": "Profile",
+    "games": "My games",
+    "appearance": "Appearance",
+    "security": "Security"
+  },
+  "AccountProfile": {
+    "title": "Nickname",
+    "nickname": "Nickname in the app",
+    "save": "Change nickname",
+    "rule": "Everyone sees your nickname and it is shared by all games. While you play in an ongoing season, you can change it once per season.",
+    "required": "The organizer asked you to change your nickname. This change does not use up your limit.",
+    "locked": "You have already changed your nickname this season. You can change it again after this season ends: {seasons}.",
+    "bannerText": "The organizer asked you to change your nickname.",
+    "bannerLink": "Choose a new nickname",
+    "done": "Nickname changed.",
+    "errors": {
+      "access-denied": "You don't have permission to do this.",
+      "unexpected": "Something went wrong. Try again.",
+      "signed-out": "Sign in to change this.",
+      "not-found": "Not found.",
+      "nickname-length": "The nickname must be 2 to 32 characters long.",
+      "nickname-taken": "This nickname is already taken.",
+      "nickname-same": "This is your current nickname.",
+      "nickname-locked": "You can change your nickname once per season. Try again after the season ends."
+    }
+  },
+  "AccountGames": {
+    "lead": "Your ID and nickname from each game's official app. The league entry form uses them, and the organizer uses them to recognise you in results.",
+    "none": "There are no games in the app yet.",
+    "officialId": "ID from the official app",
+    "officialNick": "Nickname from the official app (optional)",
+    "save": "Save",
+    "ruleFirst": "Entering them for the first time has no limit.",
+    "ruleChange": "While you play in an ongoing season of this game, you can change them once per season. The organizer can fix mistakes.",
+    "locked": "You have already changed them this season. You can change them again after this season ends: {seasons}. If something is wrong, contact the organizer.",
+    "done": "Saved.",
+    "errors": {
+      "access-denied": "You don't have permission to do this.",
+      "unexpected": "Something went wrong. Try again.",
+      "signed-out": "Sign in to change this.",
+      "not-found": "Not found.",
+      "official-id-required": "Enter the ID from the official app (up to 40 characters).",
+      "official-id-taken": "Someone else already has this ID. Contact the organizer.",
+      "game-ids-locked": "You can change this game's details once per season. If something is wrong, contact the organizer."
+    }
+  },
+  "AccountAppearance": {
+    "lead": "Changes apply right away and are saved to your account, so you will see them on every device.",
+    "guestLead": "Changes apply right away and are saved only in this browser. After you sign in, they are saved to your account.",
+    "theme": "Theme",
+    "themes": {
+      "system": "Same as system",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "contrast": "High contrast",
+    "contrasts": {
+      "system": "Same as system",
+      "more": "On",
+      "normal": "Off"
+    },
+    "textSize": "Text size",
+    "backgrounds": "Season and player backgrounds",
+    "backgroundsHint": "Backgrounds are coming in a later version. Your choice will be remembered.",
+    "on": "On",
+    "off": "Off",
+    "saving": "Saving…",
+    "status": {
+      "saved": "Saved to your account.",
+      "local": "Saved in this browser.",
+      "failed": "Could not save to your account. The change works in this browser."
+    }
+  },
+  "AccountSecurity": {
+    "testAccount": "Test accounts have no password or sessions. Security applies to real accounts.",
+    "passwordTitle": "Change password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "repeatPassword": "Repeat new password",
+    "passwordHint": "8 to 72 characters.",
+    "passwordSave": "Change password",
+    "sessionsTitle": "Sessions",
+    "sessionsLead": "Signs you out on every device, including this one. Useful if you lose your phone or signed in on someone else's computer.",
+    "logoutEverywhere": "Sign out everywhere",
+    "done": "Password changed.",
+    "errors": {
+      "access-denied": "You don't have permission to do this.",
+      "unexpected": "Something went wrong. Try again.",
+      "signed-out": "Sign in to change this.",
+      "not-found": "Not found.",
+      "auth-disabled": "Sign-in is not configured on this server yet.",
+      "auth-unexpected": "Could not change the password. Try again in a moment.",
+      "password-length": "The new password must be 8 to 72 characters long.",
+      "password-mismatch": "The new passwords do not match.",
+      "password-same": "The new password must be different from the current one.",
+      "password-weak": "This password is too weak. Choose a longer or less common one.",
+      "current-wrong": "The current password is incorrect.",
+      "reauth-needed": "The server requires re-authentication, which we don't support yet. Let the app administrator know.",
+      "rate-limit": "Too many attempts. Wait a moment and try again."
     }
   }
 }

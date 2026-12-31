@@ -2,14 +2,16 @@
 
 import { useTranslations } from "next-intl";
 import { useSyncExternalStore } from "react";
+import { saveAppearanceAction } from "@/app/account/settings-actions";
+import { readLocalAppearance } from "@/lib/appearance";
 import styles from "./ThemeSwitcher.module.css";
 
 type Theme = "light" | "dark";
 
 /*
  * Wybrany motyw zapisujemy w przeglądarce (localStorage), a skrypt w layout.tsx
- * stosuje go przed pierwszym wyświetleniem strony. Po wprowadzeniu kont
- * ustawienie przejdzie do profilu gracza.
+ * stosuje go przed pierwszym wyświetleniem strony. Zalogowany ma zmianę zapisaną
+ * także przy koncie (persist), żeby działała na każdym urządzeniu (12.8).
  */
 
 function subscribe(onChange: () => void) {
@@ -44,7 +46,7 @@ function save(key: string, value: string) {
   }
 }
 
-export function ThemeSwitcher() {
+export function ThemeSwitcher({ persist = false }: { persist?: boolean }) {
   const t = useTranslations("ThemeSwitcher");
   const theme = useSyncExternalStore(subscribe, currentTheme, () => "light" as Theme);
   const contrast = useSyncExternalStore(subscribe, contrastIsOn, () => false);
@@ -53,12 +55,14 @@ export function ThemeSwitcher() {
     const next: Theme = theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
     save("theme", next);
+    if (persist) void saveAppearanceAction(readLocalAppearance()).catch(() => undefined);
   }
 
   function toggleContrast() {
     const next = contrast ? "normal" : "more";
     document.documentElement.dataset.contrast = next;
     save("contrast", next);
+    if (persist) void saveAppearanceAction(readLocalAppearance()).catch(() => undefined);
   }
 
   return (

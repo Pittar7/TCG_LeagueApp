@@ -17,6 +17,7 @@ import {
   starterCards,
   starters,
 } from "@/db/schema";
+import { SettingsError, writeOwnGameIds } from "@/server/accounts/settings";
 import type { Db } from "@/server/card-import/repository";
 import { availableStarters, type SeasonStatus } from "@/server/seasons/rules";
 import { getLeague, getSeason, startersForLeague, type LeagueInfo } from "@/server/seasons/service";
@@ -43,7 +44,8 @@ export type EntryErrorCode =
   | "wrong-state"
   | "note-required"
   | "starter-required"
-  | "not-managed";
+  | "not-managed"
+  | "official-id-locked";
 
 export class EntryError extends Error {
   constructor(readonly code: EntryErrorCode) {
@@ -245,13 +247,13 @@ export async function submitEntry(db: Db, input: SubmitEntryInput): Promise<stri
   try {
     return await db.transaction(async (tx) => {
       if (officialId) {
-        await tx
-          .insert(playerGameIds)
-          .values({ profileId: input.profileId, gameId: league.gameId, officialId, officialNick })
-          .onConflictDoUpdate({
-            target: [playerGameIds.profileId, playerGameIds.gameId],
-            set: { officialId, officialNick, updatedAt: new Date() },
-          });
+        // Ta sama zasada co w Koncie → Moje gry: zmiana ID raz na sezon gry (10.6)
+        await writeOwnGameIds(tx, {
+          profileId: input.profileId,
+          gameId: league.gameId,
+          officialId,
+          officialNick,
+        });
       }
       if (!terms.accepted && terms.version) {
         await tx
@@ -301,6 +303,9 @@ export async function submitEntry(db: Db, input: SubmitEntryInput): Promise<stri
     });
   } catch (error) {
     if (isUnique(error, "player_game_ids_official_key")) throw new EntryError("official-id-taken");
+    if (error instanceof SettingsError && error.code === "game-ids-locked") {
+      throw new EntryError("official-id-locked");
+    }
     throw error;
   }
 }

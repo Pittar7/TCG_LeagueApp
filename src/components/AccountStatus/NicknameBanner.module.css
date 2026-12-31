@@ -1,0 +1,12 @@
+/* Pasek na całą szerokość, tekst zawijany; ten sam układ na telefonie i komputerze */
+.banner {
+  padding: var(--space-3) var(--space-4);
+  border-block-end: var(--border-width) solid var(--color-warning);
+  background: var(--color-surface);
+  font-weight: 700;
+}
+
+.banner p {
+  width: min(100%, var(--content-max));
+  margin-inline: auto;
+}

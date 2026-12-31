@@ -107,6 +107,13 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 - Nowa zmienna `SUPABASE_PUBLISHABLE_KEY` (`.env.example`). ADR 0011.
 - `SUPABASE_URL` wpisany z dopiskiem `/rest/v1` (tak pokazuje go panel Supabase) albo z ukośnikiem na końcu działa tak samo jak sam adres projektu. Nieznany błąd logowania zapisuje kod w terminalu serwera, a adres odrzucony przez Supabase i wyłączone logowanie e-mailem mają własne komunikaty.
 - Migracja `0015_app-terms`.
+- Konto w czterech podzakładkach: Profil, Moje gry, Wygląd, Bezpieczeństwo.
+- Profil: zmiana nicku raz na sezon (gdy gracz jest w trwającym sezonie albo w sezonie z otwartymi zapisami). Zmiana wymuszona przez admina nie zużywa limitu, a do czasu zmiany gracz widzi pasek pod nagłówkiem.
+- Moje gry: ID i nick z oficjalnej aplikacji dla każdej gry. Pierwsze wpisanie bez limitu, potem raz na sezon tej gry. Ten sam limit działa w formularzu zgłoszenia do sezonu.
+- Wygląd: motyw, wysoki kontrast, rozmiar tekstu (100, 125, 150%) i przełącznik teł. Zalogowany ma ustawienia zapisane przy koncie, także zmiany z przełączników w nagłówku; na nowym urządzeniu wczytują się same.
+- Bezpieczeństwo: zmiana hasła (z obecnym hasłem) i wylogowanie ze wszystkich urządzeń.
+- Panel → Gracze: przy graczach z kontem poprawka ID i nicku z oficjalnej aplikacji oraz „Wymuś zmianę nicku”, z powodem w logu (admin główny i organizator w swoim sklepie).
+- Migracja `0016_account-settings`.
 
 ### Zmienione
 

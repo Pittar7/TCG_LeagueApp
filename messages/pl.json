@@ -80,7 +80,7 @@
     },
     "account": {
       "title": "Konto",
-      "lead": "Profil, wygląd aplikacji i prywatność."
+      "lead": "Profil, Twoje gry, wygląd aplikacji i bezpieczeństwo konta."
     },
     "admin": {
       "title": "Panel",
@@ -717,7 +717,8 @@
       "note-required": "Napisz komentarz (co najmniej 3 znaki).",
       "sign-in": "Najpierw wybierz konto.",
       "access-denied": "Nie masz uprawnień do tej decyzji.",
-      "unexpected": "Coś poszło nie tak. Szczegóły są w terminalu."
+      "unexpected": "Coś poszło nie tak. Szczegóły są w terminalu.",
+      "official-id-locked": "ID z oficjalnej aplikacji możesz zmienić raz na sezon tej gry. Zostaw obecne albo napisz do organizatora."
     }
   },
   "EntriesAdmin": {
@@ -1111,9 +1112,19 @@
       "already-entered": "Ten gracz jest już w tym sezonie.",
       "invalid-starter": "Ta talia nie jest dostępna w tym sezonie.",
       "starter-required": "Wybierz talię startową.",
-      "own-entry": "Nie możesz dodać samego siebie."
+      "own-entry": "Nie możesz dodać samego siebie.",
+      "own-profile": "Swoich danych nie poprawiasz w Panelu. Użyj zakładki Konto.",
+      "reason-required": "Podaj powód (co najmniej 3 znaki)."
     },
-    "addBooster": "Dodaj booster"
+    "addBooster": "Dodaj booster",
+    "fixOfficialId": "Popraw dane z oficjalnej aplikacji: {game}",
+    "fixOfficialIdHint": "Poprawka admina nie zużywa limitu gracza. Powód trafia do logu.",
+    "reason": "Powód",
+    "requireNickname": "Wymuś zmianę nicku",
+    "requireNicknameSubmit": "Wymuś zmianę nicku",
+    "nicknameRequiredOn": "Zmiana nicku wymuszona (czeka na gracza)",
+    "cancelNicknameRequire": "Odwołaj wymuszenie",
+    "requireNicknameHint": "Gracz zobaczy pasek z prośbą o nowy nick. Nicku nie zmieniasz za niego."
   },
   "Boosters": {
     "loading": "Wczytuję boostery…",
@@ -1461,6 +1472,110 @@
       "already-has-profile": "To konto ma już profil. Odśwież stronę.",
       "email-rejected": "Supabase nie przyjmuje tego adresu e-mail. Użyj prawdziwego adresu (adresy w domenach testowych, np. example.com, są odrzucane).",
       "auth-provider-off": "Logowanie e-mailem jest wyłączone w ustawieniach Supabase. Daj znać administratorowi aplikacji."
+    },
+    "signInFirst": "Zaloguj się, żeby zobaczyć tę część konta."
+  },
+  "AccountNav": {
+    "label": "Podzakładki konta",
+    "profile": "Profil",
+    "games": "Moje gry",
+    "appearance": "Wygląd",
+    "security": "Bezpieczeństwo"
+  },
+  "AccountProfile": {
+    "title": "Nick",
+    "nickname": "Nick w aplikacji",
+    "save": "Zmień nick",
+    "rule": "Nick widzą wszyscy, jest wspólny dla wszystkich gier. Gdy grasz w trwającym sezonie, możesz go zmienić raz na sezon.",
+    "required": "Organizator poprosił o zmianę nicku. Ta zmiana nie zużywa limitu.",
+    "locked": "W tym sezonie nick był już zmieniony. Kolejna zmiana będzie możliwa po zakończeniu sezonu: {seasons}.",
+    "bannerText": "Organizator poprosił o zmianę nicku.",
+    "bannerLink": "Wybierz nowy nick",
+    "done": "Nick zmieniony.",
+    "errors": {
+      "access-denied": "Nie masz do tego uprawnień.",
+      "unexpected": "Coś poszło nie tak. Spróbuj jeszcze raz.",
+      "signed-out": "Zaloguj się, żeby to zmienić.",
+      "not-found": "Nie znaleziono.",
+      "nickname-length": "Nick musi mieć od 2 do 32 znaków.",
+      "nickname-taken": "Ten nick jest już zajęty.",
+      "nickname-same": "To jest Twój obecny nick.",
+      "nickname-locked": "Nick możesz zmienić raz na sezon. Spróbuj po zakończeniu sezonu."
+    }
+  },
+  "AccountGames": {
+    "lead": "ID i nick z oficjalnej aplikacji każdej gry. Formularz zgłoszenia do ligi bierze je stąd, a organizator po nich rozpoznaje Cię w wynikach.",
+    "none": "W aplikacji nie ma jeszcze żadnej gry.",
+    "officialId": "ID z oficjalnej aplikacji",
+    "officialNick": "Nick z oficjalnej aplikacji (opcjonalnie)",
+    "save": "Zapisz",
+    "ruleFirst": "Pierwsze wpisanie nie ma limitu.",
+    "ruleChange": "Gdy grasz w trwającym sezonie tej gry, dane możesz zmienić raz na sezon. Pomyłkę poprawi organizator.",
+    "locked": "W tym sezonie dane były już zmienione. Kolejna zmiana będzie możliwa po zakończeniu sezonu: {seasons}. W razie pomyłki napisz do organizatora.",
+    "done": "Zapisano.",
+    "errors": {
+      "access-denied": "Nie masz do tego uprawnień.",
+      "unexpected": "Coś poszło nie tak. Spróbuj jeszcze raz.",
+      "signed-out": "Zaloguj się, żeby to zmienić.",
+      "not-found": "Nie znaleziono.",
+      "official-id-required": "Podaj ID z oficjalnej aplikacji (do 40 znaków).",
+      "official-id-taken": "To ID ma już ktoś inny. Napisz do organizatora.",
+      "game-ids-locked": "Dane tej gry możesz zmienić raz na sezon. W razie pomyłki napisz do organizatora."
+    }
+  },
+  "AccountAppearance": {
+    "lead": "Zmiany działają od razu i są zapisane przy koncie, więc zobaczysz je na każdym urządzeniu.",
+    "guestLead": "Zmiany działają od razu i są zapisane tylko w tej przeglądarce. Po zalogowaniu zapiszą się przy koncie.",
+    "theme": "Motyw",
+    "themes": {
+      "system": "Jak w systemie",
+      "light": "Jasny",
+      "dark": "Ciemny"
+    },
+    "contrast": "Wysoki kontrast",
+    "contrasts": {
+      "system": "Jak w systemie",
+      "more": "Włączony",
+      "normal": "Wyłączony"
+    },
+    "textSize": "Rozmiar tekstu",
+    "backgrounds": "Tła sezonu i gracza",
+    "backgroundsHint": "Tła dojdą w kolejnych wersjach. Ustawienie zostanie zapamiętane.",
+    "on": "Włączone",
+    "off": "Wyłączone",
+    "saving": "Zapisuję…",
+    "status": {
+      "saved": "Zapisano przy koncie.",
+      "local": "Zapisano w tej przeglądarce.",
+      "failed": "Nie udało się zapisać przy koncie. Zmiana działa w tej przeglądarce."
+    }
+  },
+  "AccountSecurity": {
+    "testAccount": "Konto testowe nie ma hasła ani sesji. Bezpieczeństwo dotyczy prawdziwych kont.",
+    "passwordTitle": "Zmiana hasła",
+    "currentPassword": "Obecne hasło",
+    "newPassword": "Nowe hasło",
+    "repeatPassword": "Powtórz nowe hasło",
+    "passwordHint": "Od 8 do 72 znaków.",
+    "passwordSave": "Zmień hasło",
+    "sessionsTitle": "Sesje",
+    "sessionsLead": "Wylogowuje na wszystkich urządzeniach, także na tym. Przydaje się po zgubieniu telefonu albo gdy konto zostało otwarte na cudzym komputerze.",
+    "logoutEverywhere": "Wyloguj ze wszystkich urządzeń",
+    "done": "Hasło zmienione.",
+    "errors": {
+      "access-denied": "Nie masz do tego uprawnień.",
+      "unexpected": "Coś poszło nie tak. Spróbuj jeszcze raz.",
+      "signed-out": "Zaloguj się, żeby to zmienić.",
+      "not-found": "Nie znaleziono.",
+      "auth-disabled": "Logowanie nie jest jeszcze skonfigurowane na tym serwerze.",
+      "auth-unexpected": "Nie udało się zmienić hasła. Spróbuj jeszcze raz za chwilę.",
+      "password-length": "Nowe hasło musi mieć od 8 do 72 znaków.",
+      "password-mismatch": "Nowe hasła nie są takie same.",
+      "password-same": "Nowe hasło musi być inne niż obecne.",
+      "password-weak": "To hasło jest za słabe. Wybierz dłuższe albo mniej popularne.",
+      "current-wrong": "Obecne hasło jest nieprawidłowe.",
+      "reauth-needed": "Serwer wymaga ponownego potwierdzenia tożsamości, którego jeszcze nie obsługujemy. Daj znać administratorowi aplikacji.",
+      "rate-limit": "Za dużo prób. Odczekaj chwilę i spróbuj ponownie."
     }
   }
 }

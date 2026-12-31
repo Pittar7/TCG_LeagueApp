@@ -1,0 +1,53 @@
+/*
+ * Podstrony Konta.
+ * Telefon: sekcje jedna pod drugą, pola na całą szerokość.
+ * Komputer: kolumna o ograniczonej szerokości; kafelki obok siebie od 64rem.
+ */
+.page {
+  display: grid;
+  gap: var(--space-5);
+  width: min(100%, 40rem);
+}
+
+.wide {
+  display: grid;
+  gap: var(--space-5);
+}
+
+@media (min-width: 64rem) {
+  .wide {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+.section {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.section h2 {
+  font-size: var(--text-lg);
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* Informacja o limicie zmian: zawsze z tekstem, kolor tylko jako dodatek */
+.lock {
+  padding: var(--space-2) var(--space-3);
+  border-inline-start: 0.25rem solid var(--color-warning);
+  background: var(--color-bg);
+  font-size: var(--text-sm);
+}
+
+.current {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
