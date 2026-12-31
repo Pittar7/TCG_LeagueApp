@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AppFooter } from "@/components/AppFooter/AppFooter";
+import { NicknameBanner } from "@/components/AccountStatus/NicknameBanner";
 import { AppHeader } from "@/components/AppHeader/AppHeader";
 import { NoScriptNotice } from "@/components/NoScriptNotice/NoScriptNotice";
 import { SkipLink } from "@/components/SkipLink/SkipLink";
@@ -35,7 +36,7 @@ const chakra = localFont({
 // Skrypt przed pierwszym wyświetleniem: oznacza, że działa JavaScript (data-js),
 // i stosuje zapisany wygląd. Elementy, które bez JavaScriptu nie działają (np. zwijanie filtrów),
 // są ukrywane dopiero przy data-js.
-const applyAppearance = `(function(){var d=document.documentElement;d.dataset.js="on";try{var s=localStorage;var t=s.getItem("theme");if(t==="light"||t==="dark")d.dataset.theme=t;var c=s.getItem("contrast");if(c==="more"||(c!=="normal"&&matchMedia("(prefers-contrast: more)").matches))d.dataset.contrast="more";var z=s.getItem("textSize");if(z==="125"||z==="150")d.dataset.textSize=z;}catch(e){}})()`;
+const applyAppearance = `(function(){var d=document.documentElement;d.dataset.js="on";try{var s=localStorage;var t=s.getItem("theme");if(t==="light"||t==="dark")d.dataset.theme=t;var c=s.getItem("contrast");if(c==="more"||(c!=="normal"&&matchMedia("(prefers-contrast: more)").matches))d.dataset.contrast="more";var z=s.getItem("textSize");if(z==="125"||z==="150")d.dataset.textSize=z;if(s.getItem("backgrounds")==="off")d.dataset.backgrounds="off";}catch(e){}})()`;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("App");
@@ -75,6 +76,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <TestAccountBar />
           </Suspense>
           <AppHeader />
+          {/* Pasek „Wybierz nowy nick”, gdy admin wymusił zmianę (10.6) */}
+          <Suspense>
+            <NicknameBanner />
+          </Suspense>
           {/* tabIndex -1: link „Przejdź do treści” przenosi tu fokus klawiatury */}
           <main id="main-content" tabIndex={-1} className={styles.main}>
             {children}

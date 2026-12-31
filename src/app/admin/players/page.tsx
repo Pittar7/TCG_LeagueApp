@@ -27,7 +27,14 @@ import {
 import { listGames, listShopsAdmin } from "@/server/structure/service";
 import { grantBoostersAction, revokeGrantAction } from "@/app/cards/boosters/extras-actions";
 import { activeGrants, type GrantView } from "@/server/boosters/extras";
-import { addToSeasonAction, createPlayerAction, updatePlayerAction } from "./actions";
+import {
+  addToSeasonAction,
+  adminGameIdsAction,
+  adminNicknameAction,
+  createPlayerAction,
+  updatePlayerAction,
+} from "./actions";
+import { getCurrentUser } from "@/server/auth/current-user";
 import styles from "./page.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -56,6 +63,7 @@ const one = (value: string | string[] | undefined) => (Array.isArray(value) ? va
 async function PlayersContent({ searchParams }: Pick<PageProps<"/admin/players">, "searchParams">) {
   const t = await getTranslations("PlayersAdmin");
   const shops = await allowedShops("players.manage");
+  const me = (await getCurrentUser())?.profileId;
   const enterShops = await allowedShops("boosters.enter");
   const grantShops = await allowedShops("boosters.grant");
   if (shops !== "all" && shops.length === 0) return <NoAccess />;
@@ -236,6 +244,18 @@ async function PlayersContent({ searchParams }: Pick<PageProps<"/admin/players">
                 needsOfficialId: !p.officialIds.some((o) => o.gameId === s.gameId),
               }));
             const firstId = p.officialIds[0];
+            // Gracz z kontem: gry z lig sklepów, w których admin ma uprawnienie (nie on sam)
+            const accountGames =
+              p.noAccount || p.id === me
+                ? []
+                : [
+                    ...new Map(
+                      p.entries
+                        .filter((e) => e.status === "approved" || e.status === "pending")
+                        .filter((e) => shops === "all" || shops.includes(e.shopId))
+                        .map((e) => [e.gameId, e.gameName] as const),
+                    ),
+                  ];
             return (
               <li key={p.id} className={styles.item}>
                 <div className={styles.who}>
@@ -291,6 +311,15 @@ async function PlayersContent({ searchParams }: Pick<PageProps<"/admin/players">
                       </li>
                     ))}
                   </ul>
+                )}
+
+                {accountGames.length > 0 && (
+                  <AccountPlayerActions
+                    profileId={p.id}
+                    games={accountGames}
+                    officialIds={p.officialIds}
+                    nicknameRequired={p.nicknameChangeRequired}
+                  />
                 )}
 
                 {canManage && (
@@ -367,6 +396,87 @@ async function PlayersContent({ searchParams }: Pick<PageProps<"/admin/players">
           })}
         </ul>
       )}
+    </div>
+  );
+}
+
+/**
+ * Gracz z kontem (10.6): poprawka ID z oficjalnej aplikacji i wymuszenie zmiany nicku,
+ * zawsze z powodem w logu. Admin główny i organizator w swoim sklepie.
+ */
+async function AccountPlayerActions({
+  profileId,
+  games,
+  officialIds,
+  nicknameRequired,
+}: {
+  profileId: string;
+  games: (readonly [string, string])[];
+  officialIds: PlayerListItem["officialIds"];
+  nicknameRequired: boolean;
+}) {
+  const t = await getTranslations("PlayersAdmin");
+  return (
+    <div className={styles.actions}>
+      {games.map(([gameId, gameName]) => {
+        const current = officialIds.find((o) => o.gameId === gameId);
+        return (
+          <details key={gameId} className={styles.action}>
+            <summary className={styles.actionSummary}>
+              {t("fixOfficialId", { game: gameName })}
+            </summary>
+            <AdminForm action={adminGameIdsAction} messages="PlayersAdmin" submit={t("save")}>
+              <input type="hidden" name="profileId" value={profileId} />
+              <input type="hidden" name="gameId" value={gameId} />
+              <div className={f.grid}>
+                <label className={f.field}>
+                  <span>{t("officialId")}</span>
+                  <input
+                    name="officialId"
+                    defaultValue={current?.officialId ?? ""}
+                    required
+                    maxLength={40}
+                    className={f.input}
+                  />
+                </label>
+                <label className={f.field}>
+                  <span>{t("officialNick")}</span>
+                  <input
+                    name="officialNick"
+                    defaultValue={current?.officialNick ?? ""}
+                    maxLength={40}
+                    className={f.input}
+                  />
+                </label>
+              </div>
+              <label className={f.field}>
+                <span>{t("reason")}</span>
+                <input name="reason" required minLength={3} maxLength={500} className={f.input} />
+              </label>
+              <p className={f.hint}>{t("fixOfficialIdHint")}</p>
+            </AdminForm>
+          </details>
+        );
+      })}
+      <details className={styles.action}>
+        <summary className={styles.actionSummary}>
+          {nicknameRequired ? t("nicknameRequiredOn") : t("requireNickname")}
+        </summary>
+        <AdminForm
+          action={adminNicknameAction}
+          messages="PlayersAdmin"
+          submit={nicknameRequired ? t("cancelNicknameRequire") : t("requireNicknameSubmit")}
+          variant={nicknameRequired ? "secondary" : "primary"}
+        >
+          <input type="hidden" name="profileId" value={profileId} />
+          <input type="hidden" name="required" value={nicknameRequired ? "false" : "true"} />
+          <label className={f.field}>
+            <span>{t("reason")}</span>
+            <input name="reason" required minLength={3} maxLength={500} className={f.input} />
+          </label>
+          <p className={f.hint}>{t("requireNicknameHint")}</p>
+        </AdminForm>
+      </details>
     </div>
   );
 }

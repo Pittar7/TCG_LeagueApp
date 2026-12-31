@@ -7,6 +7,7 @@ import {
   check,
   date,
   index,
+  jsonb,
   pgEnum,
   pgTable,
   text,
@@ -32,6 +33,12 @@ export const profiles = pgTable(
     showRealName: boolean("show_real_name").notNull().default(false),
     // Admin może wymusić zmianę nicku przy następnym logowaniu (nie edytuje go sam).
     nicknameChangeRequired: boolean("nickname_change_required").notNull().default(false),
+    // Ostatnia zmiana nicku przez gracza (limit raz na sezon, 10.6). Zmiana wymuszona i zmiana
+    // przy rejestracji jej nie ustawiają.
+    nicknameChangedAt: timestamp("nickname_changed_at", { withTimezone: true }),
+    // Ustawienia wyglądu zapisane przy koncie (12.8): motyw, kontrast, rozmiar tekstu, tła.
+    // Kształt i wartości domyślne w src/lib/appearance.ts.
+    appearance: jsonb("appearance").$type<Record<string, unknown>>(),
     // Konto w Supabase Auth. Puste, dopóki profil nie jest podpięty do konta.
     // Klucz obcy do auth.users dojdzie w kroku 5, razem z logowaniem.
     authUserId: uuid("auth_user_id"),

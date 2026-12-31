@@ -37,6 +37,16 @@ export const CARDS_NAV_ITEMS: readonly { key: CardsNavKey; href: string }[] = [
   { key: "database", href: "/cards/database" },
 ];
 
+export type AccountNavKey = "profile" | "games" | "appearance" | "security";
+
+// Podzakładki Konta. Profil to sam adres /account, więc zaznaczamy go tylko dokładnie.
+export const ACCOUNT_NAV_ITEMS: readonly { key: AccountNavKey; href: string; exact?: boolean }[] = [
+  { key: "profile", href: "/account", exact: true },
+  { key: "games", href: "/account/games" },
+  { key: "appearance", href: "/account/appearance" },
+  { key: "security", href: "/account/security" },
+];
+
 /** Czy adres należy do sekcji: dokładnie ten sam albo jego podstrona. Strona główna tylko dokładnie. */
 export function isActivePath(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);

@@ -8,6 +8,8 @@ import { Suspense, cache } from "react";
 import { getDb } from "@/db";
 import { allowedShops, isAllowed } from "@/server/admin-access";
 import { getCurrentUser } from "@/server/auth/current-user";
+import { AppearanceSync } from "@/components/Appearance/AppearanceSync";
+import { storedAppearance } from "@/server/accounts/settings";
 import { extrasCount } from "@/server/boosters/extras";
 import { approvalCount } from "@/server/boosters/service";
 import { pendingCounts } from "@/server/entries/service";
@@ -38,7 +40,9 @@ export async function AppHeader() {
           <MainNavForUser />
         </Suspense>
         <div className={styles.end}>
-          <ThemeSwitcher />
+          <Suspense fallback={<ThemeSwitcher />}>
+            <ThemeSwitcherForUser />
+          </Suspense>
         </div>
       </div>
     </AutoHideHeader>
@@ -80,4 +84,17 @@ async function MainNavForUser() {
 async function MobileMenuForUser() {
   const { show, count } = await adminInfo();
   return <MobileMenu showAdmin={show} adminCount={count} />;
+}
+
+// Zalogowany: przełączniki zapisują wygląd przy koncie, a zapis z konta trafia do tej przeglądarki.
+async function ThemeSwitcherForUser() {
+  const user = await getCurrentUser();
+  if (!user) return <ThemeSwitcher />;
+  const saved = await storedAppearance(getDb(), user.profileId);
+  return (
+    <>
+      <ThemeSwitcher persist />
+      <AppearanceSync saved={saved} />
+    </>
+  );
 }

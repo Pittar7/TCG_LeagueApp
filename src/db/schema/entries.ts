@@ -33,6 +33,9 @@ export const playerGameIds = pgTable(
       .references(() => games.id, { onDelete: "restrict" }),
     officialId: text("official_id").notNull(),
     officialNick: text("official_nick"),
+    // Ostatnia zmiana ID albo nicku z oficjalnej aplikacji przez gracza (raz na sezon gry, 10.6).
+    // Pierwsze wpisanie i poprawka admina jej nie ustawiają.
+    changedAt: timestamp("changed_at", { withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
