@@ -2,7 +2,7 @@
 // Gracz zmienia nick i dane z oficjalnej aplikacji raz na sezon; admin poprawia je bez limitu.
 // Każda zmiana trafia do logu zmian.
 
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, or } from "drizzle-orm";
 
 import {
   auditLog,
@@ -73,6 +73,33 @@ export async function ongoingEntries(
     )
     .orderBy(asc(seasonEntries.createdAt));
   return rows;
+}
+
+/**
+ * Zgłoszenia, które czekają na organizatora (12.69): niezatwierdzone albo zatwierdzony kandydat
+ * bez talii startowej. Widz (świadomie nie gra) się tu nie liczy.
+ */
+export async function waitingEntries(db: Db, profileId: string): Promise<OngoingEntry[]> {
+  return db
+    .select({
+      seasonName: seasons.name,
+      leagueName: leagues.name,
+      enteredAt: seasonEntries.createdAt,
+    })
+    .from(seasonEntries)
+    .innerJoin(seasons, eq(seasons.id, seasonEntries.seasonId))
+    .innerJoin(leagues, eq(leagues.id, seasons.leagueId))
+    .where(
+      and(
+        eq(seasonEntries.profileId, profileId),
+        inArray(seasons.status, ["registration", "active"]),
+        or(
+          eq(seasonEntries.status, "pending"),
+          and(eq(seasonEntries.status, "approved"), eq(seasonEntries.level, "candidate")),
+        ),
+      ),
+    )
+    .orderBy(asc(seasonEntries.createdAt));
 }
 
 export type GameIdsView = {

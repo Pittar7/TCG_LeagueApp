@@ -12,6 +12,7 @@ import { getDb } from "@/db";
 import { attemptKey } from "@/server/accounts/attempt-key";
 import { ClaimError, findClaimable } from "@/server/accounts/claim";
 import { authMode } from "@/components/AuthCard/auth-mode";
+import { RepeatPassword } from "@/components/AuthCard/RepeatPassword";
 import { AuthModeNotice, LinkConsent } from "@/components/AuthCard/AuthModeNotice";
 import { PASSWORD_MAX, PASSWORD_MIN, safeNext } from "@/server/accounts/rules";
 
@@ -122,6 +123,7 @@ async function RegisterForm({ params }: { params: PageProps<"/register">["search
           />
           <span className={f.hint}>{t("passwordHint", { min: PASSWORD_MIN })}</span>
         </label>
+        <RepeatPassword min={PASSWORD_MIN} max={PASSWORD_MAX} />
         <label className={styles.check}>
           <input type="checkbox" name="terms" required />
           <span>

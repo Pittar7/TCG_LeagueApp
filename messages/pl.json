@@ -883,6 +883,12 @@
       "partial": "Masz {count}, w talii jest {playset}.",
       "full": "Masz {count}, tyle ile w talii.",
       "extra": "Masz {count}, w talii jest {playset}."
+    },
+    "source": "Źródło kart",
+    "sources": {
+      "all": "Źródło: wszystkie",
+      "starter": "Ze startera",
+      "booster": "Z boosterów"
     }
   },
   "MultiSelect": {
@@ -1143,7 +1149,7 @@
     "loading": "Wczytuję boostery…",
     "signInTest": "Wybierz konto testowe w pasku na górze strony, żeby dodawać boostery.",
     "signInLater": "Boostery będą dostępne po zalogowaniu.",
-    "noSeason": "Booster możesz dodać, gdy jesteś zatwierdzonym graczem sezonu w zapisach albo w trakcie.",
+    "noSeason": "Żeby dodawać boostery, zgłoś się do ligi i poczekaj, aż organizator zatwierdzi Twoją talię startową.",
     "add": "Dodaj booster",
     "back": "Boostery",
     "newTitle": "Nowy booster",
@@ -1382,7 +1388,11 @@
     "findFound": "Znalezione: {count}",
     "draftRestored": "Przywróciłam niewysłany booster z {time, time, short}.",
     "draftStartOver": "Zacznij od nowa",
-    "linkedNotice": "To booster z konta powiązanego z Twoim. Świadkiem i adminem musi być ktoś inny."
+    "linkedNotice": "To booster z konta powiązanego z Twoim. Świadkiem i adminem musi być ktoś inny.",
+    "joinTitle": "Nie grasz jeszcze w żadnym sezonie",
+    "joinLeague": "Zgłoś się do ligi",
+    "waitingTitle": "Twoje zgłoszenie czeka na zatwierdzenie",
+    "waitingText": "Boostery dodasz, gdy organizator zatwierdzi Twoją talię startową ({seasons})."
   },
   "TournamentsAdmin": {
     "title": "Turnieje",
@@ -1491,7 +1501,8 @@
       "link-required": "Zaznacz zgodę na powiązanie kont.",
       "device-full": "Na tym urządzeniu jest już 5 kont. Wyloguj jedno, żeby dodać kolejne.",
       "claim-invalid": "Ten kod jest nieprawidłowy, wygasł albo został już wykorzystany. Poproś organizatora o nowy.",
-      "claim-too-many": "Za dużo nieudanych prób. Spróbuj ponownie za godzinę."
+      "claim-too-many": "Za dużo nieudanych prób. Spróbuj ponownie za godzinę.",
+      "password-mismatch": "Hasła nie są takie same."
     },
     "signInFirst": "Zaloguj się, żeby zobaczyć tę część konta.",
     "claimHave": "Mam kod od organizatora",
@@ -1499,7 +1510,8 @@
     "claimHint": "8 znaków, np. K7QM-9XTA. Wielkość liter i myślnik nie mają znaczenia.",
     "claimContinue": "Dalej",
     "claimPreview": "Przejmujesz profil „{nickname}” przygotowany przez organizatora, z całą historią. Nick zostaje; zmienisz go potem w Koncie.",
-    "claimNewOnly": "Kod od organizatora działa przy zakładaniu nowego konta. Wyloguj się albo dodaj kolejne konto w menu konta."
+    "claimNewOnly": "Kod od organizatora działa przy zakładaniu nowego konta. Wyloguj się albo dodaj kolejne konto w menu konta.",
+    "passwordRepeat": "Powtórz hasło"
   },
   "AccountNav": {
     "label": "Podzakładki konta",

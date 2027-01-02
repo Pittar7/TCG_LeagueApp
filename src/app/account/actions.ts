@@ -106,6 +106,9 @@ export async function registerAction(
   if (!claim && !nickname) return { status: "failed", code: "nickname-length" };
   if (!email) return { status: "failed", code: "email-invalid" };
   if (!passwordOk(password)) return { status: "failed", code: "password-length" };
+  if (password !== text(formData, "passwordRepeat")) {
+    return { status: "failed", code: "password-mismatch" };
+  }
   if (text(formData, "terms") !== "on") return { status: "failed", code: "terms-required" };
   if (claim) {
     // Kod sprawdzamy przed założeniem konta, żeby nie zostawiać kont bez profilu

@@ -883,6 +883,12 @@
       "partial": "You have {count}, the deck has {playset}.",
       "full": "You have {count}, as many as the deck.",
       "extra": "You have {count}, the deck has {playset}."
+    },
+    "source": "Card source",
+    "sources": {
+      "all": "Source: all",
+      "starter": "From the starter",
+      "booster": "From boosters"
     }
   },
   "MultiSelect": {
@@ -1143,7 +1149,7 @@
     "loading": "Loading boosters…",
     "signInTest": "Pick a test account in the bar at the top to add boosters.",
     "signInLater": "Boosters will be available after signing in.",
-    "noSeason": "You can add a booster when you are an approved player of a season in registration or running.",
+    "noSeason": "To add boosters, sign up for a league and wait until the organizer approves your starter deck.",
     "add": "Add booster",
     "back": "Boosters",
     "newTitle": "New booster",
@@ -1382,7 +1388,11 @@
     "findFound": "Found: {count}",
     "draftRestored": "Restored an unsent booster from {time, time, short}.",
     "draftStartOver": "Start over",
-    "linkedNotice": "This booster belongs to an account linked to yours. Someone else must be the witness and admin."
+    "linkedNotice": "This booster belongs to an account linked to yours. Someone else must be the witness and admin.",
+    "joinTitle": "You're not playing in any season yet",
+    "joinLeague": "Sign up for a league",
+    "waitingTitle": "Your entry is waiting for approval",
+    "waitingText": "You can add boosters once the organizer approves your starter deck ({seasons})."
   },
   "TournamentsAdmin": {
     "title": "Tournaments",
@@ -1491,7 +1501,8 @@
       "link-required": "Confirm that the accounts will be linked.",
       "device-full": "This device already has 5 accounts. Sign out of one to add another.",
       "claim-invalid": "This code is invalid, expired or already used. Ask the organizer for a new one.",
-      "claim-too-many": "Too many failed attempts. Try again in an hour."
+      "claim-too-many": "Too many failed attempts. Try again in an hour.",
+      "password-mismatch": "The passwords don't match."
     },
     "signInFirst": "Sign in to see this part of your account.",
     "claimHave": "I have a code from the organizer",
@@ -1499,7 +1510,8 @@
     "claimHint": "8 characters, e.g. K7QM-9XTA. Letter case and the dash don't matter.",
     "claimContinue": "Continue",
     "claimPreview": "You are taking over the profile “{nickname}” prepared by the organizer, with its full history. The nickname stays; you can change it later in Account.",
-    "claimNewOnly": "The organizer's code works when creating a new account. Sign out or add another account in the account menu."
+    "claimNewOnly": "The organizer's code works when creating a new account. Sign out or add another account in the account menu.",
+    "passwordRepeat": "Repeat password"
   },
   "AccountNav": {
     "label": "Account sections",

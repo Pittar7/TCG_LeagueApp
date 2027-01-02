@@ -1,0 +1,119 @@
+# Cotygodniowa kopia zapasowa (specyfikacja 12.69, zadanie #30).
+# Darmowy Supabase nie robi kopii, więc robi je ten workflow: baza (dane aplikacji i konta)
+# oraz zdjęcia boosterów, zaszyfrowane hasłem przed zapisaniem (repo jest publiczne).
+# Po każdym zrzucie kopia jest odtwarzana w tymczasowej bazie i porównywana z oryginałem.
+# Nieudany workflow = mail od GitHuba. Jak odtworzyć kopię: docs/backups.md.
+#
+# Sekrety (Settings → Secrets and variables → Actions):
+#   BACKUP_DATABASE_URL  Session pooler z Supabase (port 5432), jak DIRECT_URL w .env.local
+#   SUPABASE_URL, SUPABASE_SECRET_KEY  jak w .env.local
+#   BACKUP_PASSPHRASE    hasło do szyfrowania kopii (zapisz je też w menedżerze haseł)
+
+name: Kopia zapasowa
+
+on:
+  schedule:
+    # Poniedziałek 2:00 UTC, czyli 3:00 w zimie i 4:00 w lecie czasu polskiego
+    - cron: "0 2 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      # Tymczasowa baza do sprawdzenia kopii (usługa poniżej)
+      VERIFY_URL: postgresql://postgres:postgres@localhost:5432/verify
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: verify
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Sprawdzenie sekretów
+        run: |
+          for name in BACKUP_DATABASE_URL SUPABASE_URL SUPABASE_SECRET_KEY BACKUP_PASSPHRASE; do
+            if [ -z "${!name}" ]; then echo "::error::Brak sekretu $name"; exit 1; fi
+          done
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Klient PostgreSQL 17
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+
+      - name: Zrzut bazy
+        run: |
+          mkdir -p out
+          # Dane aplikacji (schemat public) i stan migracji (schemat drizzle): schemat i dane
+          pg_dump "$BACKUP_DATABASE_URL" --format=custom --no-owner --no-privileges \
+            --schema=public --schema=drizzle --file=out/app.dump
+          # Konta logowania (Supabase Auth): tylko dane, do wgrania w nowym projekcie Supabase
+          pg_dump "$BACKUP_DATABASE_URL" --format=custom --no-owner --no-privileges --data-only \
+            --table=auth.users --table=auth.identities --file=out/auth.dump
+          ls -la out
+
+      - name: Sprawdzenie kopii (odtworzenie w tymczasowej bazie)
+        run: |
+          # Kopia zawiera CREATE SCHEMA public, więc pusta baza startuje bez tego schematu
+          psql "$VERIFY_URL" -qc "drop schema public cascade"
+          pg_restore --no-owner --no-privileges --exit-on-error --dbname="$VERIFY_URL" out/app.dump
+          # Liczba wierszy w każdej tabeli: oryginał i odtworzona kopia muszą się zgadzać
+          query="select string_agg(format('%s=%s', c.relname,
+                   (xpath('/row/n/text()', query_to_xml(format('select count(*) as n from public.%I', c.relname), false, true, '')))[1]::text), ' ' order by c.relname)
+                 from pg_class c join pg_namespace n on n.oid = c.relnamespace
+                 where n.nspname = 'public' and c.relkind = 'r'"
+          original=$(psql "$BACKUP_DATABASE_URL" -Atc "$query")
+          restored=$(psql "$VERIFY_URL" -Atc "$query")
+          if [ "$original" != "$restored" ]; then
+            echo "::error::Kopia różni się od bazy"; echo "oryginał: $original"; echo "kopia:    $restored"; exit 1
+          fi
+          echo "Tabele i liczba wierszy się zgadzają: $restored"
+
+      - name: Zdjęcia boosterów
+        run: node scripts/backup/download-photos.mjs out/photos
+
+      - name: Szyfrowanie
+        run: |
+          stamp=$(date -u +%Y-%m-%d)
+          echo "STAMP=$stamp" >> "$GITHUB_ENV"
+          tar -C out -czf "backup-$stamp.tar.gz" .
+          printf '%s' "$BACKUP_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback \
+            --passphrase-fd 0 --symmetric --cipher-algo AES256 \
+            --output "backup-$stamp.tar.gz.gpg" "backup-$stamp.tar.gz"
+          # Niezaszyfrowane pliki nie mogą trafić do artefaktu
+          rm -rf out "backup-$stamp.tar.gz"
+          ls -la "backup-$stamp.tar.gz.gpg"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backup-${{ env.STAMP }}
+          path: backup-${{ env.STAMP }}.tar.gz.gpg
+          retention-days: 90
+          if-no-files-found: error

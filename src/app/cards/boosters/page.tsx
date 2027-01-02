@@ -11,6 +11,7 @@ import { activeGrants, latestRequests } from "@/server/boosters/extras";
 import { matchesCode } from "@/server/boosters/rules";
 import { getDb } from "@/db";
 import { allowedShops } from "@/server/admin-access";
+import { waitingEntries } from "@/server/accounts/settings";
 import { getCurrentUser, testAccountsEnabled } from "@/server/auth/current-user";
 import {
   boosterSeasons,
@@ -68,9 +69,11 @@ async function BoosterLists({ code }: { code: Promise<string> }) {
   const wantedCode = (await code).trim().slice(0, 12);
   const witnessMatches = wantedCode ? toWitness.filter((b) => matchesCode(b.id, wantedCode)) : [];
   const entryIds = seasons.map((s) => s.entryId);
-  const [grants, requests] = await Promise.all([
+  const [grants, requests, waiting] = await Promise.all([
     activeGrants(db, entryIds),
     latestRequests(db, entryIds),
+    // Bez sezonu z boosterami: czy zgłoszenie czeka na zatwierdzenie (12.69)
+    seasons.length === 0 ? waitingEntries(db, user.profileId) : Promise.resolve([]),
   ]);
 
   return (
@@ -79,8 +82,23 @@ async function BoosterLists({ code }: { code: Promise<string> }) {
         <Link href="/cards/boosters/new" className={styles.addLink}>
           {t("add")}
         </Link>
+      ) : waiting.length > 0 ? (
+        <section className={styles.join} aria-labelledby="join-title">
+          <h2 id="join-title">{t("waitingTitle")}</h2>
+          <p>
+            {t("waitingText", {
+              seasons: waiting.map((w) => `${w.leagueName}: ${w.seasonName}`).join(", "),
+            })}
+          </p>
+        </section>
       ) : (
-        <p className={styles.muted}>{t("noSeason")}</p>
+        <section className={styles.join} aria-labelledby="join-title">
+          <h2 id="join-title">{t("joinTitle")}</h2>
+          <p>{t("noSeason")}</p>
+          <Link href="/leagues" className={styles.addLink}>
+            {t("joinLeague")}
+          </Link>
+        </section>
       )}
 
       {limits.map(({ season, state }) => (

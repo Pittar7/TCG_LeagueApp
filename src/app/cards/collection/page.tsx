@@ -34,7 +34,9 @@ import {
   effectiveMyColors,
   entriesWithoutCollection,
   myCollectionEntries,
+  COLLECTION_SOURCE_FILTERS,
   ownedCounts,
+  type CollectionSourceFilter,
   seasonCards,
 } from "@/server/collection/service";
 import sectionStyles from "../section.module.css";
@@ -97,15 +99,22 @@ async function Collection({ searchParams }: Pick<PageProps<"/cards/collection">,
   const label = (kind: string, value: string) =>
     g(`${entry.gameSlug}.${kind}.${value}` as "eoa.cardTypes.Unit");
 
-  const [{ items, setCodes, setNames }, owned, myColors, decks] = await Promise.all([
+  // Źródło kart (12.69): licznik i lista mogą pokazywać tylko karty ze startera albo z boosterów.
+  // Postęp kolekcji zawsze liczymy z całości.
+  const source = (COLLECTION_SOURCE_FILTERS as readonly string[]).includes(String(params.src))
+    ? (params.src as CollectionSourceFilter)
+    : "all";
+  const [{ items, setCodes, setNames }, owned, fromSource, myColors, decks] = await Promise.all([
     seasonCards(db, entry),
     ownedCounts(db, entry.entryId),
+    source === "all" ? null : ownedCounts(db, entry.entryId, source),
     effectiveMyColors(db, entry),
     listDecks(db, user.profileId, entry.gameSlug),
   ]);
   const deckParam = typeof params.deck === "string" ? params.deck : null;
   const deck = deckParam ? await getDeck(db, deckParam, user.profileId) : null;
   const countOf = (name: string) => owned.get(name) ?? 0;
+  const shownOf = (name: string) => (fromSource ?? owned).get(name) ?? 0;
   const playset = game.playsetSize;
 
   const progress = computeProgress(
@@ -120,7 +129,7 @@ async function Collection({ searchParams }: Pick<PageProps<"/cards/collection">,
     ? (params.own as OwnFilter)
     : "owned";
   const visible = sortCards(
-    filterCards(items, filters).filter((c) => matchesOwn(countOf(c.name), own, playset)),
+    filterCards(items, filters).filter((c) => matchesOwn(shownOf(c.name), own, playset)),
     filters.sort,
     game,
   );
@@ -214,23 +223,41 @@ async function Collection({ searchParams }: Pick<PageProps<"/cards/collection">,
             }))}
             subtypes={subtypes}
             sorts={SORTS.map((s) => ({ value: s, label: t(`sort.${s}`) }))}
-            activeCount={activeFilterCount(filters) + (own === "owned" ? 0 : 1)}
+            activeCount={
+              activeFilterCount(filters) + (own === "owned" ? 0 : 1) + (source === "all" ? 0 : 1)
+            }
             keep={keep}
             extra={
-              <label className={styles.ownField}>
-                <span className="sr-only">{t("own")}</span>
-                <select
-                  name="own"
-                  defaultValue={own === "owned" ? "" : own}
-                  className={styles.select}
-                >
-                  {OWN_ORDER.map((o) => (
-                    <option key={o} value={o === "owned" ? "" : o}>
-                      {t(`owns.${o}`)}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <>
+                <label className={styles.ownField}>
+                  <span className="sr-only">{t("own")}</span>
+                  <select
+                    name="own"
+                    defaultValue={own === "owned" ? "" : own}
+                    className={styles.select}
+                  >
+                    {OWN_ORDER.map((o) => (
+                      <option key={o} value={o === "owned" ? "" : o}>
+                        {t(`owns.${o}`)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className={styles.ownField}>
+                  <span className="sr-only">{t("source")}</span>
+                  <select
+                    name="src"
+                    defaultValue={source === "all" ? "" : source}
+                    className={styles.select}
+                  >
+                    {COLLECTION_SOURCE_FILTERS.map((o) => (
+                      <option key={o} value={o === "all" ? "" : o}>
+                        {t(`sources.${o}`)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </>
             }
           />
 
@@ -243,8 +270,8 @@ async function Collection({ searchParams }: Pick<PageProps<"/cards/collection">,
             <CardGrid
               cards={visible}
               gameSlug={entry.gameSlug}
-              badge={(c) => <CountBadge count={countOf(c.name)} playset={playset} />}
-              dimmed={(c) => countOf(c.name) === 0}
+              badge={(c) => <CountBadge count={shownOf(c.name)} playset={playset} />}
+              dimmed={(c) => shownOf(c.name) === 0}
             />
           )}
         </>
