@@ -130,6 +130,7 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 - Kolekcja: filtr „Źródło: wszystkie / ze startera / z boosterów” (poprawki boosterów liczą się do boosterów); postęp kolekcji nadal z całości.
 - Rejestracja: pole „Powtórz hasło” (sprawdza przeglądarka i serwer).
 - Boostery bez sezonu: karta z przyciskiem „Zgłoś się do ligi”, a przy czekającym zgłoszeniu informacja, że czeka na zatwierdzenie.
+- Panel → Logi (tylko admin główny): dziennik zmian od najnowszych, po 50 na stronę; każdy wpis z nazwą zdarzenia, autorem, czego dotyczy, powodem i rozwijanymi szczegółami „było → jest” (identyfikatory zamienione na nicki i nazwy). Filtry w adresie strony: okres, kto, rodzaj zdarzenia, gracz, którego dotyczy wpis, wyszukiwanie w szczegółach. Filtr gracza zapisuje w logu wgląd w jego sprawy. Migracja `0019_audit-actor-index`.
 
 ### Zmienione
 

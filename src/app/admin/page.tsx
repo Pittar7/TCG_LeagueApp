@@ -120,6 +120,9 @@ async function AdminTools() {
   if (await isAllowed("roles.manage")) {
     items.push({ href: "/admin/roles", title: t("tools.roles"), text: t("tools.rolesText") });
   }
+  if (await isAllowed("logs.view")) {
+    items.push({ href: "/admin/logs", title: t("tools.logs"), text: t("tools.logsText") });
+  }
   if (items.length === 0) return <p>{t("noTools")}</p>;
   return <LinkTiles items={items} />;
 }

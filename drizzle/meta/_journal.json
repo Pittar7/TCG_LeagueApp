@@ -134,6 +134,13 @@
       "when": 1798714330126,
       "tag": "0018_profile-claim",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798896868704,
+      "tag": "0019_audit-actor-index",
+      "breakpoints": true
     }
   ]
 }

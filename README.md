@@ -85,6 +85,7 @@ This app replaces that with one place where:
 - Installable web app (PWA): add to the home screen, offline screen when there is no connection.
 - Weekly encrypted backups of the database, accounts and booster photos (GitHub Actions), checked by
   restoring them into a temporary database. See `docs/backups.md`.
+- Activity log for the main admin: every change in the app with filters (date, who, kind, player, text).
 - Witness QR code: a sent booster shows a QR code (and a short code) that the witness scans to open it.
   The new-booster form is saved on the phone as you type, so a lost connection loses nothing.
 - Echoes of Astra rules built into the app: card colors and types, special stat values,
@@ -215,6 +216,7 @@ Aplikacja zastępuje to jednym miejscem, w którym:
 - Aplikacja do zainstalowania (PWA): dodanie do ekranu głównego, ekran „Brak internetu” bez połączenia.
 - Cotygodniowe szyfrowane kopie bazy, kont i zdjęć boosterów (GitHub Actions), sprawdzane przez
   odtworzenie w tymczasowej bazie. Zobacz `docs/backups.md`.
+- Logi dla admina głównego: każda zmiana w aplikacji z filtrami (data, kto, rodzaj, gracz, tekst).
 - Kod QR dla świadka: wysłany booster pokazuje kod QR (i krótki kod), który świadek skanuje, żeby go otworzyć.
   Formularz nowego boostera zapisuje się w telefonie na bieżąco, więc utrata zasięgu niczego nie kasuje.
 - Zasady Echoes of Astra wbudowane w aplikację: kolory i typy kart, specjalne wartości statystyk,

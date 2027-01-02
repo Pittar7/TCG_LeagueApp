@@ -24,5 +24,7 @@ export const auditLog = pgTable(
   (t) => [
     index("audit_log_target_idx").on(t.targetType, t.targetId),
     index("audit_log_created_idx").on(t.createdAt),
+    // Filtr „kto” w Panelu → Logi (12.70)
+    index("audit_log_actor_idx").on(t.actorId, t.createdAt),
   ],
 ).enableRLS();
