@@ -15,3 +15,4 @@ Krótkie notatki o ważnych decyzjach: problem, decyzja, powód, konsekwencje. N
 | [0009](0009-card-import-preview.md)          | Import kart z podglądem, bez usuwania                  | przyjęta |
 | [0010](0010-server-side-permissions.md)      | Uprawnienia na serwerze, wymienne źródło użytkownika   | przyjęta |
 | [0011](0011-supabase-auth-server-cookies.md) | Logowanie przez Supabase Auth, sesja tylko na serwerze | przyjęta |
+| [0012](0012-backups-github-actions.md)       | Kopie zapasowe przez GitHub Actions, szyfrowane hasłem | przyjęta |

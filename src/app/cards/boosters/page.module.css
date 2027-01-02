@@ -17,6 +17,31 @@
   text-decoration: none;
 }
 
+/*
+ * Bez sezonu: karta z wyjaśnieniem i przyciskiem „Zgłoś się do ligi”.
+ * Telefon: przycisk na całą szerokość. Komputer: karta ograniczonej szerokości, przycisk z lewej.
+ */
+.join {
+  display: grid;
+  gap: var(--space-3);
+  width: min(100%, 36rem);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-inline-start: 0.25rem solid var(--color-primary);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.join h2 {
+  font-size: var(--text-lg);
+}
+
+@media (min-width: 40rem) {
+  .join .addLink {
+    justify-self: start;
+  }
+}
+
 .section {
   display: grid;
   gap: var(--space-3);

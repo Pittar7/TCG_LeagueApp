@@ -126,6 +126,10 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 - „Aplikacja na ekranie głównym”: kafelek na stronie startowej (z „Nie pokazuj więcej”) i stałe miejsce w Konto → Wygląd. Chrome i Edge: przycisk „Zainstaluj aplikację”; iPhone: instrukcja w trzech krokach.
 - Wdrożenie testowe na Vercelu: `vercel.json` (region Dublin, obok bazy w Irlandii), produkcja tylko z gałęzi `release`, opis w README.
 - Nagłówki bezpieczeństwa dla całej aplikacji: `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Strict-Transport-Security`, `Permissions-Policy`.
+- Cotygodniowa kopia zapasowa (GitHub Actions, `.github/workflows/backup.yml`): dane aplikacji, konta logowania i zdjęcia boosterów, szyfrowane hasłem (AES-256), przechowywane 90 dni, ze sprawdzeniem odtworzenia w tymczasowej bazie. Instrukcja odtworzenia w `docs/backups.md`, skrypty w `scripts/backup/`. ADR 0012.
+- Kolekcja: filtr „Źródło: wszystkie / ze startera / z boosterów” (poprawki boosterów liczą się do boosterów); postęp kolekcji nadal z całości.
+- Rejestracja: pole „Powtórz hasło” (sprawdza przeglądarka i serwer).
+- Boostery bez sezonu: karta z przyciskiem „Zgłoś się do ligi”, a przy czekającym zgłoszeniu informacja, że czeka na zatwierdzenie.
 
 ### Zmienione
 

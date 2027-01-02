@@ -81,12 +81,39 @@ export async function entriesWithoutCollection(db: Db, profileId: string) {
 }
 
 /** Ile sztuk każdej karty ma gracz (po nazwie, suma wszystkich wpisów). */
-export async function ownedCounts(db: Db, entryId: string): Promise<Map<string, number>> {
+/**
+ * Filtr źródła kart w kolekcji (12.69): starter albo boostery. Poprawki boosterów
+ * (korekty) liczą się do boosterów, bo zmieniają karty z boosterów.
+ */
+export type CollectionSourceFilter = "all" | "starter" | "booster";
+export const COLLECTION_SOURCE_FILTERS: readonly CollectionSourceFilter[] = [
+  "all",
+  "starter",
+  "booster",
+];
+const SOURCE_KINDS: Record<
+  Exclude<CollectionSourceFilter, "all">,
+  ("starter" | "booster" | "correction")[]
+> = {
+  starter: ["starter"],
+  booster: ["booster", "correction"],
+};
+
+export async function ownedCounts(
+  db: Db,
+  entryId: string,
+  source: CollectionSourceFilter = "all",
+): Promise<Map<string, number>> {
   const rows = await db
     .select({ name: cards.name, count: sql<number>`sum(${collectionGrants.count})::int` })
     .from(collectionGrants)
     .innerJoin(cards, eq(cards.id, collectionGrants.cardId))
-    .where(eq(collectionGrants.entryId, entryId))
+    .where(
+      and(
+        eq(collectionGrants.entryId, entryId),
+        source === "all" ? undefined : inArray(collectionGrants.source, SOURCE_KINDS[source]),
+      ),
+    )
     .groupBy(cards.name);
   return new Map(rows.filter((r) => r.count > 0).map((r) => [r.name, r.count]));
 }
