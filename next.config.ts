@@ -11,6 +11,21 @@ const nextConfig: NextConfig = {
   // na całą aplikację (12.65)
   async headers() {
     return [
+      // Nagłówki bezpieczeństwa dla całej aplikacji (12.67): bez osadzania w cudzych ramkach,
+      // bez zgadywania typów plików, ograniczony Referer, tylko HTTPS, wyłączone zbędne uprawnienia
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(self), microphone=(), geolocation=(), payment=()",
+          },
+        ],
+      },
       {
         source: "/sw.js",
         headers: [

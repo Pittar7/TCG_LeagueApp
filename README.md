@@ -101,6 +101,15 @@ announcements and a deck builder come later.
 Next.js, React and TypeScript, CSS Modules, next-intl, PostgreSQL on Supabase with Drizzle ORM,
 and Vitest. Important technical decisions are recorded in [docs/adr](docs/adr/).
 
+## Deployment
+
+For online testing the app runs on Vercel (region Dublin, next to the Supabase database in
+Ireland). Only the `release` branch is deployed to production. Day-to-day work goes to `main`;
+a batch of changes reaches the internet through one pull request from `main` to `release`.
+Environment variables are set in the hosting dashboard, never in the repository. The app uses
+no Vercel-only services, so it can move to another Node.js host (planned: DigitalOcean App
+Platform before the official league start).
+
 ## Changes
 
 The history of changes is in [CHANGELOG.md](CHANGELOG.md).
@@ -219,6 +228,14 @@ ogłoszenia i kreator talii przyjdą później.
 
 Next.js, React i TypeScript, CSS Modules, next-intl, PostgreSQL w Supabase z Drizzle ORM
 oraz Vitest. Ważne decyzje techniczne są zapisane w [docs/adr](docs/adr/).
+
+## Wdrożenie
+
+Na czas testów online aplikacja działa na Vercelu (region Dublin, obok bazy Supabase w Irlandii).
+Do produkcji trafia wyłącznie gałąź `release`. Bieżąca praca idzie do `main`, a paczka zmian trafia
+do internetu jednym pull requestem z `main` do `release`. Zmienne środowiskowe są ustawione w panelu
+hostingu, nigdy w repozytorium. Aplikacja nie korzysta z usług dostępnych tylko na Vercelu, więc
+można ją przenieść na inny hosting Node.js (plan: DigitalOcean App Platform przed oficjalnym startem ligi).
 
 ## Zmiany
 

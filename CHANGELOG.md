@@ -124,6 +124,8 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje 
 - PWA: manifest (`/manifest.webmanifest`), tymczasowe ikony „Liga TCG” (zwykłe, maskable, iPhone) w `public/icons`, tryb bez paska przeglądarki po dodaniu do ekranu głównego i odstępy od wycięcia ekranu (`safe-area`).
 - Service worker (`public/sw.js`, tylko w wersji produkcyjnej): zapisuje w telefonie wyłącznie pliki aplikacji i ekran „Brak internetu” (`public/offline.html`); strony z danymi zawsze z serwera.
 - „Aplikacja na ekranie głównym”: kafelek na stronie startowej (z „Nie pokazuj więcej”) i stałe miejsce w Konto → Wygląd. Chrome i Edge: przycisk „Zainstaluj aplikację”; iPhone: instrukcja w trzech krokach.
+- Wdrożenie testowe na Vercelu: `vercel.json` (region Dublin, obok bazy w Irlandii), produkcja tylko z gałęzi `release`, opis w README.
+- Nagłówki bezpieczeństwa dla całej aplikacji: `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Strict-Transport-Security`, `Permissions-Policy`.
 
 ### Zmienione
 
